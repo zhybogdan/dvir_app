@@ -1,6 +1,7 @@
 import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/build_context_x.dart';
 import 'package:dvir/core/logging/tap_log.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One place the island leads to.
@@ -22,6 +23,11 @@ typedef DvNavItem = ({IconData icon, String label});
 /// This is the one place a wash stands in for a solid mark: the glyph itself
 /// is solid, and a solid pill under a solid glyph would need a second colour
 /// the palette does not have.
+///
+/// The pill is one shape that travels to the tab chosen, not four that blink
+/// on and off: the movement says where you came from as well as where you
+/// are. A pressed glyph sinks a little and springs back, so the tap is felt
+/// before the page has changed.
 class DvNavIsland extends StatelessWidget {
   const DvNavIsland({
     required this.items,
@@ -40,10 +46,20 @@ class DvNavIsland extends StatelessWidget {
   /// the gap under it.
   static const double space = height + AppSpacing.md;
 
+  /// Long enough to be seen travelling between two tabs, short enough that the
+  /// next screen is never waiting on it.
+  static const Duration _slide = Duration(milliseconds: 280);
+
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final radius = BorderRadius.circular(height / 2);
+    // The system's "remove animations" switch is honoured here rather than
+    // left to Flutter: a pill sliding across the bar is exactly the movement
+    // that setting exists to stop.
+    final motion = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : _slide;
 
     return DecoratedBox(
       // The shadow outside the clip, or the clip cuts it off.
@@ -64,15 +80,37 @@ class DvNavIsland extends StatelessWidget {
             ),
             child: Material(
               color: Colors.transparent,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+              child: Stack(
                 children: [
-                  for (final (index, item) in items.indexed)
-                    _Tab(
-                      item: item,
-                      selected: index == selectedIndex,
-                      onTap: () => onSelected(index),
+                  Positioned.fill(
+                    child: _Pill(
+                      index: selectedIndex,
+                      count: items.length,
+                      duration: motion,
                     ),
+                  ),
+                  // Equal slots rather than `spaceAround`: the same centres,
+                  // and the pill can find a tab by its index alone.
+                  Row(
+                    children: [
+                      for (final (index, item) in items.indexed)
+                        Expanded(
+                          child: _Tab(
+                            item: item,
+                            selected: index == selectedIndex,
+                            animate: motion != Duration.zero,
+                            onTap: () {
+                              // Felt only when the place changes: a tap on the
+                              // open tab is a way home, not a choice.
+                              if (index != selectedIndex) {
+                                HapticFeedback.selectionClick();
+                              }
+                              onSelected(index);
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -83,17 +121,78 @@ class DvNavIsland extends StatelessWidget {
   }
 }
 
-class _Tab extends StatelessWidget {
-  const _Tab({required this.item, required this.selected, required this.onTap});
+/// The pale shape under the chosen tab, sliding to whichever is chosen next.
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.index,
+    required this.count,
+    required this.duration,
+  });
 
-  final DvNavItem item;
-  final bool selected;
-  final VoidCallback onTap;
+  final int index;
+  final int count;
+  final Duration duration;
 
   @override
   Widget build(BuildContext context) {
-    final item = this.item;
+    final count = this.count;
+    // -1 is the first slot's centre, 1 the last's: a slot a [count]th of the
+    // width wide sits flush at either edge.
+    final x = count < 2 ? 0.0 : -1 + 2 * index / (count - 1);
+
+    return AnimatedAlign(
+      alignment: Alignment(x, 0),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      child: FractionallySizedBox(
+        widthFactor: 1 / count,
+        child: Center(
+          child: Container(
+            width: _Tab.width,
+            height: _Tab.height,
+            decoration: ShapeDecoration(
+              shape: const StadiumBorder(),
+              color: context.colorScheme.primary.withValues(alpha: 0.12),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tab extends StatefulWidget {
+  const _Tab({
+    required this.item,
+    required this.selected,
+    required this.animate,
+    required this.onTap,
+  });
+
+  final DvNavItem item;
+  final bool selected;
+  final bool animate;
+  final VoidCallback onTap;
+
+  /// The glyph and the room around it, which is also the pill's size.
+  static const double width = 56;
+  static const double height = 40;
+
+  @override
+  State<_Tab> createState() => _TabState();
+}
+
+class _TabState extends State<_Tab> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final selected = widget.selected;
+    final animate = widget.animate;
+    final onTap = widget.onTap;
     final scheme = context.colorScheme;
+    final pressed = _pressed && animate;
 
     return Semantics(
       button: true,
@@ -102,24 +201,31 @@ class _Tab extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: item.label,
-        child: InkResponse(
-          onTap: loggedTap('tab: ${item.label}', onTap),
-          customBorder: const StadiumBorder(),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              color: selected
-                  ? scheme.primary.withValues(alpha: 0.12)
-                  : Colors.transparent,
-            ),
-            child: Icon(
-              item.icon,
-              size: 24,
-              color: selected ? scheme.primary : scheme.onSurfaceVariant,
+        child: Center(
+          child: InkResponse(
+            onTap: loggedTap('tab: ${item.label}', onTap),
+            onHighlightChanged: (value) => setState(() => _pressed = value),
+            customBorder: const StadiumBorder(),
+            child: AnimatedScale(
+              scale: pressed ? 0.86 : 1,
+              // In quickly, out with a little overshoot: the spring is what
+              // makes it read as a press rather than as a flicker.
+              duration: Duration(milliseconds: pressed ? 90 : 320),
+              curve: pressed ? Curves.easeOut : Curves.easeOutBack,
+              child: SizedBox(
+                width: _Tab.width,
+                height: _Tab.height,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(
+                    end: selected ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
+                  duration: animate
+                      ? const Duration(milliseconds: 200)
+                      : Duration.zero,
+                  builder: (context, color, child) =>
+                      Icon(item.icon, size: 24, color: color),
+                ),
+              ),
             ),
           ),
         ),

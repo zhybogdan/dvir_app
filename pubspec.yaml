@@ -62,6 +62,9 @@ dependencies:
   # `package:flutter/material.dart` is deprecated in its favour. It arrives
   # with flutter_test, declared because every screen imports it.
   material_ui: ^1.11.1
+  # Cupertino moved out the same way. Already here through material_ui; named
+  # because the theme takes its page transition from it.
+  cupertino_ui: ^1.1.7
 
   vector_graphics: any
 dev_dependencies:
