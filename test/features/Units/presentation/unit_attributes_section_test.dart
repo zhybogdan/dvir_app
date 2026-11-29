@@ -71,28 +71,29 @@ Future<void> _pump(
 void main() {
   final l10n = AppLocalizationsUk();
 
-  // The hub reads the record and the record's own screen changes it: one
-  // "Змінити" in the heading rather than a menu on every pair, which is what
-  // made five facts read as five settings.
-  testWidgets('a keeper is offered one way into changing the record', (
+  // The hub reads the record and the record's own screen changes it: "Усі" in
+  // the heading rather than a menu on every pair, which is what made five facts
+  // read as five settings. Adding stays on the hub, as the card's last row.
+  testWidgets('a keeper can add here and change the rest behind "Усі"', (
     tester,
   ) async {
     await _pump(tester, canEdit: true);
 
-    expect(find.text(l10n.unitAttributesEdit), findsOneWidget);
-    expect(find.text(l10n.unitAddCta), findsNothing);
+    expect(find.text(l10n.unitAttributesAll), findsOneWidget);
+    expect(find.text(l10n.unitAttributeAdd), findsOneWidget);
     expect(find.byType(DvMenu), findsNothing);
   });
 
-  testWidgets('a tenant reads the same facts and is offered neither', (
+  testWidgets('a tenant reads the same facts and cannot add one', (
     tester,
   ) async {
     await _pump(tester, canEdit: false);
 
     expect(find.text('Рік побудови'), findsOneWidget);
     expect(find.text('1998'), findsOneWidget);
+    expect(find.text('Цегла'), findsOneWidget);
+    expect(find.text(l10n.unitAttributeAdd), findsNothing);
     expect(find.text(l10n.unitAddCta), findsNothing);
-    expect(find.text(l10n.unitAttributesEdit), findsNothing);
     expect(find.byType(DvMenu), findsNothing);
   });
 
@@ -102,21 +103,18 @@ void main() {
     await _pump(tester, canEdit: true, attributes: const []);
 
     expect(find.text(l10n.unitAttributesEmpty), findsOneWidget);
-    // Nothing to change yet: the heading offers the first fact, not a screen
-    // holding an empty list.
+    // No card yet to carry the add row: the heading offers the first fact.
     expect(find.text(l10n.unitAddCta), findsOneWidget);
-    expect(find.text(l10n.unitAttributesEdit), findsNothing);
+    expect(find.text(l10n.unitAttributesAll), findsNothing);
   });
 
   // The hub is a column of sections, and a long record would push the ones
   // below it off the screen.
-  testWidgets('a record that fits is shown whole, with no way out', (
-    tester,
-  ) async {
+  testWidgets('a record that fits is shown whole', (tester) async {
     await _pump(tester, canEdit: true, attributes: _many(5));
 
+    expect(find.text('Факт 0'), findsOneWidget);
     expect(find.text('Факт 4'), findsOneWidget);
-    expect(find.textContaining('Показати всі'), findsNothing);
   });
 
   testWidgets('a longer one is cut, and the rest is one tap away', (
@@ -126,7 +124,6 @@ void main() {
 
     expect(find.text('Факт 4'), findsOneWidget);
     expect(find.text('Факт 5'), findsNothing);
-    // The whole record, not what is left over.
-    expect(find.text(l10n.unitAttributesShowAll(12)), findsOneWidget);
+    expect(find.text(l10n.unitAttributesAll), findsOneWidget);
   });
 }

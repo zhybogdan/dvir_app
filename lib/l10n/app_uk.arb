@@ -330,17 +330,12 @@
   },
   "deleteUnitBody": "Зникне все, що всередині, і всі мешканці. Дію не можна скасувати.",
   "unitAttributes": "Що варто знати",
-  "unitAttributesEdit": "Змінити",
-  "unitAttributesEmpty": "Поверховість, рік побудови, матеріал стін. Запишіть те, що варто пам’ятати про цей об’єкт.",
-  "unitAttributesShowAll": "Показати всі {count}",
-  "@unitAttributesShowAll": {
-    "description": "Opens the screen with an object's whole record; count is the total number of facts",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "unitAttributesAll": "Усі",
+  "@unitAttributesAll": {
+    "description": "Section heading action that opens the screen with an object's whole record"
   },
+  "unitAttributesEmpty": "Поверховість, рік побудови, матеріал стін. Запишіть те, що варто пам’ятати про цей об’єкт.",
+  "unitAttributeAdd": "Додати факт",
   "unitAttributeAddTitle": "Новий факт",
   "unitAttributeEditTitle": "Факт",
   "unitAttributeName": "Назва",
