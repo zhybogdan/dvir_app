@@ -107,6 +107,25 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.onDevice() : super(_openOnDevice());
 
+  /// What is on people's phones; an update that cannot open the file loses the
+  /// whole record. Raising it, in this order:
+  ///
+  /// 1. Change the tables and add one here. A new table or a nullable column is
+  ///    safe; renaming or dropping a column rebuilds the table, so prefer
+  ///    leaving the old one unread.
+  /// 2. `fvm dart run drift_dev make-migrations` — writes the next schema file
+  ///    under `drift_schemas/`, `app_database.steps.dart` and a test under
+  ///    `test/drift/`.
+  /// 3. Replace the `steps:` placeholder in [migration] with the generated
+  ///    `migrationSteps(...)`, keeping every earlier step: a phone may skip
+  ///    versions.
+  /// 4. Give the generated test real rows; the schema comparison proves the
+  ///    shape, not that nothing was lost.
+  /// 5. A new table goes into `backupTables`. Older copies are upgraded on
+  ///    restore by these same steps.
+  /// 6. Install over the previous release on a phone with data, not fresh.
+  ///
+  /// A schema file under `drift_schemas/` that has shipped is never edited.
   @override
   int get schemaVersion => 1;
 
@@ -123,8 +142,39 @@ class AppDatabase extends _$AppDatabase {
   /// SQLite ignores foreign keys unless each connection asks for them, so every
   /// `references` above would be documentation and nothing more without this. It
   /// has to run per connection, which is what `beforeOpen` is for.
+  ///
+  /// Upgrades run with the keys off. SQLite changes a column by building the
+  /// table anew and dropping the old one, and dropping `units` with the keys on
+  /// would cascade through every document, contact and fact it holds. The
+  /// pragma is a no-op inside a transaction, so it is set before one is opened,
+  /// and `beforeOpen` turns the keys back on afterwards. What the keys would
+  /// have caught is checked by hand instead, before the commit: a migration
+  /// that leaves a dangling row rolls back whole rather than reaching a phone.
+  ///
+  /// The steps come from `drift_dev make-migrations` — see [schemaVersion].
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      await customStatement('PRAGMA foreign_keys = OFF');
+
+      await transaction(() async {
+        await migrator.runMigrationSteps(
+          from: from,
+          to: to,
+          steps: (version, database) => throw StateError(
+            'No migration step from schema version $version.',
+          ),
+        );
+
+        final dangling = await customSelect('PRAGMA foreign_key_check').get();
+        if (dangling.isNotEmpty) {
+          throw StateError(
+            'Migration $from → $to left rows pointing at nothing: '
+            '${dangling.map((row) => row.data).toList()}',
+          );
+        }
+      });
+    },
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );
 }

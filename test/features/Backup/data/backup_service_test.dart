@@ -355,6 +355,108 @@ void main() {
     );
   });
 
+  test('a manifest that names no schema at all is refused', () async {
+    final archive = await writeArchive({
+      'dvir.sqlite': 'pretending',
+      'manifest.json': jsonEncode({
+        'format_version': 1,
+        'schema_version': 0,
+        'created_at': DateTime.utc(2026).toIso8601String(),
+        'app_version': '1.0.0 (1)',
+        'units': 1,
+        'attributes': 0,
+        'documents': 0,
+        'contacts': 0,
+      }),
+    });
+
+    await expectLater(
+      service.read(archive),
+      refusedAs(BackupFailureReason.notABackup),
+    );
+  });
+
+  /// The upgrade on restore reads the version from the file itself, not from
+  /// the manifest. A snapshot that lost it would look like an empty database to
+  /// drift, which creates only the tables that are missing and leaves every old
+  /// table without the columns a migration was meant to add.
+  test('the snapshot keeps the schema version it was made with', () async {
+    await fill();
+    final archive = await service.write(into: root, appVersion: '1.0.0 (1)');
+
+    final snapshot = File(p.join(root.path, 'snapshot.sqlite'))
+      ..writeAsBytesSync(
+        inside(archive, (zip) => zip.findFile('dvir.sqlite')?.readBytes()) ??
+            [],
+      );
+
+    await database.customStatement('attach database ? as copy', [
+      snapshot.path,
+    ]);
+    final row = await database.customSelect('pragma copy.user_version').get();
+    await database.customStatement('detach database copy');
+
+    expect(row.single.read<int>('user_version'), database.schemaVersion);
+  });
+
+  test('restoring matches columns by name, not by position', () async {
+    await insertUnit(id: 'parent');
+    await database
+        .into(database.contacts)
+        .insert(
+          ContactsCompanion.insert(
+            id: 'contact',
+            unitId: 'parent',
+            name: 'Сергій',
+            role: const Value('Електрик'),
+            phone: const Value('+380501234567'),
+          ),
+        );
+    final genuine = await service.write(into: root, appVersion: '1.0.0 (1)');
+
+    // The shape a migration leaves behind: the same columns, in another order.
+    // A copy taken by `select *` would put the phone number into the role.
+    final snapshot = File(p.join(root.path, 'snapshot.sqlite'))
+      ..writeAsBytesSync(
+        inside(genuine, (zip) => zip.findFile('dvir.sqlite')?.readBytes()) ??
+            [],
+      );
+    await database.customStatement('attach database ? as copy', [
+      snapshot.path,
+    ]);
+    for (final statement in [
+      'create table copy.reordered '
+          '(id text primary key, unit_id text, name text, phone text, '
+          'role text)',
+      'insert into copy.reordered select id, unit_id, name, phone, role '
+          'from copy.contacts',
+      'drop table copy.contacts',
+      'alter table copy.reordered rename to contacts',
+    ]) {
+      await database.customStatement(statement);
+    }
+    await database.customStatement('detach database copy');
+
+    final reordered = ZipDecoder().decodeBytes(genuine.readAsBytesSync());
+    final repacked = Archive();
+    for (final file in reordered.files) {
+      repacked.add(
+        file.name == 'dvir.sqlite'
+            ? ArchiveFile.bytes(file.name, snapshot.readAsBytesSync())
+            : file,
+      );
+    }
+    final archive = File(p.join(root.path, 'reordered.zip'))
+      ..writeAsBytesSync(ZipEncoder().encode(repacked));
+
+    await database.customStatement('delete from contacts');
+    await service.restore(archive, work: root);
+
+    final contact = await database.select(database.contacts).getSingle();
+    expect(contact.role, 'Електрик');
+    expect(contact.phone, '+380501234567');
+  });
+
   test('a file that is not there is not called a bad copy', () async {
     await expectLater(
       service.read(File(p.join(root.path, 'never-existed.zip'))),
