@@ -1,5 +1,4 @@
 import 'package:dvir/app/icons.dart';
-import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/date_time_x.dart';
 import 'package:dvir/features/Documents/application/documents_by_month.dart';
 import 'package:dvir/features/Documents/data/document_storage.dart';
@@ -59,17 +58,6 @@ IconData documentIcon(Document document) {
   if (mimeType == 'application/pdf') return AppIcons.documentPdf;
 
   return AppIcons.documentGeneric;
-}
-
-/// The colour that row is drawn in — the same three shapes as [documentIcon],
-/// so the two never disagree about what a file is.
-Tone documentTone(Document document) {
-  final mimeType = document.mimeType ?? '';
-
-  if (mimeType.startsWith('image/')) return AppTones.picture;
-  if (mimeType == 'application/pdf') return AppTones.paper;
-
-  return AppTones.other;
 }
 
 /// The date a file was added, as `dd.MM.yyyy`.

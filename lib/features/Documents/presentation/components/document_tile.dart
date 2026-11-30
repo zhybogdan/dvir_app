@@ -56,10 +56,7 @@ class DocumentTile extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppRadius.md),
           child: DocumentThumbnail(
             document: document,
-            fallback: DvIconBadge(
-              icon: documentIcon(document),
-              tone: documentTone(document),
-            ),
+            fallback: DvIconBadge(icon: documentIcon(document)),
           ),
         ),
       ),

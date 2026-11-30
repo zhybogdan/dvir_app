@@ -216,10 +216,7 @@ class _PaperTile extends ConsumerWidget {
                   child: DocumentThumbnail(
                     document: document,
                     fallback: Center(
-                      child: DvIconBadge(
-                        icon: documentIcon(document),
-                        tone: documentTone(document),
-                      ),
+                      child: DvIconBadge(icon: documentIcon(document)),
                     ),
                   ),
                 ),

@@ -77,14 +77,12 @@ class UnitStartBlock extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         DvStartCard(
           icon: AppIcons.attribute,
-          tone: AppTones.other,
           title: l10n.unitStartFacts(unit.type.label(l10n).toLowerCase()),
           text: l10n.unitStartFactsWhy,
           onTap: () => UnitAttributesSection.add(context, ref, unitId),
         ),
         DvStartCard(
           icon: AppIcons.documentGeneric,
-          tone: AppTones.paper,
           title: isNested
               ? l10n.unitStartDocumentNested
               : l10n.unitStartDocument,
@@ -93,7 +91,6 @@ class UnitStartBlock extends ConsumerWidget {
         ),
         DvStartCard(
           icon: AppIcons.call,
-          tone: AppTones.person,
           title: l10n.unitStartContact,
           text: l10n.unitStartContactWhy,
           onTap: () => ContactsSection.add(context, ref, unitId),

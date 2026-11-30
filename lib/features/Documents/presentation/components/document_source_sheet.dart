@@ -42,21 +42,18 @@ class DocumentSourceSheet extends StatelessWidget {
         children: [
           _Source(
             icon: AppIcons.sourceCamera,
-            tone: AppTones.picture,
             label: l10n.documentSourceCamera,
             hint: l10n.documentSourceCameraHint,
             source: DocumentSource.camera,
           ),
           _Source(
             icon: AppIcons.sourceGallery,
-            tone: AppTones.picture,
             label: l10n.documentSourceGallery,
             hint: l10n.documentSourceGalleryHint,
             source: DocumentSource.gallery,
           ),
           _Source(
             icon: AppIcons.sourceFiles,
-            tone: AppTones.paper,
             label: l10n.documentSourceFile,
             hint: l10n.documentSourceFileHint,
             source: DocumentSource.file,
@@ -70,19 +67,12 @@ class DocumentSourceSheet extends StatelessWidget {
 class _Source extends StatelessWidget {
   const _Source({
     required this.icon,
-    required this.tone,
     required this.label,
     required this.hint,
     required this.source,
   });
 
   final IconData icon;
-
-  /// The colour the file will carry once it is stored — a photograph is a
-  /// picture and a chosen file is usually a paper, which is what
-  /// `documentTone` gives the row afterwards. The door is the same colour as
-  /// what comes through it.
-  final Tone tone;
 
   final String label;
 
@@ -101,7 +91,7 @@ class _Source extends StatelessWidget {
       // The sheet's gutter, not the tile's own 16: in a sheet every row
       // starts under the heading.
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: DvIconBadge(icon: icon, tone: tone),
+      leading: DvIconBadge(icon: icon),
       title: Text(label, style: styles.titleSmall),
       subtitle: Text(
         hint,

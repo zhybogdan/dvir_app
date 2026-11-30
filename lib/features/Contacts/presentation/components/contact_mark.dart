@@ -28,7 +28,7 @@ class ContactMark extends StatelessWidget {
       height: _size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppTones.person.of(brightness),
+        color: AppTones.mark.of(brightness),
         shape: BoxShape.circle,
       ),
       child: Text(

@@ -12,18 +12,12 @@ class DvIconBadge extends StatelessWidget {
   const DvIconBadge({
     required this.icon,
     super.key,
-    this.tone,
     this.muted = false,
     this.dense = false,
     this.size,
   });
 
   final IconData icon;
-
-  /// What kind of thing the row is. Given one, the square is filled with it
-  /// solid and the glyph is drawn in [AppTones.on]; left out, the badge keeps
-  /// the quiet wash of the accent it has always had.
-  final Tone? tone;
 
   /// For a row that cannot be opened yet — a scope still waiting for approval,
   /// which reads as a request rather than as a place this person already lives
@@ -48,11 +42,11 @@ class DvIconBadge extends StatelessWidget {
     // by construction: 44 → 24, 36 → 20, 28 → 16.
     final glyph = (box * 0.56 / 2).round() * 2.0;
 
-    // A muted row is one that cannot be opened yet, so it keeps the wash
-    // whatever kind of thing it is: colour here would say the row is live.
-    final tone = muted ? null : this.tone;
-    final fill = tone?.of(brightness);
-    final color = muted ? scheme.onSurfaceVariant : scheme.primary;
+    // One fill for every kind of row: seven colours read as a garland, and the
+    // glyph already says what the thing is. A muted row keeps the grey wash —
+    // colour there would say the row is live.
+    final fill = muted ? null : AppTones.mark.of(brightness);
+    final color = scheme.onSurfaceVariant;
 
     return Container(
       width: box,
