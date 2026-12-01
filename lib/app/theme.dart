@@ -1,4 +1,6 @@
 import 'dart:ui';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +32,18 @@ class AppTheme {
     );
 
     return base.copyWith(
+      // A screen slides in from the side on Android too, the way iOS does it.
+      // Android's own fade-and-grow says only that something changed; a
+      // slide says which way — deeper into the house or back out of it —
+      // and the page left behind darkens under the new one rather than
+      // vanishing. The price is Android's predictive back preview, which
+      // only its own transition draws.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       scaffoldBackgroundColor: scheme.surface,
       textTheme: _headings(base.textTheme),
       appBarTheme: AppBarTheme(
