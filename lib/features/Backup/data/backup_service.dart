@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:dvir/core/database/app_database.dart';
 import 'package:dvir/core/error/failures.dart';
 import 'package:dvir/core/extensions/date_time_x.dart';
@@ -290,6 +292,8 @@ class BackupService {
   /// wrapped in one — and wrapped it must be, or a failure halfway through
   /// leaves the record half replaced.
   Future<void> _replaceRows(File snapshot) async {
+    await _upgrade(snapshot);
+
     await database.customStatement('attach database ? as backup', [
       snapshot.path,
     ]);
@@ -309,8 +313,10 @@ class BackupService {
         }
 
         for (final table in backupTables) {
+          final columns = _columnsOf(table);
+
           await database.customStatement(
-            'insert into $table select * from backup.$table',
+            'insert into $table ($columns) select $columns from backup.$table',
           );
         }
       });
@@ -318,6 +324,33 @@ class BackupService {
       await database.customStatement('detach database backup');
     }
   }
+
+  /// Brings a copy made by an older version up to this one's schema.
+  ///
+  /// Opening it as the app's own database is the whole mechanism: drift sees
+  /// the version the file carries and runs the same steps a phone runs when it
+  /// updates. It is the unpacked copy that changes, never the live record.
+  Future<void> _upgrade(File snapshot) async {
+    final copy = AppDatabase(NativeDatabase(snapshot));
+
+    try {
+      await copy.customSelect('select 1').get();
+    } finally {
+      await copy.close();
+    }
+  }
+
+  /// The columns of [table] by name, for both sides of the copy.
+  ///
+  /// Never `select *`: a column a migration adds goes to the end of the table,
+  /// while a fresh install puts it where it is declared. Matched by position,
+  /// two such databases would pour values into each other's fields without an
+  /// error to say so.
+  String _columnsOf(String table) => database.allTables
+      .singleWhere((candidate) => candidate.actualTableName == table)
+      .$columns
+      .map((column) => column.escapedNameFor(SqlDialect.sqlite))
+      .join(', ');
 
   /// The documents folder, as the copy has it.
   ///
@@ -338,12 +371,16 @@ class BackupService {
     }
   }
 
+  /// A copy from an older schema is accepted and upgraded on restore — the
+  /// one copy left after a lost phone is often a year old. A newer one is
+  /// refused: this version has no steps to read what it does not know yet.
   BackupManifest _checked(BackupManifest manifest) {
-    // Equality rather than a range, and the line to revisit the day the local
-    // schema gets its first migration: from then on a *lower* version is an
-    // older copy worth migrating, not a file to refuse.
+    if (manifest.schemaVersion < 1) {
+      throw const BackupFailure(BackupFailureReason.notABackup);
+    }
+
     if (manifest.formatVersion != backupFormatVersion ||
-        manifest.schemaVersion != database.schemaVersion) {
+        manifest.schemaVersion > database.schemaVersion) {
       throw const BackupFailure(BackupFailureReason.fromNewerApp);
     }
 
