@@ -10,7 +10,6 @@ import 'package:dvir/features/Units/application/unit_children_controller.dart';
 import 'package:dvir/features/Units/domain/models/unit.dart';
 import 'package:dvir/features/Units/presentation/unit_type_icon.dart';
 import 'package:dvir/features/Units/presentation/unit_type_l10n.dart';
-import 'package:dvir/features/Units/presentation/unit_type_tone.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -145,11 +144,7 @@ class _InsideCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DvIconBadge(
-                  icon: unit.type.icon,
-                  tone: unit.type.tone,
-                  dense: true,
-                ),
+                DvIconBadge(icon: unit.type.icon, dense: true),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   unit.label,

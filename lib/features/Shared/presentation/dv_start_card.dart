@@ -18,7 +18,6 @@ import 'package:material_ui/material_ui.dart';
 class DvStartCard extends StatelessWidget {
   const DvStartCard({
     required this.icon,
-    required this.tone,
     required this.title,
     required this.text,
     required this.onTap,
@@ -26,7 +25,6 @@ class DvStartCard extends StatelessWidget {
   });
 
   final IconData icon;
-  final Tone tone;
   final String title;
   final String text;
   final VoidCallback onTap;
@@ -54,7 +52,7 @@ class DvStartCard extends StatelessWidget {
               child: Row(
                 spacing: AppSpacing.md,
                 children: [
-                  DvIconBadge(icon: icon, tone: tone),
+                  DvIconBadge(icon: icon),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

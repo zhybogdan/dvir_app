@@ -5,7 +5,6 @@ import 'package:dvir/features/Shared/presentation/dv_icon_badge.dart';
 import 'package:dvir/features/Units/domain/types/unit_type.dart';
 import 'package:dvir/features/Units/presentation/unit_type_icon.dart';
 import 'package:dvir/features/Units/presentation/unit_type_l10n.dart';
-import 'package:dvir/features/Units/presentation/unit_type_tone.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,11 +89,7 @@ class UnitTypePicker extends StatelessWidget {
                 label: type.label(l10n),
                 selected: type == value,
                 minContentHeight: _markSize,
-                leading: DvIconBadge(
-                  icon: type.icon,
-                  tone: type.tone,
-                  size: _markSize,
-                ),
+                leading: DvIconBadge(icon: type.icon, size: _markSize),
                 onTap: enabled ? () => onChanged(type) : null,
               ),
             if (folded)

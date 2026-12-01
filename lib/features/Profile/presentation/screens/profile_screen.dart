@@ -17,6 +17,7 @@ import 'package:dvir/features/Shared/domain/models/profile.dart';
 import 'package:dvir/features/Shared/presentation/dv_app_bar.dart';
 import 'package:dvir/features/Shared/presentation/dv_async_view.dart';
 import 'package:dvir/features/Shared/presentation/dv_button.dart';
+import 'package:dvir/features/Shared/presentation/dv_page_head.dart';
 import 'package:dvir/features/Shared/presentation/dv_scaffold.dart';
 import 'package:dvir/features/Shared/presentation/dv_text_button.dart';
 import 'package:dvir/features/Shared/presentation/dv_text_field.dart';
@@ -45,15 +46,27 @@ class ProfileScreen extends ConsumerWidget {
 
     // Branching on the whole body rather than on the fields inside it, so that
     // a build with no account never asks the network who its user is.
+    if (people) {
+      return DvScaffold(
+        appBar: DvAppBar(title: l10n.profileTitle),
+        body: DvAsyncView<Profile>(
+          value: ref.watch(myProfileProvider),
+          onRetry: () => ref.invalidate(myProfileProvider),
+          builder: (context, profile) => _ProfileForm(profile: profile),
+        ),
+      );
+    }
+
+    // Headed on the page, like the other tabs: a title in the bar sat higher
+    // and smaller, and switching tabs made it jump.
     return DvScaffold(
-      appBar: DvAppBar(title: people ? l10n.profileTitle : l10n.settingsTitle),
-      body: people
-          ? DvAsyncView<Profile>(
-              value: ref.watch(myProfileProvider),
-              onRetry: () => ref.invalidate(myProfileProvider),
-              builder: (context, profile) => _ProfileForm(profile: profile),
-            )
-          : const _Settings(),
+      appBar: const DvAppBar(title: ''),
+      body: Column(
+        children: [
+          DvPageHead(l10n.settingsTitle),
+          const Expanded(child: _Settings()),
+        ],
+      ),
     );
   }
 }

@@ -42,7 +42,6 @@ class ScopesStartBlock extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         DvStartCard(
           icon: AppIcons.unitHouse,
-          tone: AppTones.place,
           title: l10n.scopesEmptyCreate,
           text: l10n.scopesEmptyCreateWhy,
           onTap: () => context.push(AppRoutes.onboardingUnit),
@@ -50,7 +49,6 @@ class ScopesStartBlock extends ConsumerWidget {
         if (onDevice)
           DvStartCard(
             icon: AppIcons.refresh,
-            tone: AppTones.other,
             title: l10n.scopesEmptyRestore,
             text: l10n.scopesEmptyRestoreWhy,
             onTap: () => BackupRestoreFlow.start(context, ref),

@@ -3,7 +3,7 @@ import 'package:dvir/l10n/app_localizations.dart';
 
 /// What a card says about the contents of a place.
 ///
-/// An extension beside `UnitTypeTone` and `MemberStatusL10n` rather than a
+/// An extension beside `UnitTypeL10n` and `MemberStatusL10n` rather than a
 /// function in the screen: the answer is a property of the scope, not of the
 /// card that prints it.
 extension ScopeCountsL10n on ScopeSummary {
