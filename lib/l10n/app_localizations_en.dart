@@ -578,16 +578,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitAttributes => 'Worth knowing';
 
   @override
-  String get unitAttributesEdit => 'Change';
+  String get unitAttributesAll => 'All';
 
   @override
   String get unitAttributesEmpty =>
       'Storeys, the year it was built, what the walls are made of. Write down what is worth remembering about this place.';
 
   @override
-  String unitAttributesShowAll(int count) {
-    return 'Show all $count';
-  }
+  String get unitAttributeAdd => 'Add a fact';
 
   @override
   String get unitAttributeAddTitle => 'New fact';

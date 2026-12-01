@@ -115,20 +115,25 @@ class _DocumentsPreview extends ConsumerWidget {
               builder: (context, constraints) {
                 final width = (constraints.maxWidth - AppSpacing.md * 2) / 3;
 
-                return Wrap(
-                  spacing: AppSpacing.md,
-                  runSpacing: AppSpacing.md,
-                  children: [
-                    for (final document in shown)
-                      SizedBox(
-                        width: width,
-                        child: _PaperTile(
-                          scope: scope,
-                          document: document,
-                          canEdit: canEdit,
+                // A Wrap is only as wide as its tiles, and the Column centres
+                // it: one paper would stand in the middle of the row.
+                return SizedBox(
+                  width: constraints.maxWidth,
+                  child: Wrap(
+                    spacing: AppSpacing.md,
+                    runSpacing: AppSpacing.md,
+                    children: [
+                      for (final document in shown)
+                        SizedBox(
+                          width: width,
+                          child: _PaperTile(
+                            scope: scope,
+                            document: document,
+                            canEdit: canEdit,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 );
               },
             ),

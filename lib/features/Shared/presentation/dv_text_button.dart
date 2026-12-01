@@ -56,6 +56,13 @@ class DvTextButton extends StatelessWidget {
         ? TextButton.styleFrom(
             foregroundColor: isDestructive ? context.colorScheme.error : null,
             padding: padding,
+            // Material centres a short label in a 64dp minimum width, and then
+            // again in a 48dp tap target, so "Усі" stopped short of the edge a
+            // zero padding was asked for. The button is made the tap target's
+            // width itself and the label pushed to its end: the finger keeps
+            // its 48, the word meets the gutter. 40 is Material's own height.
+            minimumSize: padding == null ? null : const Size(48, 40),
+            alignment: padding == null ? null : AlignmentDirectional.centerEnd,
           )
         : null;
 

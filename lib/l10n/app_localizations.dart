@@ -1093,11 +1093,11 @@ abstract class AppLocalizations {
   /// **'Що варто знати'**
   String get unitAttributes;
 
-  /// No description provided for @unitAttributesEdit.
+  /// Section heading action that opens the screen with an object's whole record
   ///
   /// In uk, this message translates to:
-  /// **'Змінити'**
-  String get unitAttributesEdit;
+  /// **'Усі'**
+  String get unitAttributesAll;
 
   /// No description provided for @unitAttributesEmpty.
   ///
@@ -1105,11 +1105,11 @@ abstract class AppLocalizations {
   /// **'Поверховість, рік побудови, матеріал стін. Запишіть те, що варто пам’ятати про цей об’єкт.'**
   String get unitAttributesEmpty;
 
-  /// Opens the screen with an object's whole record; count is the total number of facts
+  /// No description provided for @unitAttributeAdd.
   ///
   /// In uk, this message translates to:
-  /// **'Показати всі {count}'**
-  String unitAttributesShowAll(int count);
+  /// **'Додати факт'**
+  String get unitAttributeAdd;
 
   /// No description provided for @unitAttributeAddTitle.
   ///

@@ -586,16 +586,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get unitAttributes => 'Що варто знати';
 
   @override
-  String get unitAttributesEdit => 'Змінити';
+  String get unitAttributesAll => 'Усі';
 
   @override
   String get unitAttributesEmpty =>
       'Поверховість, рік побудови, матеріал стін. Запишіть те, що варто пам’ятати про цей об’єкт.';
 
   @override
-  String unitAttributesShowAll(int count) {
-    return 'Показати всі $count';
-  }
+  String get unitAttributeAdd => 'Додати факт';
 
   @override
   String get unitAttributeAddTitle => 'Новий факт';

@@ -12,6 +12,7 @@ import 'package:dvir/features/Shared/presentation/dv_text_button.dart';
 import 'package:dvir/features/Shared/presentation/dv_tiles_skeleton.dart';
 import 'package:dvir/features/Units/application/unit_attributes_controller.dart';
 import 'package:dvir/features/Units/domain/models/unit_attribute.dart';
+import 'package:dvir/features/Units/domain/unit_fact_shelf.dart';
 import 'package:dvir/features/Units/presentation/components/unit_attribute_sheet.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,12 +34,12 @@ const int unitAttributesPreview = 5;
 /// because what the heading offers depends on the same answer the rows do:
 /// whoever may add a fact is whoever may edit one.
 ///
-/// The hub reads the record; the record's own screen changes it. Facts are
-/// short pairs, so they are drawn as pairs — a name and its value on one line —
-/// and a menu on every one of them is what made five facts read as five
-/// settings. Rewording, dropping and reordering all live one tap away, behind
-/// "Змінити", where the list is the screen rather than one section of a
-/// longer scroll.
+/// One card, as documents and contacts are: drawn straight on the page the
+/// pairs ran into the ground and into each other. Inside it the numbers stand
+/// large on one line and the words follow as rows — see `shelveUnitFacts`.
+/// Adding is the card's last row, where the next fact will appear, so it is
+/// there however many facts there are; rewording, dropping and reordering live
+/// behind "Усі", on the screen where the list is the screen.
 class UnitAttributesSection extends ConsumerWidget {
   const UnitAttributesSection({required this.unitId, super.key});
 
@@ -90,35 +91,38 @@ class UnitAttributesSection extends ConsumerWidget {
           l10n.unitAttributes,
           count: count,
           action: switch ((canEdit, count)) {
-            (false, _) => null,
-            // Nothing to change yet, so the one thing to do is the first fact
-            // — and its sheet, rather than a screen holding an empty list.
-            (true, null || 0) => (
-              label: l10n.unitAddCta,
-              onPressed: () => add(context, ref, unitId),
-            ),
-            (true, _) => (
-              label: l10n.unitAttributesEdit,
+            // A tenant reads the whole record too; the screen behind "Усі"
+            // offers them no handle and no menu.
+            (_, final int count) when count > 0 => (
+              label: l10n.unitAttributesAll,
               onPressed: () =>
                   context.push(AppRoutes.unitAttributesPath(unitId)),
             ),
+            // No card yet to carry an add row, so the heading does.
+            (true, _) => (
+              label: l10n.unitAddCta,
+              onPressed: () => add(context, ref, unitId),
+            ),
+            (false, _) => null,
           },
         ),
-        _AttributesPreview(unitId: unitId),
+        _AttributesPreview(unitId: unitId, canEdit: canEdit),
       ],
     );
   }
 }
 
 class _AttributesPreview extends ConsumerWidget {
-  const _AttributesPreview({required this.unitId});
+  const _AttributesPreview({required this.unitId, required this.canEdit});
 
   final String unitId;
+  final bool canEdit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final unitId = this.unitId;
+    final canEdit = this.canEdit;
 
     return DvAsyncView<List<UnitAttribute>>(
       value: ref.watch(unitAttributesProvider(unitId)),
@@ -129,36 +133,150 @@ class _AttributesPreview extends ConsumerWidget {
           return DvEmptyView(message: l10n.unitAttributesEmpty);
         }
 
-        final total = attributes.length;
+        final shelf = shelveUnitFacts(attributes, limit: unitAttributesPreview);
+        final hasFigures = shelf.figures.isNotEmpty;
 
-        return Column(
-          children: [
-            for (final (index, attribute)
-                in attributes.take(unitAttributesPreview).indexed)
-              _FactPair(attribute: attribute, isFirst: index == 0),
-            // The count is the whole record, not what is left over: "show all
-            // 6" says something, "1 more" only looks like an oversight.
-            if (total > unitAttributesPreview)
-              DvTextButton(
-                label: l10n.unitAttributesShowAll(total),
-                icon: AppIcons.expand,
-                onPressed: () =>
-                    context.push(AppRoutes.unitAttributesPath(unitId)),
-              ),
-          ],
+        return DecoratedBox(
+          decoration: AppSurfaces.card(context.colorScheme),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (hasFigures) _Figures(figures: shelf.figures),
+              for (final (index, attribute) in shelf.rows.indexed)
+                _FactPair(
+                  attribute: attribute,
+                  divided: hasFigures || index > 0,
+                ),
+              if (canEdit) ...[
+                const DvDivider(),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: DvTextButton(
+                      label: l10n.unitAttributeAdd,
+                      icon: AppIcons.add,
+                      onPressed: () =>
+                          UnitAttributesSection.add(context, ref, unitId),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         );
       },
     );
   }
 }
 
+/// The numbers of the record on one line, each in a third of it.
+///
+/// Thirds whatever the count, so one figure or two stand at the left where the
+/// eye starts rather than stretching across the card, and the line looks the
+/// same on every object that has three.
+class _Figures extends StatelessWidget {
+  const _Figures({required this.figures});
+
+  final List<UnitFactFigure> figures;
+
+  @override
+  Widget build(BuildContext context) {
+    final figures = this.figures;
+    final line = context.colorScheme.outlineVariant;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var slot = 0; slot < unitFactFigureSlots; slot++)
+              Expanded(
+                child: switch (figures.elementAtOrNull(slot)) {
+                  final figure? => DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: slot == 0
+                          ? null
+                          : Border(left: BorderSide(color: line)),
+                    ),
+                    child: _Figure(figure: figure),
+                  ),
+                  null => const SizedBox.shrink(),
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Figure extends StatelessWidget {
+  const _Figure({required this.figure});
+
+  final UnitFactFigure figure;
+
+  @override
+  Widget build(BuildContext context) {
+    final figure = this.figure;
+    final scheme = context.colorScheme;
+    final text = context.textTheme;
+
+    return Padding(
+      // Less on the trailing side: a third of a phone is narrow, and a
+      // one-word name like "Поверховість" needs every point of it not to
+      // break in the middle of the word.
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.md,
+        end: AppSpacing.sm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.xs,
+        children: [
+          // Scaled down rather than wrapped: a figure broken over two lines
+          // stops reading as one number. The shelf's length cap makes this
+          // rare; it is here for the 1.4 text scale.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text.rich(
+              TextSpan(
+                text: figure.number,
+                style: text.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                children: [
+                  if (figure.unit.isNotEmpty)
+                    TextSpan(text: ' ${figure.unit}', style: text.titleSmall),
+                ],
+              ),
+              maxLines: 1,
+            ),
+          ),
+          Text(
+            figure.fact.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// One fact as a pair: its name on the left, its value on the right, and a
-/// hairline above every pair but the first.
+/// hairline above it when something stands above it in the card.
 class _FactPair extends StatelessWidget {
-  const _FactPair({required this.attribute, required this.isFirst});
+  const _FactPair({required this.attribute, required this.divided});
 
   final UnitAttribute attribute;
-  final bool isFirst;
+  final bool divided;
 
   @override
   Widget build(BuildContext context) {
@@ -168,9 +286,9 @@ class _FactPair extends StatelessWidget {
 
     return Column(
       children: [
-        if (!isFirst) const DvDivider(),
+        if (divided) const DvDivider(),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.md,
