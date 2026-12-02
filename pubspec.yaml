@@ -43,6 +43,10 @@ dependencies:
   # ^6 — which pub solves globally, though no Windows build exists here.
   # file_selector is Flutter's own, needs no win32, and builds as it is.
   file_selector: ^1.1.0
+  # file_selector cannot save on Android, and a share sheet often has no
+  # "save to device" entry. This one streams a file into the system save
+  # dialog and applies the Kotlin plugin only when built-in Kotlin is off.
+  flutter_file_dialog: ^3.3.6
   image_picker: ^1.2.3
   flutter_image_compress: ^2.5.1
   open_filex: ^5.0.0
