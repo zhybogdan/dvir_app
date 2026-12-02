@@ -175,6 +175,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every record, document and contact in one archive. Keep it in the cloud or on a computer, and a lost phone will not take them with it.';
 
   @override
+  String get backupDestinationTitle => 'Куди зберегти копію';
+
+  @override
+  String get backupDestinationDevice => 'На цей телефон';
+
+  @override
+  String get backupDestinationDeviceHint => 'У «Завантаження» або іншу папку';
+
+  @override
+  String get backupDestinationSend => 'Надіслати';
+
+  @override
+  String get backupDestinationSendHint => 'У хмару, месенджер чи на пошту';
+
+  @override
   String get backupLastNever => 'No copy made yet';
 
   @override

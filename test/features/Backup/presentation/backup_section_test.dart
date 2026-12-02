@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:dvir/core/config/app_locales.dart';
+import 'package:dvir/core/config/app_version.dart';
 import 'package:dvir/core/database/app_database.dart';
 import 'package:dvir/core/database/database_provider.dart';
 import 'package:dvir/core/extensions/date_time_x.dart';
 import 'package:dvir/features/Backup/application/backup_controller.dart';
 import 'package:dvir/features/Backup/data/backup_file_picker.dart';
+import 'package:dvir/features/Backup/data/backup_file_saver.dart';
 import 'package:dvir/features/Backup/data/backup_history.dart';
 import 'package:dvir/features/Backup/data/backup_service.dart';
 import 'package:dvir/features/Backup/domain/models/backup_manifest.dart';
@@ -44,6 +46,22 @@ class _Picker implements BackupFilePicker {
 
   @override
   Future<File?> pick() async => file;
+}
+
+/// Keeps what it was handed and answers as the person would have.
+class _Saver implements BackupFileSaver {
+  _Saver({this.saves = true});
+
+  final bool saves;
+
+  final List<File> handed = [];
+
+  @override
+  Future<bool> save(File file) async {
+    handed.add(file);
+
+    return saves;
+  }
 }
 
 void main() {
@@ -104,6 +122,7 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     File? picked,
+    BackupFileSaver? saver,
     DateTime? lastSharedAt,
     DeviceContents contents = const DeviceContents(
       units: 3,
@@ -118,6 +137,9 @@ void main() {
           backupServiceProvider.overrideWithValue(service),
           backupWorkspaceProvider.overrideWith((ref) async => root),
           backupFilePickerProvider.overrideWithValue(_Picker(picked)),
+          backupFileSaverProvider.overrideWithValue(saver ?? _Saver()),
+          // package_info_plus asks the platform, which never answers in a test.
+          appVersionProvider.overrideWith((ref) async => '1.0.0 (1)'),
           backupHistoryProvider.overrideWithValue(_History(lastSharedAt)),
           // A fixed value rather than the service's own stream: a drift query
           // started under the test's replaced clock never completes, and the
@@ -151,6 +173,15 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
       await tester.pump(const Duration(milliseconds: 20));
+    }
+  }
+
+  /// [work] until [done], for writing a whole archive, which takes longer than
+  /// reading one. Bounded, so a copy that never arrives fails the test rather
+  /// than stopping the suite.
+  Future<void> workUntil(WidgetTester tester, bool Function() done) async {
+    for (var turn = 0; turn < 20 && !done(); turn++) {
+      await work(tester);
     }
   }
 
@@ -210,6 +241,56 @@ void main() {
     expect(find.text(l10n.backupCreateHint), findsOneWidget);
     expect(find.text(l10n.backupRestore), findsOneWidget);
     expect(find.text(l10n.backupRestoreHint), findsOneWidget);
+  });
+
+  testWidgets('a copy asks where it goes before anything is written', (
+    tester,
+  ) async {
+    final saver = _Saver();
+    await pump(tester, saver: saver);
+
+    await tester.tap(find.text(l10n.backupCreate));
+    // Nothing spins while the sheet is open, so settling is safe here.
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.backupDestinationDevice), findsOneWidget);
+    expect(find.text(l10n.backupDestinationSend), findsOneWidget);
+
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.backupDestinationDevice), findsNothing);
+    expect(saver.handed, isEmpty);
+    expect(find.text(l10n.backupLastNever), findsOneWidget);
+  });
+
+  testWidgets('a copy saved on the phone counts as a copy', (tester) async {
+    final saver = _Saver();
+    await pump(tester, saver: saver);
+
+    await tester.tap(find.text(l10n.backupCreate));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.backupDestinationDevice));
+    await workUntil(tester, () => saver.handed.isNotEmpty);
+
+    expect(saver.handed, hasLength(1));
+    expect(p.extension(saver.handed.single.path), '.zip');
+    expect(find.text(l10n.backupLastToday), findsOneWidget);
+  });
+
+  testWidgets('a save dialog closed without saving is not a copy', (
+    tester,
+  ) async {
+    final saver = _Saver(saves: false);
+    await pump(tester, saver: saver);
+
+    await tester.tap(find.text(l10n.backupCreate));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.backupDestinationDevice));
+    await workUntil(tester, () => saver.handed.isNotEmpty);
+
+    expect(saver.handed, hasLength(1));
+    expect(find.text(l10n.backupLastNever), findsOneWidget);
   });
 
   testWidgets('backing out of the picker asks nothing and changes nothing', (

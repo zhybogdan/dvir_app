@@ -178,7 +178,22 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get backupCreateHint =>
-      'Усі записи, документи й контакти одним архівом. Збережіть його в хмарі або на комп’ютері — тоді втрачений телефон не забере їх разом із собою.';
+      'Усі записи, документи й контакти одним архівом. Копія, що лежить тільки на цьому телефоні, зникне разом із ним, тож краще надіслати її ще й у хмару або на комп’ютер.';
+
+  @override
+  String get backupDestinationTitle => 'Куди зберегти копію';
+
+  @override
+  String get backupDestinationDevice => 'На цей телефон';
+
+  @override
+  String get backupDestinationDeviceHint => 'У «Завантаження» або іншу папку';
+
+  @override
+  String get backupDestinationSend => 'Надіслати';
+
+  @override
+  String get backupDestinationSendHint => 'У хмару, месенджер чи на пошту';
 
   @override
   String get backupLastNever => 'Копії ще не робили';

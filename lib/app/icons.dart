@@ -92,6 +92,10 @@ abstract final class AppIcons {
   static const IconData sourceGallery = Icons.photo_library_outlined;
   static const IconData sourceCamera = Icons.photo_camera_outlined;
 
+  // Where a copy of the phone goes.
+  static const IconData backupToDevice = Icons.phone_android_outlined;
+  static const IconData backupSend = Icons.ios_share;
+
   // Contacts.
   static const IconData call = Icons.call_outlined;
 

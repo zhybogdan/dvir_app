@@ -353,8 +353,38 @@ abstract class AppLocalizations {
   /// No description provided for @backupCreateHint.
   ///
   /// In uk, this message translates to:
-  /// **'Усі записи, документи й контакти одним архівом. Збережіть його в хмарі або на комп’ютері — тоді втрачений телефон не забере їх разом із собою.'**
+  /// **'Усі записи, документи й контакти одним архівом. Копія, що лежить тільки на цьому телефоні, зникне разом із ним, тож краще надіслати її ще й у хмару або на комп’ютер.'**
   String get backupCreateHint;
+
+  /// No description provided for @backupDestinationTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Куди зберегти копію'**
+  String get backupDestinationTitle;
+
+  /// No description provided for @backupDestinationDevice.
+  ///
+  /// In uk, this message translates to:
+  /// **'На цей телефон'**
+  String get backupDestinationDevice;
+
+  /// No description provided for @backupDestinationDeviceHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'У «Завантаження» або іншу папку'**
+  String get backupDestinationDeviceHint;
+
+  /// No description provided for @backupDestinationSend.
+  ///
+  /// In uk, this message translates to:
+  /// **'Надіслати'**
+  String get backupDestinationSend;
+
+  /// No description provided for @backupDestinationSendHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'У хмару, месенджер чи на пошту'**
+  String get backupDestinationSendHint;
 
   /// No description provided for @backupLastNever.
   ///

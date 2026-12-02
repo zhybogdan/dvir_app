@@ -6,6 +6,7 @@ import 'package:dvir/core/database/database_provider.dart';
 import 'package:dvir/core/riverpod/guarded_actions.dart';
 import 'package:dvir/core/utils/share.dart';
 import 'package:dvir/features/Backup/data/backup_file_picker.dart';
+import 'package:dvir/features/Backup/data/backup_file_saver.dart';
 import 'package:dvir/features/Backup/data/backup_history.dart';
 import 'package:dvir/features/Backup/data/backup_service.dart';
 import 'package:dvir/features/Backup/domain/models/backup_manifest.dart';
@@ -58,7 +59,23 @@ class BackupActions extends _$BackupActions with GuardedActions {
   ///
   /// The date is kept only once the sheet was not simply closed: a copy
   /// written and then dropped is not one the person has.
-  Future<bool> share() {
+  Future<bool> share() => _writeAndSend((archive) => shareFile(archive.path));
+
+  /// Writes a copy and opens the system save dialog on it, for a phone whose
+  /// share sheet has nowhere to put a file, or a person with no cloud at all.
+  ///
+  /// It counts as a copy like any other: where it is kept afterwards is the
+  /// person's choice, and the hint under the button is what warns that a copy
+  /// left on the phone goes when the phone does.
+  Future<bool> saveToDevice() {
+    final saver = ref.read(backupFileSaverProvider);
+
+    return _writeAndSend(saver.save);
+  }
+
+  /// [send] answers whether the copy reached somewhere; only then is the date
+  /// kept.
+  Future<bool> _writeAndSend(Future<bool> Function(File archive) send) {
     final service = ref.read(backupServiceProvider);
     final lastBackup = ref.read(lastBackupProvider.notifier);
 
@@ -70,8 +87,8 @@ class BackupActions extends _$BackupActions with GuardedActions {
 
       final archive = await service.write(into: workspace, appVersion: version);
 
-      final shared = await shareFile(archive.path);
-      if (shared) await lastBackup.record(DateTime.now());
+      final sent = await send(archive);
+      if (sent) await lastBackup.record(DateTime.now());
     });
   }
 
