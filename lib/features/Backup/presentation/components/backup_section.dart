@@ -6,9 +6,11 @@ import 'package:dvir/core/extensions/date_time_x.dart';
 import 'package:dvir/features/Backup/application/backup_controller.dart';
 import 'package:dvir/features/Backup/domain/models/device_contents.dart';
 import 'package:dvir/features/Backup/presentation/backup_restore_flow.dart';
+import 'package:dvir/features/Backup/presentation/components/backup_destination_sheet.dart';
 import 'package:dvir/features/Shared/presentation/dv_button.dart';
 import 'package:dvir/features/Shared/presentation/dv_text_button.dart';
 import 'package:dvir/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,18 +35,28 @@ class BackupSection extends ConsumerStatefulWidget {
 
 /// Which of the two is running, which the shared controller state cannot say.
 /// Without it a copy being written would spin both buttons at once.
-enum _Running { share, restore }
+enum _Running { create, restore }
 
 class _BackupSectionState extends ConsumerState<BackupSection> {
   _Running? _running;
 
-  Future<void> _share() async {
-    setState(() => _running = _Running.share);
+  /// On an iPhone the share sheet already has «Зберегти у Файли», so the
+  /// choice would ask the same question twice.
+  Future<void> _create() async {
+    final actions = ref.read(backupActionsProvider.notifier);
+    final destination = defaultTargetPlatform == TargetPlatform.android
+        ? await BackupDestinationSheet.open(context)
+        : BackupDestination.send;
+    if (destination == null || !mounted) return;
 
-    // Nothing to announce on success: the share sheet opening *is* the result,
-    // and a toast behind it would claim the copy was put somewhere while the
-    // person is still choosing where. A failure is said by the listener.
-    await ref.read(backupActionsProvider.notifier).share();
+    setState(() => _running = _Running.create);
+
+    // Nothing to announce on success: the share sheet or the save dialog
+    // opening *is* the result. A failure is said by the listener.
+    await switch (destination) {
+      BackupDestination.device => actions.saveToDevice(),
+      BackupDestination.send => actions.share(),
+    };
 
     if (mounted) setState(() => _running = null);
   }
@@ -80,8 +92,8 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
         DvButton(
           label: l10n.backupCreate,
           icon: AppIcons.share,
-          isLoading: running == _Running.share,
-          onPressed: busy ? null : _share,
+          isLoading: running == _Running.create,
+          onPressed: busy ? null : _create,
         ),
         _Hint(l10n.backupCreateHint),
         Column(
