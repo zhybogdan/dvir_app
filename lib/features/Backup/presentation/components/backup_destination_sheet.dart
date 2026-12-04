@@ -24,6 +24,7 @@ class BackupDestinationSheet extends StatelessWidget {
   static Future<BackupDestination?> open(BuildContext context) =>
       showModalBottomSheet<BackupDestination>(
         context: context,
+        useRootNavigator: true,
         isScrollControlled: true,
         routeSettings: const RouteSettings(name: 'BackupDestinationSheet'),
         builder: (context) => const BackupDestinationSheet(),

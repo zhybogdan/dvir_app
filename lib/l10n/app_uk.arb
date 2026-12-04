@@ -334,6 +334,7 @@
     }
   },
   "deleteUnitBody": "Зникне все, що всередині, і всі мешканці. Дію не можна скасувати.",
+  "deleteUnitBodyOnDevice": "Зникне все, що всередині. Дію не можна скасувати.",
   "unitAttributes": "Що варто знати",
   "unitAttributesAll": "Усі",
   "@unitAttributesAll": {

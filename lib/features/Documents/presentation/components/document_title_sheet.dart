@@ -31,6 +31,7 @@ class DocumentTitleSheet extends StatefulWidget {
     required bool isNew,
   }) => showModalBottomSheet<String>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     routeSettings: const RouteSettings(name: 'DocumentTitleSheet'),
     builder: (context) => DocumentTitleSheet(title: title, isNew: isNew),

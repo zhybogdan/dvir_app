@@ -51,6 +51,7 @@ class DvSelectField<T> extends StatelessWidget {
     String Function(T)? groupOf,
   }) => showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     // Named so the route observer logs which field was opened.

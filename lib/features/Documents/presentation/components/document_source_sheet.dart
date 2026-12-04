@@ -25,6 +25,7 @@ class DocumentSourceSheet extends StatelessWidget {
   static Future<DocumentSource?> open(BuildContext context) =>
       showModalBottomSheet<DocumentSource>(
         context: context,
+        useRootNavigator: true,
         isScrollControlled: true,
         routeSettings: const RouteSettings(name: 'DocumentSourceSheet'),
         builder: (context) => const DocumentSourceSheet(),

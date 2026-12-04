@@ -27,6 +27,7 @@ class ContactSheet extends StatefulWidget {
   static Future<ContactDraft?> open(BuildContext context, {Contact? contact}) =>
       showModalBottomSheet<ContactDraft>(
         context: context,
+        useRootNavigator: true,
         isScrollControlled: true,
         routeSettings: const RouteSettings(name: 'ContactSheet'),
         builder: (context) => ContactSheet(contact: contact),

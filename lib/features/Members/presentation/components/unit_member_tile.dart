@@ -233,6 +233,7 @@ class _MemberMenu extends ConsumerWidget {
 
     return showModalBottomSheet<UnitRole>(
       context: context,
+      useRootNavigator: true,
       routeSettings: const RouteSettings(name: 'UnitRoleSheet'),
       builder: (context) => SafeArea(
         child: Column(

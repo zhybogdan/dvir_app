@@ -1117,6 +1117,12 @@ abstract class AppLocalizations {
   /// **'Зникне все, що всередині, і всі мешканці. Дію не можна скасувати.'**
   String get deleteUnitBody;
 
+  /// No description provided for @deleteUnitBodyOnDevice.
+  ///
+  /// In uk, this message translates to:
+  /// **'Зникне все, що всередині. Дію не можна скасувати.'**
+  String get deleteUnitBodyOnDevice;
+
   /// No description provided for @unitAttributes.
   ///
   /// In uk, this message translates to:
