@@ -67,7 +67,9 @@ class DvMenu extends StatelessWidget {
 
     final anchor = box.localToGlobal(Offset.zero) & box.size;
 
-    final selected = await Navigator.of(context).push(
+    // The root navigator, as for every sheet: a tab's own navigator sits under
+    // the tab bar, which then stays live above the barrier.
+    final selected = await Navigator.of(context, rootNavigator: true).push(
       _DvMenuRoute(
         anchor: anchor,
         items: items,

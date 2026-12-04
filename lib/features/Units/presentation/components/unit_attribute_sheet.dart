@@ -35,6 +35,7 @@ class UnitAttributeSheet extends StatefulWidget {
     List<String> taken = const [],
   }) => showModalBottomSheet<UnitAttributeDraft>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     routeSettings: const RouteSettings(name: 'UnitAttributeSheet'),
     builder: (context) =>

@@ -598,6 +598,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Зникне все, що всередині, і всі мешканці. Дію не можна скасувати.';
 
   @override
+  String get deleteUnitBodyOnDevice =>
+      'Зникне все, що всередині. Дію не можна скасувати.';
+
+  @override
   String get unitAttributes => 'Що варто знати';
 
   @override

@@ -175,19 +175,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every record, document and contact in one archive. Keep it in the cloud or on a computer, and a lost phone will not take them with it.';
 
   @override
-  String get backupDestinationTitle => 'Куди зберегти копію';
+  String get backupDestinationTitle => 'Where to keep the copy';
 
   @override
-  String get backupDestinationDevice => 'На цей телефон';
+  String get backupDestinationDevice => 'On this phone';
 
   @override
-  String get backupDestinationDeviceHint => 'У «Завантаження» або іншу папку';
+  String get backupDestinationDeviceHint => 'In Downloads or another folder';
 
   @override
-  String get backupDestinationSend => 'Надіслати';
+  String get backupDestinationSend => 'Send';
 
   @override
-  String get backupDestinationSendHint => 'У хмару, месенджер чи на пошту';
+  String get backupDestinationSendHint => 'To the cloud, a messenger or email';
 
   @override
   String get backupLastNever => 'No copy made yet';
@@ -588,6 +588,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteUnitBody =>
       'Everything inside it goes, and everybody in it. This cannot be undone.';
+
+  @override
+  String get deleteUnitBodyOnDevice =>
+      'Everything inside it goes. This cannot be undone.';
 
   @override
   String get unitAttributes => 'Worth knowing';

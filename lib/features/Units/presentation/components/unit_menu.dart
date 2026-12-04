@@ -1,5 +1,6 @@
 import 'package:dvir/app/icons.dart';
 import 'package:dvir/app/routes.dart';
+import 'package:dvir/core/config/app_capabilities.dart';
 import 'package:dvir/features/Shared/presentation/dv_confirm_dialog.dart';
 import 'package:dvir/features/Shared/presentation/dv_menu.dart';
 import 'package:dvir/features/Units/application/unit_actions_controller.dart';
@@ -19,6 +20,7 @@ class UnitMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final unit = this.unit;
+    final people = ref.watch(appCapabilitiesProvider).people;
 
     // Held before the dialog: after an await the ref may no longer be the one
     // this menu was built with.
@@ -28,7 +30,8 @@ class UnitMenu extends ConsumerWidget {
       final confirmed = await DvConfirmDialog.ask(
         context,
         title: l10n.deleteUnitTitle(unit.label),
-        message: l10n.deleteUnitBody,
+        // Only a build with other people has residents to lose.
+        message: people ? l10n.deleteUnitBody : l10n.deleteUnitBodyOnDevice,
         confirmLabel: l10n.deleteUnit,
         icon: AppIcons.delete,
       );

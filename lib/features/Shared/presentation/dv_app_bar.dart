@@ -2,6 +2,7 @@ import 'package:dvir/app/icons.dart';
 import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/build_context_x.dart';
 import 'package:dvir/features/Shared/presentation/dv_icon_button.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared app bar so screens declare a title, not an [AppBar].
@@ -65,9 +66,20 @@ class DvAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: backgroundColor == null ? null : 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
+      // AppBar picks the status bar icons from its own fill, and a transparent
+      // one reads as dark: white icons on a light page, washed out under the
+      // clock. The glass sits over the page, so the page's colour decides.
+      systemOverlayStyle: glass
+          ? _overlayOver(context.colorScheme.surface)
+          : null,
       flexibleSpace: glass ? const _Glass() : null,
     );
   }
+
+  static SystemUiOverlayStyle _overlayOver(Color page) =>
+      ThemeData.estimateBrightnessForColor(page) == Brightness.dark
+      ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent)
+      : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent);
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
