@@ -672,7 +672,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get allDocumentsEmpty =>
-      'Тут зберуться документи з усіх ваших об’єктів. Перший додають на екрані об’єкта.';
+      'Тут зберуться документи з усіх ваших об’єктів.';
 
   @override
   String get documentsEmpty =>
@@ -785,8 +785,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get contacts => 'Кому дзвонити';
 
   @override
-  String get allContactsEmpty =>
-      'Тут зберуться номери з усіх ваших об’єктів. Перший додають на екрані об’єкта.';
+  String get allContactsEmpty => 'Тут зберуться номери з усіх ваших об’єктів.';
+
+  @override
+  String get objectPickerTitle => 'До якого об’єкта';
 
   @override
   String get contactsEmpty =>

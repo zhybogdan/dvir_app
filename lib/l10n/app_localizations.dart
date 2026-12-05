@@ -1258,7 +1258,7 @@ abstract class AppLocalizations {
   /// No description provided for @allDocumentsEmpty.
   ///
   /// In uk, this message translates to:
-  /// **'Тут зберуться документи з усіх ваших об’єктів. Перший додають на екрані об’єкта.'**
+  /// **'Тут зберуться документи з усіх ваших об’єктів.'**
   String get allDocumentsEmpty;
 
   /// No description provided for @documentsEmpty.
@@ -1420,8 +1420,14 @@ abstract class AppLocalizations {
   /// No description provided for @allContactsEmpty.
   ///
   /// In uk, this message translates to:
-  /// **'Тут зберуться номери з усіх ваших об’єктів. Перший додають на екрані об’єкта.'**
+  /// **'Тут зберуться номери з усіх ваших об’єктів.'**
   String get allContactsEmpty;
+
+  /// Title of the sheet that asks which object a new number or document belongs to, on the tabs that list every object
+  ///
+  /// In uk, this message translates to:
+  /// **'До якого об’єкта'**
+  String get objectPickerTitle;
 
   /// No description provided for @contactsEmpty.
   ///

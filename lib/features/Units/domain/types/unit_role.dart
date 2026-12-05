@@ -19,4 +19,12 @@ enum UnitRole {
   const UnitRole(this.dbValue);
 
   final String dbValue;
+
+  /// Mirrors `is_unit_keeper()` from `0008`, which is what actually decides:
+  /// a son may write down the year the house was built without being handed
+  /// the house, and a tenant writes nothing, because none of it is theirs.
+  bool get keepsRecord => switch (this) {
+    UnitRole.owner || UnitRole.family => true,
+    UnitRole.tenant => false,
+  };
 }

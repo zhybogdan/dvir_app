@@ -663,8 +663,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documents => 'Documents';
 
   @override
-  String get allDocumentsEmpty =>
-      'Documents from all your places gather here. The first one is added on a place’s own screen.';
+  String get allDocumentsEmpty => 'Documents from all your places gather here.';
 
   @override
   String get documentsEmpty =>
@@ -777,8 +776,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contacts => 'Who to call';
 
   @override
-  String get allContactsEmpty =>
-      'Numbers from all your places gather here. The first one is added on a place’s own screen.';
+  String get allContactsEmpty => 'Numbers from all your places gather here.';
+
+  @override
+  String get objectPickerTitle => 'Which place';
 
   @override
   String get contactsEmpty =>
