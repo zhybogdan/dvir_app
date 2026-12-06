@@ -61,7 +61,7 @@ class _UnitInviteSectionState extends ConsumerState<UnitInviteSection> {
     return DvAsyncView<String>(
       value: ref.watch(unitInviteCodeProvider(unit.id)),
       skeleton: const DvShimmer(
-        child: DvSkeletonBox(height: 96, radius: AppRadius.lg),
+        child: DvSkeletonBox(height: 96, radius: AppRadius.xl),
       ),
       onRetry: () => ref.invalidate(unitInviteCodeProvider(unit.id)),
       builder: (context, code) => Column(

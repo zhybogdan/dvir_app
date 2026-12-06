@@ -908,6 +908,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitAddCta => 'Add';
 
   @override
+  String get unitHeroAddDocument => 'Document';
+
+  @override
+  String get unitHeroAddFact => 'Fact';
+
+  @override
   String get unitEditTitle => 'Edit';
 
   @override

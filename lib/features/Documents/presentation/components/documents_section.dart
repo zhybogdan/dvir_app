@@ -178,7 +178,7 @@ class _PaperTile extends ConsumerWidget {
     final scope = this.scope;
     final document = this.document;
     final scheme = context.colorScheme;
-    final radius = BorderRadius.circular(AppRadius.lg);
+    final radius = BorderRadius.circular(AppRadius.xl);
 
     void open() =>
         ref.read(documentActionsProvider(scope).notifier).open(document);

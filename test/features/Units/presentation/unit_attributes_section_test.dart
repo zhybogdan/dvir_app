@@ -17,7 +17,8 @@ import 'package:material_ui/material_ui.dart';
 
 const _facts = [
   UnitAttribute(id: 'a1', name: 'Рік побудови', value: '1998'),
-  UnitAttribute(id: 'a2', name: 'Матеріал стін', value: 'Цегла'),
+  UnitAttribute(id: 'a2', name: 'Поверхів', value: '2'),
+  UnitAttribute(id: 'a3', name: 'Матеріал стін', value: 'Цегла'),
 ];
 
 /// Enough facts to overflow the hub's preview, named so a row can be looked up
@@ -89,8 +90,8 @@ void main() {
   ) async {
     await _pump(tester, canEdit: false);
 
-    expect(find.text('Рік побудови'), findsOneWidget);
-    expect(find.text('1998'), findsOneWidget);
+    expect(find.text('Поверхів'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
     expect(find.text('Цегла'), findsOneWidget);
     expect(find.text(l10n.unitAttributeAdd), findsNothing);
     expect(find.text(l10n.unitAddCta), findsNothing);
@@ -108,12 +109,24 @@ void main() {
     expect(find.text(l10n.unitAttributesAll), findsNothing);
   });
 
+  // The first number is the object card's figure, set larger above the
+  // section, and the same number twice on one screen reads as a mistake.
+  testWidgets('the first number is left to the card above', (tester) async {
+    await _pump(tester, canEdit: false);
+
+    expect(find.text('Рік побудови'), findsNothing);
+    expect(find.text('1998'), findsNothing);
+  });
+
   // The hub is a column of sections, and a long record would push the ones
   // below it off the screen.
-  testWidgets('a record that fits is shown whole', (tester) async {
+  testWidgets("a record that fits is shown whole, less the card's figure", (
+    tester,
+  ) async {
     await _pump(tester, canEdit: true, attributes: _many(5));
 
-    expect(find.text('Факт 0'), findsOneWidget);
+    expect(find.text('Факт 0'), findsNothing);
+    expect(find.text('Факт 1'), findsOneWidget);
     expect(find.text('Факт 4'), findsOneWidget);
   });
 

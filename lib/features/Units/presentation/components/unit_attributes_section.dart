@@ -36,7 +36,8 @@ const int unitAttributesPreview = 5;
 ///
 /// One card, as documents and contacts are: drawn straight on the page the
 /// pairs ran into the ground and into each other. Inside it the numbers stand
-/// large on one line and the words follow as rows — see `shelveUnitFacts`.
+/// large on one line and the words follow as rows — see `shelveUnitFacts` —
+/// less the first number, which the object's card above already sets larger.
 /// Adding is the card's last row, where the next fact will appear, so it is
 /// there however many facts there are; rewording, dropping and reordering live
 /// behind "Усі", on the screen where the list is the screen.
@@ -133,7 +134,11 @@ class _AttributesPreview extends ConsumerWidget {
           return DvEmptyView(message: l10n.unitAttributesEmpty);
         }
 
-        final shelf = shelveUnitFacts(attributes, limit: unitAttributesPreview);
+        final shelf = shelveUnitFacts(
+          attributes,
+          limit: unitAttributesPreview,
+          withoutLead: true,
+        );
         final hasFigures = shelf.figures.isNotEmpty;
 
         return DecoratedBox(

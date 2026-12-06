@@ -19,10 +19,12 @@ typedef DvNavItem = ({IconData icon, String label});
 /// the tabs adds to its bottom padding, which `AppShell` hands them through
 /// `MediaQuery` rather than each screen knowing the island exists.
 ///
-/// The chosen tab is the primary colour on a pale pill, as drawn on 2026-11-15.
-/// This is the one place a wash stands in for a solid mark: the glyph itself
-/// is solid, and a solid pill under a solid glyph would need a second colour
-/// the palette does not have.
+/// The chosen tab is a solid ink pill with the glyph cut out of it in the
+/// page's colour (direction B, 2026-12-06). It replaced a pale primary wash,
+/// which read as the quietest thing on the bar rather than the loudest. Ink and
+/// page invert together, so in dark the pill is light and the glyph dark. No
+/// word in the pill as the drawing had: a slot is a quarter of the bar, about
+/// 90 points on a phone, and «Кому дзвонити» beside its glyph needs 130.
 ///
 /// The pill is one shape that travels to the tab chosen, not four that blink
 /// on and off: the movement says where you came from as well as where you
@@ -121,7 +123,7 @@ class DvNavIsland extends StatelessWidget {
   }
 }
 
-/// The pale shape under the chosen tab, sliding to whichever is chosen next.
+/// The ink shape under the chosen tab, sliding to whichever is chosen next.
 class _Pill extends StatelessWidget {
   const _Pill({
     required this.index,
@@ -152,7 +154,7 @@ class _Pill extends StatelessWidget {
             height: _Tab.height,
             decoration: ShapeDecoration(
               shape: const StadiumBorder(),
-              color: context.colorScheme.primary.withValues(alpha: 0.12),
+              color: context.colorScheme.onSurface,
             ),
           ),
         ),
@@ -217,7 +219,7 @@ class _TabState extends State<_Tab> {
                 height: _Tab.height,
                 child: TweenAnimationBuilder<Color?>(
                   tween: ColorTween(
-                    end: selected ? scheme.primary : scheme.onSurfaceVariant,
+                    end: selected ? scheme.surface : scheme.onSurfaceVariant,
                   ),
                   duration: animate
                       ? const Duration(milliseconds: 200)

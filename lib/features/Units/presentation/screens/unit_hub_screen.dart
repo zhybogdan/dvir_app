@@ -23,7 +23,7 @@ import 'package:dvir/features/Units/domain/models/unit.dart';
 import 'package:dvir/features/Units/domain/unit_nesting.dart';
 import 'package:dvir/features/Units/presentation/components/unit_attributes_section.dart';
 import 'package:dvir/features/Units/presentation/components/unit_children_section.dart';
-import 'package:dvir/features/Units/presentation/components/unit_head.dart';
+import 'package:dvir/features/Units/presentation/components/unit_hero_card.dart';
 import 'package:dvir/features/Units/presentation/components/unit_invite_section.dart';
 import 'package:dvir/features/Units/presentation/components/unit_menu.dart';
 import 'package:dvir/features/Units/presentation/components/unit_people_section.dart';
@@ -126,9 +126,10 @@ class _Hub extends ConsumerWidget {
       ref.watch(unitChildrenProvider(unit.id)),
     ];
     final isUntouched = record.every((value) => value.value?.isEmpty ?? false);
+    final isKeeper = ref.watch(isUnitKeeperProvider(unit.id));
     // A reader who may not write gets the ordinary screen: the block is three
     // first moves, and none of them is theirs to make.
-    final showStart = isUntouched && ref.watch(isUnitKeeperProvider(unit.id));
+    final showStart = isUntouched && isKeeper;
 
     final underBar = MediaQuery.paddingOf(context).top;
 
@@ -149,7 +150,7 @@ class _Hub extends ConsumerWidget {
           top: underBar + DvPageHead.topGap,
         ),
         children: [
-          UnitHead(unit: unit),
+          UnitHeroCard(unit: unit, actions: isKeeper && !showStart),
           const SizedBox(height: AppSpacing.xl),
           if (showStart)
             UnitStartBlock(unit: unit)
@@ -197,8 +198,8 @@ class _HubSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.md,
           children: [
-            DvSkeletonBox(height: 120, radius: AppRadius.lg),
-            DvSkeletonBox(height: 76, radius: AppRadius.lg),
+            DvSkeletonBox(height: 240, radius: AppRadius.xl),
+            DvSkeletonBox(height: 76, radius: AppRadius.xl),
           ],
         ),
       ),

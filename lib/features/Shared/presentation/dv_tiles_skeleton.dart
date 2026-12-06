@@ -15,8 +15,8 @@ class DvTilesSkeleton extends StatelessWidget {
       child: Column(
         spacing: AppSpacing.sm,
         children: [
-          DvSkeletonBox(height: 68, radius: AppRadius.lg),
-          DvSkeletonBox(height: 68, radius: AppRadius.lg),
+          DvSkeletonBox(height: 68, radius: AppRadius.xl),
+          DvSkeletonBox(height: 68, radius: AppRadius.xl),
         ],
       ),
     );

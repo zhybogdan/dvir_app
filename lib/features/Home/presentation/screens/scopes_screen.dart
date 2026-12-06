@@ -217,7 +217,7 @@ class _ScopesSkeleton extends StatelessWidget {
           for (var i = 0; i < 3; i++)
             const Padding(
               padding: EdgeInsets.only(bottom: AppSpacing.sm),
-              child: DvSkeletonBox(height: 96, radius: AppRadius.lg),
+              child: DvSkeletonBox(height: 96, radius: AppRadius.xl),
             ),
         ],
       ),

@@ -58,7 +58,7 @@ class DvTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final radius = BorderRadius.circular(AppRadius.lg);
+    final radius = BorderRadius.circular(AppRadius.xl);
     final onTap = this.onTap;
 
     final content = Padding(

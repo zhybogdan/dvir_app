@@ -1,3 +1,5 @@
+import 'package:dvir/app/theme.dart';
+import 'package:dvir/core/extensions/build_context_x.dart';
 import 'package:dvir/features/Shared/presentation/dv_background.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,21 +14,26 @@ class DvScaffold extends StatelessWidget {
     this.extendBodyBehindAppBar = false,
     this.scrollsUnderAppBar = false,
     this.background,
+    this.ground = true,
   });
 
   final Widget body;
   final PreferredSizeWidget? appBar;
 
-  /// What is painted behind the body, or nothing at all — which is the default
-  /// because it is what a screen inside the app wants: a plain page is the
-  /// ground its cards are read against, and anything painted on it competes
-  /// with them.
+  /// A decorative layer behind the body, in place of the page's [ground].
   ///
   /// The onboarding passes [DvBackground]'s watermark itself. Defaulting the
   /// other way round would mean a new screen is decorated until someone
   /// notices — and the splash is why: a tone at 4% over the whole surface put
   /// its background half a shade off the frame the phone had just painted.
   final Widget? background;
+
+  /// Whether the page is painted with [AppSurfaces.ground] — the ground every
+  /// screen inside the app reads its cards against, so it is on by default.
+  ///
+  /// Off for the splash: its background has to be literally the colour the
+  /// phone painted before Flutter started, or the handover shows.
+  final bool ground;
 
   /// Extends the watermark under the app bar (pair with a transparent
   /// [DvAppBar]) so the background reads as one surface. The body is inset below
@@ -46,6 +53,9 @@ class DvScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final appBar = this.appBar;
     final background = this.background;
+    final page = background == null && ground
+        ? AppSurfaces.ground(context.colorScheme)
+        : null;
 
     // When the body sits under the bar, reserve the bar's height plus the
     // status bar so content still starts just below it.
@@ -62,7 +72,9 @@ class DvScaffold extends StatelessWidget {
       // No background, no Stack: a screen with nothing behind it should not
       // pay for the layer, and an empty one still composites.
       body: background == null
-          ? content
+          ? (page == null
+                ? content
+                : DecoratedBox(decoration: page, child: content))
           : Stack(
               children: [
                 Positioned.fill(child: background),

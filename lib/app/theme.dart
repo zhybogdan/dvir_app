@@ -168,7 +168,8 @@ class AppTheme {
   ///
   /// A card is 1.11:1 against the page here and 1.09:1 in dark. That is not a
   /// value to improve — no pair of light surfaces reaches 3:1 — so the card is
-  /// separated by its shadow, its hairline and the gap, and never by its tint.
+  /// separated by its shadow (its hairline, in dark) and the gap, and never by
+  /// its tint.
   static ColorScheme _krayda(ColorScheme base) => switch (base.brightness) {
     Brightness.light => base.copyWith(
       primary: const Color(0xFF3730A3),
@@ -256,6 +257,10 @@ abstract final class AppRadius {
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 20;
+
+  /// A card's corner — larger than [lg], which stays where it is because the
+  /// splash tile has to match the square Android drew before Flutter started.
+  static const double xl = 28;
 }
 
 /// Frosted glass: the page's own colour, let partly through, over a blur of
@@ -283,38 +288,71 @@ abstract final class AppGlass {
 }
 
 /// The shadows the app draws for itself, where Material's own elevation gives
-/// one soft blur and the palette asks for something tighter.
+/// one flat blur and the palette asks for something softer.
 abstract final class AppShadows {
-  /// The lift under a card: two close shadows rather than one wide blur, which
-  /// reads as a smudge. The tint is 6% and 4% of the palette's ink and not
-  /// `scheme.shadow`, which is pure black and goes muddy over a cold page.
+  /// The lift under a card: a wide, faint shadow that lets the card float, and
+  /// a close one that keeps its lower edge from dissolving into the page. The
+  /// tint is the palette's ink at 8% and 4%, not `scheme.shadow`, which is pure
+  /// black and goes muddy over a cold page.
   ///
   /// Empty in dark. A shadow over a near-black page shows nothing, and there
-  /// the card's own lighter fill does the separating instead.
+  /// the card's hairline does the separating instead.
   static List<BoxShadow> card(Brightness brightness) =>
       brightness == Brightness.dark ? const [] : _card;
 
   static const List<BoxShadow> _card = [
-    BoxShadow(color: Color(0x0F14181A), blurRadius: 2, offset: Offset(0, 1)),
-    BoxShadow(color: Color(0x0A14181A), blurRadius: 3, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x1413161C), blurRadius: 32, offset: Offset(0, 12)),
+    BoxShadow(color: Color(0x0A13161C), blurRadius: 6, offset: Offset(0, 2)),
   ];
 }
 
-/// What tells a block from the page: the fill, the hairline and the lift.
+/// What tells a block from the page: the fill and the lift in light, the fill
+/// and the hairline in dark.
 ///
-/// All three together, because none of them works alone here. A card is 1.11:1
-/// against the page and no better grey exists — that measurement is in
-/// `test/app/theme_contrast_test.dart` — so a block given the fill and nothing
-/// else is a white hole in a grey page rather than a card. The app draws four
-/// of these blocks (a tile, an empty state, the invite code, the object's
+/// Never the fill alone. A card is 1.11:1 against the page and no better grey
+/// exists — that measurement is in `test/app/theme_contrast_test.dart` — so a
+/// block given the fill and nothing else is a white hole in a grey page rather
+/// than a card. In light the wide shadow carries the edge, and the grey
+/// hairline that used to is gone: under a soft lift it read as a drawn frame
+/// (direction B, 2026-12-06). The border stays, in the card's own white, so
+/// the card is the same size in both themes. The app draws these blocks in
+/// several places (a tile, an empty state, the invite code, the object's
 /// specs); they are one shape, and this is where that shape is decided.
 abstract final class AppSurfaces {
   static BoxDecoration card(ColorScheme scheme) => BoxDecoration(
     color: scheme.surfaceContainerLow,
-    borderRadius: BorderRadius.circular(AppRadius.lg),
-    border: Border.all(color: scheme.outlineVariant),
+    borderRadius: BorderRadius.circular(AppRadius.xl),
+    border: Border.all(
+      color: scheme.brightness == Brightness.dark
+          ? scheme.outlineVariant
+          : scheme.surfaceContainerLow,
+    ),
     boxShadow: AppShadows.card(scheme.brightness),
   );
+
+  /// The page the cards lie on, in light: the surface at the top, where the
+  /// app bar of the same colour sits on it, cooling to a faint lilac at the
+  /// bottom. The tint is too slight to read as a colour; it is there so the
+  /// page has depth rather than being one flat grey (direction B, 2026-12-06).
+  ///
+  /// Measured at the lilac end: muted text 4.91:1, `outline` 3.05:1, the
+  /// primary 7.88:1 — every pair the page carries still clears its bar.
+  ///
+  /// Null in dark, where a gradient between two near-blacks is a band nobody
+  /// sees and the card's hairline already does the separating.
+  static BoxDecoration? ground(ColorScheme scheme) =>
+      scheme.brightness == Brightness.dark
+      ? null
+      : BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [scheme.surface, _groundMiddle, _groundEnd],
+          ),
+        );
+
+  static const Color _groundMiddle = Color(0xFFECEBF3);
+  static const Color _groundEnd = Color(0xFFE8E3EE);
 }
 
 /// A colour in both themes.

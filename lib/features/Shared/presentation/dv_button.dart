@@ -27,6 +27,17 @@ class DvButton extends StatelessWidget {
     this.icon,
   }) : _variant = _DvButtonVariant.tonal;
 
+  /// Ink on the page: the loudest button there is, kept for the one place a
+  /// screen leads with it — the object's own card (direction B). It inverts
+  /// with the theme, so in dark it is light with dark words.
+  const DvButton.ink({
+    required this.label,
+    super.key,
+    this.onPressed,
+    this.isLoading = false,
+    this.icon,
+  }) : _variant = _DvButtonVariant.ink;
+
   /// For the answer that cannot be taken back.
   const DvButton.danger({
     required this.label,
@@ -57,6 +68,10 @@ class DvButton extends StatelessWidget {
         backgroundColor: scheme.surfaceContainerHighest,
         foregroundColor: scheme.onSurface,
       ),
+      _DvButtonVariant.ink => FilledButton.styleFrom(
+        backgroundColor: scheme.onSurface,
+        foregroundColor: scheme.surface,
+      ),
       _DvButtonVariant.danger => FilledButton.styleFrom(
         backgroundColor: scheme.error,
         foregroundColor: scheme.onError,
@@ -74,6 +89,7 @@ class DvButton extends StatelessWidget {
             color: switch (_variant) {
               _DvButtonVariant.filled => scheme.onPrimary,
               _DvButtonVariant.tonal => scheme.onSurface,
+              _DvButtonVariant.ink => scheme.surface,
               _DvButtonVariant.danger => scheme.onError,
             },
           ),
@@ -94,4 +110,4 @@ class DvButton extends StatelessWidget {
   }
 }
 
-enum _DvButtonVariant { filled, tonal, danger }
+enum _DvButtonVariant { filled, tonal, ink, danger }

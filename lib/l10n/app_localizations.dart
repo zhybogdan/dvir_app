@@ -1651,6 +1651,18 @@ abstract class AppLocalizations {
   /// **'Додати'**
   String get unitAddCta;
 
+  /// Button on the object's card that adds a document; the plus icon says 'add'
+  ///
+  /// In uk, this message translates to:
+  /// **'Документ'**
+  String get unitHeroAddDocument;
+
+  /// Button on the object's card that adds a fact; the plus icon says 'add'
+  ///
+  /// In uk, this message translates to:
+  /// **'Факт'**
+  String get unitHeroAddFact;
+
   /// No description provided for @unitEditTitle.
   ///
   /// In uk, this message translates to:

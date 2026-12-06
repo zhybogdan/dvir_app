@@ -32,7 +32,7 @@ class DvStartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final radius = BorderRadius.circular(AppRadius.lg);
+    final radius = BorderRadius.circular(AppRadius.xl);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),

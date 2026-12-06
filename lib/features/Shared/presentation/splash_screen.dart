@@ -32,6 +32,7 @@ class SplashScreen extends ConsumerWidget {
     final error = ref.watch(myScopesProvider).error;
 
     return DvScaffold(
+      ground: false,
       body: error == null
           ? const _Waiting()
           : Center(
