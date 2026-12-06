@@ -84,6 +84,23 @@ void main() {
         ),
       );
 
+  Future<void> insertReminder({
+    String id = 'reminder',
+    String title = 'Страховка',
+    String? documentId,
+  }) => database
+      .into(database.reminders)
+      .insert(
+        RemindersCompanion.insert(
+          id: id,
+          unitId: 'unit',
+          documentId: Value(documentId),
+          title: title,
+          dueOn: DateTime.utc(2027, 3, 1),
+          createdAt: DateTime.utc(2026, 12, 6, 10),
+        ),
+      );
+
   test('an object comes back the way it went in', () async {
     await insertUnit(city: 'Львів');
 
@@ -115,16 +132,33 @@ void main() {
     await insertAttribute();
     await insertDocument();
     await insertContact();
+    await insertReminder();
 
     await (database.delete(
       database.units,
     )..where((row) => row.id.equals('unit'))).go();
 
-    // All three cascades only happen because `beforeOpen` turns foreign keys
+    // All four cascades only happen because `beforeOpen` turns foreign keys
     // on — SQLite ignores them otherwise, and every child would be orphaned.
     expect(await database.select(database.unitAttributes).get(), isEmpty);
     expect(await database.select(database.documents).get(), isEmpty);
     expect(await database.select(database.contacts).get(), isEmpty);
+    expect(await database.select(database.reminders).get(), isEmpty);
+  });
+
+  test('deleting a document keeps the reminder it carried', () async {
+    await insertUnit();
+    await insertDocument();
+    await insertReminder(documentId: 'document');
+
+    await (database.delete(
+      database.documents,
+    )..where((row) => row.id.equals('document'))).go();
+
+    final reminder = await database.select(database.reminders).getSingle();
+    expect(reminder.documentId, isNull);
+    expect(reminder.dueOn, DateTime.utc(2027, 3, 1));
+    expect(reminder.leadDays, 30);
   });
 
   test('deleting an object takes the ones nested inside it', () async {
@@ -200,6 +234,12 @@ void main() {
           max: FieldLength.phone,
           write: (text) =>
               insertContact(id: text.length.toString(), phone: text),
+        ),
+        (
+          field: 'reminder title',
+          max: FieldLength.reminderTitle,
+          write: (text) =>
+              insertReminder(id: text.length.toString(), title: text),
         ),
       ];
 

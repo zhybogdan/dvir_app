@@ -9,4 +9,9 @@ targets:
           databases:
             app_database: lib/core/database/app_database.dart
           schema_dir: drift_schemas/
+          # The same choice as `AppDatabase.options`, repeated because the
+          # schema files cannot see that getter. Without it they record dates
+          # as INTEGER, and every table a migration creates gets that type on
+          # an upgraded phone while a fresh install has TEXT.
+          store_date_time_values_as_text: true
           test_dir: test/drift/

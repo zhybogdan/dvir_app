@@ -184,7 +184,7 @@ final class BackupActionsProvider
   BackupActions create() => BackupActions();
 }
 
-String _$backupActionsHash() => r'037931a07b4e83744614f80f32a7812bc70d33b3';
+String _$backupActionsHash() => r'6280a11ac97c34d848ac46bba52729ff79e860c1';
 
 /// Making a copy of everything on the phone, and putting one back.
 ///

@@ -78,6 +78,19 @@ void main() {
         ),
       );
 
+  Future<void> insertReminder() => database
+      .into(database.reminders)
+      .insert(
+        RemindersCompanion.insert(
+          id: 'reminder',
+          unitId: 'parent',
+          documentId: const Value('document'),
+          title: 'Гарантія на котел',
+          dueOn: DateTime.utc(2027, 3, 1),
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+
   Future<File> writeDocumentFile(String relative, String contents) async {
     final file = File(p.join(documents.path, relative));
 
@@ -94,6 +107,7 @@ void main() {
     await insertAttribute();
     await insertDocument();
     await insertContact();
+    await insertReminder();
     await writeDocumentFile('parent/document.jpg', 'scan');
   }
 
@@ -219,6 +233,17 @@ void main() {
     expect(await countOf('unit_attributes'), 1);
     expect(await countOf('documents'), 1);
     expect(await countOf('contacts'), 1);
+    expect(await countOf('reminders'), 1);
+  });
+
+  test('a restored reminder still points at its document', () async {
+    await fill();
+    final archive = await service.write(into: root, appVersion: '1.0.0 (1)');
+
+    await service.restore(archive, work: root);
+
+    final reminder = await database.select(database.reminders).getSingle();
+    expect(reminder.documentId, 'document');
   });
 
   test('a restored nested object still points at its parent', () async {

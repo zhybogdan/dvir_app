@@ -28,6 +28,8 @@ abstract final class FieldLength {
   static const int contactRole = 80;
   static const int phone = 32;
 
+  static const int reminderTitle = 120;
+
   // The form's own, where the database sets no bound. These columns live in
   // Postgres as plain `text`, so nothing downstream refuses an essay — which is
   // the reason to refuse it here rather than a reason not to bother. Changing
