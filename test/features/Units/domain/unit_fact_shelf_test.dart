@@ -71,34 +71,4 @@ void main() {
       expect(shelf.rows, hasLength(2));
     });
   });
-
-  group("the object card's figure", () {
-    final record = [
-      _fact('Матеріал стін', 'Цегла'),
-      _fact('Рік побудови', '1987'),
-      _fact('Площа будинку', '142 м²'),
-      _fact('Площа ділянки', '10 соток'),
-      _fact('Поверхів', '2'),
-    ];
-
-    test("is the first number in the keeper's order", () {
-      expect(leadUnitFact(record, limit: 5)?.fact.name, 'Рік побудови');
-    });
-
-    test('is none when no fact is a number', () {
-      expect(leadUnitFact([_fact('Опалення', 'Газ')], limit: 5), isNull);
-    });
-
-    // Left out of the line below, and its slot goes to the next number: the
-    // line still holds three.
-    test("is left out of the facts' own line, which still holds three", () {
-      final shelf = shelveUnitFacts(record, limit: 5, withoutLead: true);
-
-      expect(
-        [for (final figure in shelf.figures) figure.fact.name],
-        ['Площа будинку', 'Площа ділянки', 'Поверхів'],
-      );
-      expect([for (final row in shelf.rows) row.name], ['Матеріал стін']);
-    });
-  });
 }

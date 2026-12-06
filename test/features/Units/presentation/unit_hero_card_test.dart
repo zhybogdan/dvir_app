@@ -11,11 +11,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The card says what the object is and the one number that says most about
-// it — which number is the record's own rule, pinned in unit_fact_shelf_test.
-// What is pinned here: the figure carries its fact's name, a record of words
-// gets no figure rather than a placeholder, and the two buttons are only there
-// when the screen asks for them.
+// The card says what the object is, and offers the two first moves only when
+// the screen asks for them. No number from the record: a year of building set
+// large because it happened to be typed first read as noise, and the numbers
+// belong together in the record's own card.
 
 const _house = Unit(id: 'u1', label: 'Дім на Садовій', type: UnitType.house);
 
@@ -56,35 +55,21 @@ Future<void> _pump(
 void main() {
   final l10n = AppLocalizationsUk();
 
-  testWidgets('sets the first number large, with what it counts', (
+  testWidgets('names the object and lifts no number out of its record', (
     tester,
   ) async {
     await _pump(
       tester,
       facts: const [
-        UnitAttribute(id: 'a1', name: 'Матеріал стін', value: 'Цегла'),
-        UnitAttribute(id: 'a2', name: 'Площа', value: '164 м²'),
+        UnitAttribute(id: 'a1', name: 'Рік побудови', value: '1992'),
+        UnitAttribute(id: 'a2', name: 'Площа', value: '102 м²'),
       ],
     );
 
     expect(find.text('Дім на Садовій'), findsOneWidget);
-    expect(find.text('164 м²'), findsOneWidget);
-    expect(find.text('Площа'), findsOneWidget);
-    expect(find.text('Цегла'), findsNothing);
-  });
-
-  testWidgets('a record of words leaves the card without a figure', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      facts: const [
-        UnitAttribute(id: 'a1', name: 'Опалення', value: 'Газовий котел'),
-      ],
-    );
-
-    expect(find.text('Опалення'), findsNothing);
-    expect(find.text('Газовий котел'), findsNothing);
+    expect(find.text('1992'), findsNothing);
+    expect(find.text('Рік побудови'), findsNothing);
+    expect(find.text('102 м²'), findsNothing);
   });
 
   testWidgets('offers the two first moves only when asked to', (tester) async {

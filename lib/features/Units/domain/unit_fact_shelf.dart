@@ -54,21 +54,14 @@ final RegExp _figure = RegExp(r'^(\d[\d\s.,]*)(.*)$');
 /// The cut comes first and the split second, so the hub always shows the same
 /// facts the record's own screen lists first; a fourth number among them is a
 /// row rather than a reason to reach further down the record.
-///
-/// [withoutLead] leaves out the [leadUnitFact], which the object's card above
-/// already carries, and gives its slot to the next number in line: the same
-/// figure twice on one screen reads as a mistake.
-UnitFactShelf shelveUnitFacts(
-  List<UnitAttribute> facts, {
-  required int limit,
-  bool withoutLead = false,
-}) {
-  final slots = unitFactFigureSlots + (withoutLead ? 1 : 0);
+UnitFactShelf shelveUnitFacts(List<UnitAttribute> facts, {required int limit}) {
   final figures = <UnitFactFigure>[];
   final rows = <UnitAttribute>[];
 
   for (final fact in facts.take(limit)) {
-    final figure = figures.length < slots ? unitFactFigure(fact.value) : null;
+    final figure = figures.length < unitFactFigureSlots
+        ? unitFactFigure(fact.value)
+        : null;
 
     if (figure == null) {
       rows.add(fact);
@@ -77,14 +70,5 @@ UnitFactShelf shelveUnitFacts(
     }
   }
 
-  return (
-    figures: withoutLead ? figures.skip(1).toList() : figures,
-    rows: rows,
-  );
+  return (figures: figures, rows: rows);
 }
-
-/// The one figure the object's own card sets large: the first number in the
-/// keeper's order among the facts the hub shows. Null when none of them is a
-/// number — the card then has no figure rather than a placeholder for one.
-UnitFactFigure? leadUnitFact(List<UnitAttribute> facts, {required int limit}) =>
-    shelveUnitFacts(facts, limit: limit).figures.firstOrNull;
