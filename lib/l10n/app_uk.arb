@@ -543,6 +543,14 @@
   "unitStartAlsoNested": "об’єкт усередині",
   "unitAddTitle": "Новий об’єкт",
   "unitAddCta": "Додати",
+  "unitHeroAddDocument": "Документ",
+  "@unitHeroAddDocument": {
+    "description": "Button on the object's card that adds a document; the plus icon says 'add'"
+  },
+  "unitHeroAddFact": "Факт",
+  "@unitHeroAddFact": {
+    "description": "Button on the object's card that adds a fact; the plus icon says 'add'"
+  },
   "unitEditTitle": "Редагувати",
   "saveCta": "Зберегти",
   "unitHeadInside": "{type} · усередині: {parent}",

@@ -917,6 +917,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get unitAddCta => 'Додати';
 
   @override
+  String get unitHeroAddDocument => 'Документ';
+
+  @override
+  String get unitHeroAddFact => 'Факт';
+
+  @override
   String get unitEditTitle => 'Редагувати';
 
   @override

@@ -269,6 +269,8 @@
   "unitStartAlsoNested": "a place inside",
   "unitAddTitle": "New place",
   "unitAddCta": "Add",
+  "unitHeroAddDocument": "Document",
+  "unitHeroAddFact": "Fact",
   "unitEditTitle": "Edit",
   "saveCta": "Save",
   "unitHeadInside": "{type} · inside: {parent}",
