@@ -329,6 +329,30 @@ abstract final class AppSurfaces {
     ),
     boxShadow: AppShadows.card(scheme.brightness),
   );
+
+  /// The page the cards lie on, in light: the surface at the top, where the
+  /// app bar of the same colour sits on it, cooling to a faint lilac at the
+  /// bottom. The tint is too slight to read as a colour; it is there so the
+  /// page has depth rather than being one flat grey (direction B, 2026-12-06).
+  ///
+  /// Measured at the lilac end: muted text 4.91:1, `outline` 3.05:1, the
+  /// primary 7.88:1 — every pair the page carries still clears its bar.
+  ///
+  /// Null in dark, where a gradient between two near-blacks is a band nobody
+  /// sees and the card's hairline already does the separating.
+  static BoxDecoration? ground(ColorScheme scheme) =>
+      scheme.brightness == Brightness.dark
+      ? null
+      : BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [scheme.surface, _groundMiddle, _groundEnd],
+          ),
+        );
+
+  static const Color _groundMiddle = Color(0xFFECEBF3);
+  static const Color _groundEnd = Color(0xFFE8E3EE);
 }
 
 /// A colour in both themes.
