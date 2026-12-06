@@ -64,10 +64,51 @@ void main() {
     expect(find.text('Гараж 1'), findsOneWidget);
   });
 
-  testWidgets('an object at its own address shows it', (tester) async {
+  // Kind and town on one line, the street on its own: one line for all three
+  // wrapped just before the house number on a phone, leaving it alone below.
+  testWidgets('an object at its own address shows town, then street', (
+    tester,
+  ) async {
     await _pump(tester, _unit());
 
-    expect(find.text('$garage · Київ, вул. Сітровська 101'), findsOneWidget);
+    expect(find.text('$garage · Київ'), findsOneWidget);
+    expect(find.text('вул. Сітровська\u00A0101'), findsOneWidget);
+  });
+
+  // The space before the number does not break, so a street too long for the
+  // line wraps with its number rather than leaving the number behind.
+  testWidgets('a house number stays with its street at the narrowest width', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _pump(
+      tester,
+      const Unit(
+        id: 'u1',
+        label: 'Основний',
+        type: UnitType.house,
+        city: 'Павлоград',
+        address: 'вулиця Героїв Стограмівської бригади 22',
+      ),
+    );
+
+    final street = find.textContaining('бригади\u00A022');
+    expect(street, findsOneWidget);
+    expect(find.text('22'), findsNothing);
+  });
+
+  testWidgets('no street, no second line', (tester) async {
+    await _pump(
+      tester,
+      const Unit(id: 'u1', label: 'Дача', type: UnitType.plot, city: 'Буча'),
+    );
+
+    expect(find.text('${UnitType.plot.label(l10n)} · Буча'), findsOneWidget);
+    expect(find.byType(Text), findsNWidgets(2));
   });
 
   testWidgets('a garage inside a house says which house, not its address', (
