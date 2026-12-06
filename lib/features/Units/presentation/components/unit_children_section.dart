@@ -127,7 +127,7 @@ class _InsideCard extends StatelessWidget {
     final unit = this.unit;
     final type = unit.type.label(l10n);
     final scheme = context.colorScheme;
-    final radius = BorderRadius.circular(AppRadius.lg);
+    final radius = BorderRadius.circular(AppRadius.xl);
 
     return DecoratedBox(
       decoration: AppSurfaces.card(scheme),

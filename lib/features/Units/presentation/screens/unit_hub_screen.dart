@@ -197,8 +197,8 @@ class _HubSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.md,
           children: [
-            DvSkeletonBox(height: 120, radius: AppRadius.lg),
-            DvSkeletonBox(height: 76, radius: AppRadius.lg),
+            DvSkeletonBox(height: 120, radius: AppRadius.xl),
+            DvSkeletonBox(height: 76, radius: AppRadius.xl),
           ],
         ),
       ),
