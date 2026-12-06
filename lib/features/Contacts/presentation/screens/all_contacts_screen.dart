@@ -20,6 +20,7 @@ import 'package:dvir/features/Shared/presentation/dv_page_head.dart';
 import 'package:dvir/features/Shared/presentation/dv_scaffold.dart';
 import 'package:dvir/features/Shared/presentation/dv_section_title.dart';
 import 'package:dvir/features/Shared/presentation/dv_tiles_skeleton.dart';
+import 'package:dvir/features/Units/domain/unit_nesting.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,8 +29,8 @@ import 'package:material_ui/material_ui.dart';
 /// question is who to call, not which house it is.
 ///
 /// Grouped by object under its name, the same shape as the papers tab. A
-/// number still belongs to an object, so adding one from here asks which —
-/// and does not ask where there is only one to choose.
+/// number belongs to an object that stands on its own, so adding one from
+/// here asks which — and does not ask where there is only one to choose.
 class AllContactsScreen extends ConsumerWidget {
   const AllContactsScreen({super.key});
 
@@ -47,7 +48,14 @@ class AllContactsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final writable = ref.watch(writableObjectsProvider).value ?? const [];
+    // Only what stands on its own: a number belongs to the house, not to
+    // the garage inside it.
+    final writable = [
+      for (final object
+          in ref.watch(writableObjectsProvider).value ??
+              const <WritableObject>[])
+        if (canHoldContacts(object.unit)) object,
+    ];
     final groups = ref.watch(allContactsProvider);
 
     // The actions are fired from callbacks and watched by nobody, so these

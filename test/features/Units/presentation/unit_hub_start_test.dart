@@ -28,6 +28,12 @@ import 'package:material_ui/material_ui.dart';
 // block that outstays its welcome hides a record that exists.
 
 const _unit = Unit(id: 'u1', label: 'Дім', type: UnitType.house);
+const _garage = Unit(
+  id: 'u1',
+  label: 'Гараж',
+  type: UnitType.garage,
+  parentId: 'h1',
+);
 const _scope = ScopeRef.unit('u1');
 
 /// Stands in for the record itself, so the screen is tested against a list
@@ -43,6 +49,7 @@ class _StubAttributes extends UnitAttributes {
 
 Future<void> _pump(
   WidgetTester tester, {
+  Unit unit = _unit,
   List<UnitAttribute> attributes = const [],
   List<Document> documents = const [],
   List<Contact> contacts = const [],
@@ -58,7 +65,11 @@ Future<void> _pump(
         appCapabilitiesProvider.overrideWithValue(
           const AppCapabilities.onDevice(),
         ),
-        unitProvider('u1').overrideWith((ref) async => _unit),
+        unitProvider('u1').overrideWith((ref) async => unit),
+        unitProvider('h1').overrideWith(
+          (ref) async =>
+              const Unit(id: 'h1', label: 'Будинок', type: UnitType.house),
+        ),
         isUnitKeeperProvider('u1').overrideWithValue(canEdit),
         isUnitOwnerProvider('u1').overrideWithValue(canEdit),
         unitAttributesProvider.overrideWith2(
@@ -136,4 +147,38 @@ void main() {
     expect(find.text(l10n.unitStartLead), findsNothing);
     expect(find.text(l10n.unitAttributes), findsOneWidget);
   });
+
+  // A number belongs to the house: the garage inside it is offered its facts
+  // and its papers, and no phone.
+  testWidgets('an object inside another is not asked for a phone', (
+    tester,
+  ) async {
+    await _pump(tester, unit: _garage);
+
+    expect(find.text(l10n.unitStartLead), findsOneWidget);
+    expect(find.text(l10n.unitStartDocumentNested), findsOneWidget);
+    expect(find.text(l10n.unitStartContact), findsNothing);
+  });
+
+  for (final (name, unit, shown) in [
+    ('a house keeps its phones section', _unit, true),
+    ('an object inside another has no phones section', _garage, false),
+  ]) {
+    testWidgets(name, (tester) async {
+      // Tall enough for the last section to be built at all.
+      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await _pump(
+        tester,
+        unit: unit,
+        attributes: const [
+          UnitAttribute(id: 'a1', name: 'Площа', value: '24 м²'),
+        ],
+      );
+
+      expect(find.text(l10n.contacts), shown ? findsOneWidget : findsNothing);
+    });
+  }
 }

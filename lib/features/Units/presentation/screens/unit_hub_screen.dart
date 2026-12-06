@@ -113,14 +113,16 @@ class _Hub extends ConsumerWidget {
     final people = ref.watch(appCapabilitiesProvider).people;
     final scope = ScopeRef.unit(unit.id);
 
-    // What the object holds, in the four sections that make up its record.
-    // The start block stands in for all of them only while every one of them
-    // is *known* to be empty: a list that has not loaded yet is not empty, and
-    // a block that flashes on every open is worse than no block at all.
+    // What the object holds, in the sections that make up its record. The
+    // start block stands in for all of them only while every one of them is
+    // *known* to be empty: a list that has not loaded yet is not empty, and a
+    // block that flashes on every open is worse than no block at all. Phones
+    // count only where they are kept: a number left in a garage from before
+    // must not hold back a block whose screen has no place to show it.
     final record = <AsyncValue<List<Object>>>[
       ref.watch(unitAttributesProvider(unit.id)),
       ref.watch(documentsProvider(scope)),
-      ref.watch(contactsProvider(scope)),
+      if (canHoldContacts(unit)) ref.watch(contactsProvider(scope)),
       ref.watch(unitChildrenProvider(unit.id)),
     ];
     final isUntouched = record.every((value) => value.value?.isEmpty ?? false);
@@ -162,8 +164,10 @@ class _Hub extends ConsumerWidget {
               unitId: unit.id,
               canAdd: isOwner && canHoldChildren(unit.type),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            ContactsSection(unitId: unit.id),
+            if (canHoldContacts(unit)) ...[
+              const SizedBox(height: AppSpacing.xl),
+              ContactsSection(unitId: unit.id),
+            ],
             if (isOwner && people) ...[
               const SizedBox(height: AppSpacing.xl),
               UnitInviteSection(unit: unit),

@@ -15,10 +15,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-// A number belongs to an object, and the tab lists every object's — so adding
-// from the tab asks which object, and skips the question when there is only
-// one answer. Which objects are offered, and in what order, is pinned in
-// writable_objects_test; what is pinned here is the way to the sheet.
+// A number belongs to an object that stands on its own, and the tab lists
+// every object's — so adding from the tab asks which, and skips the question
+// when there is only one answer. Which objects are offered, and in what
+// order, is pinned in writable_objects_test; what is pinned here is the way
+// to the sheet.
 
 ScopeSummary _unit(
   String id,
@@ -71,7 +72,9 @@ void main() {
     expect(find.text(l10n.contactAddTitle), findsOneWidget);
   });
 
-  testWidgets('a house with a garage: asks which, then opens the sheet', (
+  // A number belongs to the house, so the garage inside it is no second
+  // answer: one house is still one object to file a number into.
+  testWidgets('a house with a garage: straight to the sheet, for the house', (
     tester,
   ) async {
     await _pump(tester, [
@@ -82,9 +85,24 @@ void main() {
     await tester.tap(find.byTooltip(l10n.unitAddCta));
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.objectPickerTitle), findsOneWidget);
+    expect(find.text(l10n.objectPickerTitle), findsNothing);
+    expect(find.text(l10n.contactAddTitle), findsOneWidget);
+  });
 
-    await tester.tap(find.text('Гараж'));
+  testWidgets('two houses: asks which, and offers no garage', (tester) async {
+    await _pump(tester, [
+      _unit('house', 'Будинок на Садовій'),
+      _unit('garage', 'Гараж', parentId: 'house'),
+      _unit('flat', 'Квартира'),
+    ]);
+
+    await tester.tap(find.byTooltip(l10n.unitAddCta));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.objectPickerTitle), findsOneWidget);
+    expect(find.text('Гараж'), findsNothing);
+
+    await tester.tap(find.text('Квартира'));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.contactAddTitle), findsOneWidget);
