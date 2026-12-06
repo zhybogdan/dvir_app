@@ -368,7 +368,7 @@
     }
   },
   "documents": "Документи",
-  "allDocumentsEmpty": "Тут зберуться документи з усіх ваших об’єктів. Перший додають на екрані об’єкта.",
+  "allDocumentsEmpty": "Тут зберуться документи з усіх ваших об’єктів.",
   "documentsEmpty": "Техпаспорт, договори, гарантії. Тут зберігаються документи, які підтверджують те, що записано вище.",
   "documentsShowAll": "Показати всі {count}",
   "@documentsShowAll": {
@@ -462,7 +462,11 @@
     }
   },
   "contacts": "Кому дзвонити",
-  "allContactsEmpty": "Тут зберуться номери з усіх ваших об’єктів. Перший додають на екрані об’єкта.",
+  "allContactsEmpty": "Тут зберуться номери з усіх ваших об’єктів.",
+  "objectPickerTitle": "До якого об’єкта",
+  "@objectPickerTitle": {
+    "description": "Title of the sheet that asks which object a new number or document belongs to, on the tabs that list every object"
+  },
   "contactsEmpty": "Свій електрик, сантехнік, аварійна газу. Номери, які шукають, коли вже нема часу шукати.",
   "contactsShowAll": "Показати всі {count}",
   "@contactsShowAll": {

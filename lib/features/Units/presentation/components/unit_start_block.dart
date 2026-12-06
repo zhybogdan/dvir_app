@@ -27,7 +27,8 @@ import 'package:material_ui/material_ui.dart';
 /// four identical grey boxes name no first move, and the dashed "add here"
 /// frame each of them wanted is the device of 2015.
 ///
-/// Three cards, in the order a person actually fills a home in, and each
+/// Three cards, two inside another object, where phone numbers are not kept,
+/// in the order a person actually fills a home in, and each
 /// subtitle is the *why* rather than the examples — the sheet opens with the
 /// examples anyway. No chevron: in this app a chevron means a list opens, and
 /// these open a sheet.
@@ -89,12 +90,13 @@ class UnitStartBlock extends ConsumerWidget {
           text: l10n.unitStartDocumentWhy,
           onTap: () => DocumentAddFlow.start(context, ref, scope),
         ),
-        DvStartCard(
-          icon: AppIcons.call,
-          title: l10n.unitStartContact,
-          text: l10n.unitStartContactWhy,
-          onTap: () => ContactsSection.add(context, ref, unitId),
-        ),
+        if (canHoldContacts(unit))
+          DvStartCard(
+            icon: AppIcons.call,
+            title: l10n.unitStartContact,
+            text: l10n.unitStartContactWhy,
+            onTap: () => ContactsSection.add(context, ref, unitId),
+          ),
         if (canHoldChildren(unit.type)) ...[
           const SizedBox(height: AppSpacing.sm),
           Row(

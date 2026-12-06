@@ -1,3 +1,4 @@
+import 'package:dvir/features/Units/domain/models/unit.dart';
 import 'package:dvir/features/Units/domain/types/unit_type.dart';
 
 /// What may be put inside what.
@@ -109,6 +110,14 @@ Set<UnitType> allowedChildTypes(UnitType? parent) => switch (parent) {
 /// Whether anything at all may be added inside [type] — what the "add" button
 /// on the hub is shown by.
 bool canHoldChildren(UnitType type) => allowedChildTypes(type).isNotEmpty;
+
+/// Whether phone numbers are kept on [unit] — only on an object that stands
+/// on its own.
+///
+/// A number belongs to the household: the electrician and the gas line come
+/// to the house, not to its garage or its bedroom, and a list split across
+/// every room is a list nobody finds a number in (owner, 2026-12-05).
+bool canHoldContacts(Unit unit) => unit.parentId == null;
 
 /// The list a type picker offers, in the enum's own grouped order.
 ///

@@ -312,31 +312,19 @@ final class IsUnitOwnerFamily extends $Family
   String toString() => r'isUnitOwnerProvider';
 }
 
-/// Whether the signed-in user keeps this object's record — mirrors
-/// `is_unit_keeper()` from `0008`, which is what actually decides.
-///
-/// A wider rule than [isUnitOwner] on purpose: a son may write down the year
-/// the house was built without being handed the house. A tenant reads
-/// everything and writes nothing, because none of it is theirs to record.
+/// Whether the signed-in user keeps this object's record — a wider rule than
+/// [isUnitOwner] on purpose; [UnitRole.keepsRecord] says why.
 
 @ProviderFor(isUnitKeeper)
 final isUnitKeeperProvider = IsUnitKeeperFamily._();
 
-/// Whether the signed-in user keeps this object's record — mirrors
-/// `is_unit_keeper()` from `0008`, which is what actually decides.
-///
-/// A wider rule than [isUnitOwner] on purpose: a son may write down the year
-/// the house was built without being handed the house. A tenant reads
-/// everything and writes nothing, because none of it is theirs to record.
+/// Whether the signed-in user keeps this object's record — a wider rule than
+/// [isUnitOwner] on purpose; [UnitRole.keepsRecord] says why.
 
 final class IsUnitKeeperProvider extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether the signed-in user keeps this object's record — mirrors
-  /// `is_unit_keeper()` from `0008`, which is what actually decides.
-  ///
-  /// A wider rule than [isUnitOwner] on purpose: a son may write down the year
-  /// the house was built without being handed the house. A tenant reads
-  /// everything and writes nothing, because none of it is theirs to record.
+  /// Whether the signed-in user keeps this object's record — a wider rule than
+  /// [isUnitOwner] on purpose; [UnitRole.keepsRecord] says why.
   IsUnitKeeperProvider._({
     required IsUnitKeeperFamily super.from,
     required String super.argument,
@@ -388,14 +376,10 @@ final class IsUnitKeeperProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$isUnitKeeperHash() => r'ff1841925c399c633f1e49d415bffd8a3d756132';
+String _$isUnitKeeperHash() => r'db7bda11fae22073bb55f346324219d343fb16de';
 
-/// Whether the signed-in user keeps this object's record — mirrors
-/// `is_unit_keeper()` from `0008`, which is what actually decides.
-///
-/// A wider rule than [isUnitOwner] on purpose: a son may write down the year
-/// the house was built without being handed the house. A tenant reads
-/// everything and writes nothing, because none of it is theirs to record.
+/// Whether the signed-in user keeps this object's record — a wider rule than
+/// [isUnitOwner] on purpose; [UnitRole.keepsRecord] says why.
 
 final class IsUnitKeeperFamily extends $Family
     with $FunctionalFamilyOverride<bool, String> {
@@ -408,12 +392,8 @@ final class IsUnitKeeperFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Whether the signed-in user keeps this object's record — mirrors
-  /// `is_unit_keeper()` from `0008`, which is what actually decides.
-  ///
-  /// A wider rule than [isUnitOwner] on purpose: a son may write down the year
-  /// the house was built without being handed the house. A tenant reads
-  /// everything and writes nothing, because none of it is theirs to record.
+  /// Whether the signed-in user keeps this object's record — a wider rule than
+  /// [isUnitOwner] on purpose; [UnitRole.keepsRecord] says why.
 
   IsUnitKeeperProvider call(String unitId) =>
       IsUnitKeeperProvider._(argument: unitId, from: this);

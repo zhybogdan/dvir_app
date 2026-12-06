@@ -1,3 +1,4 @@
+import 'package:dvir/features/Units/domain/models/unit.dart';
 import 'package:dvir/features/Units/domain/types/unit_type.dart';
 import 'package:dvir/features/Units/domain/unit_nesting.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,6 +151,31 @@ void main() {
       expect(options, contains(UnitType.house));
       expect(options, contains(UnitType.plot));
       expect(options, isNot(contains(UnitType.room)));
+    });
+  });
+
+  group('where phone numbers are kept', () {
+    test('on an object that stands on its own', () {
+      expect(
+        canHoldContacts(
+          const Unit(id: 'h', label: 'Дім', type: UnitType.house),
+        ),
+        isTrue,
+      );
+    });
+
+    test('not on what stands inside it', () {
+      expect(
+        canHoldContacts(
+          const Unit(
+            id: 'g',
+            label: 'Гараж',
+            type: UnitType.garage,
+            parentId: 'h',
+          ),
+        ),
+        isFalse,
+      );
     });
   });
 }
