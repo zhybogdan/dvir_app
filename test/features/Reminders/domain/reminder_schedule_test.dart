@@ -1,0 +1,176 @@
+import 'package:dvir/features/Reminders/domain/models/reminder.dart';
+import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
+import 'package:dvir/features/Reminders/domain/types/reminder_status.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Reminder dueOn(
+    int year,
+    int month,
+    int day, {
+    int leadDays = 30,
+    int? repeatMonths,
+  }) => Reminder(
+    id: 'r',
+    title: 'Страховка',
+    dueOn: DateTime.utc(year, month, day),
+    leadDays: leadDays,
+    repeatMonths: repeatMonths,
+  );
+
+  // Noon, so the phone's zone cannot move the day in either direction.
+  DateTime on(int year, int month, int day) => DateTime(year, month, day, 12);
+
+  group('dayOf', () {
+    test('keeps the day the phone shows, as UTC midnight', () {
+      expect(
+        ReminderSchedule.dayOf(DateTime(2026, 12, 7, 23, 59)),
+        DateTime.utc(2026, 12, 7),
+      );
+    });
+
+    test('a moment already in UTC is read as the phone would show it', () {
+      final moment = DateTime.utc(2026, 12, 7, 12);
+      final local = moment.toLocal();
+
+      expect(
+        ReminderSchedule.dayOf(moment),
+        DateTime.utc(local.year, local.month, local.day),
+      );
+    });
+  });
+
+  group('statusOn', () {
+    test('the day itself is soon, not overdue', () {
+      expect(dueOn(2026, 12, 7).statusOn(on(2026, 12, 7)), ReminderStatus.soon);
+    });
+
+    test('the day after is overdue', () {
+      expect(
+        dueOn(2026, 12, 7).statusOn(on(2026, 12, 8)),
+        ReminderStatus.overdue,
+      );
+    });
+
+    test('the lead counts its last day in', () {
+      final reminder = dueOn(2026, 12, 31, leadDays: 7);
+
+      expect(reminder.statusOn(on(2026, 12, 24)), ReminderStatus.soon);
+      expect(reminder.statusOn(on(2026, 12, 23)), ReminderStatus.later);
+    });
+
+    test('done wins over an expired date', () {
+      final reminder = dueOn(
+        2026,
+        1,
+        1,
+      ).copyWith(doneAt: DateTime.utc(2026, 1, 2));
+
+      expect(reminder.statusOn(on(2026, 12, 7)), ReminderStatus.done);
+    });
+
+    test('days left are calendar days across a change of the clocks', () {
+      // Ukraine moves the clocks forward on the last Sunday of March.
+      expect(dueOn(2027, 4, 1).daysLeftOn(on(2027, 3, 20)), 12);
+    });
+  });
+
+  group('completedOn', () {
+    test('a one-off is closed and keeps its date', () {
+      final done = dueOn(2026, 12, 7).completedOn(on(2026, 12, 7));
+
+      expect(done.doneAt, isNotNull);
+      expect(done.dueOn, DateTime.utc(2026, 12, 7));
+    });
+
+    test('a yearly one paid early moves a year from its own date', () {
+      final next = dueOn(
+        2026,
+        12,
+        20,
+        repeatMonths: 12,
+      ).completedOn(on(2026, 12, 7));
+
+      expect(next.dueOn, DateTime.utc(2027, 12, 20));
+      expect(next.doneAt, isNull);
+    });
+
+    test('done late still renews on the anniversary, not from today', () {
+      final next = dueOn(
+        2026,
+        11,
+        1,
+        repeatMonths: 12,
+      ).completedOn(on(2026, 12, 7));
+
+      expect(next.dueOn, DateTime.utc(2027, 11, 1));
+    });
+
+    test('long overdue lands on the first date after today', () {
+      final next = dueOn(
+        2024,
+        3,
+        15,
+        repeatMonths: 12,
+      ).completedOn(on(2026, 12, 7));
+
+      expect(next.dueOn, DateTime.utc(2027, 3, 15));
+    });
+
+    test('done on its day moves on rather than staying due today', () {
+      final next = dueOn(
+        2026,
+        12,
+        7,
+        repeatMonths: 6,
+      ).completedOn(on(2026, 12, 7));
+
+      expect(next.dueOn, DateTime.utc(2027, 6, 7));
+    });
+
+    test('a month too short takes its last day', () {
+      final next = dueOn(
+        2027,
+        1,
+        31,
+        repeatMonths: 1,
+      ).completedOn(on(2027, 1, 31));
+
+      expect(next.dueOn, DateTime.utc(2027, 2, 28));
+    });
+
+    test('29 February every year falls on the 28th', () {
+      final next = dueOn(
+        2028,
+        2,
+        29,
+        repeatMonths: 12,
+      ).completedOn(on(2028, 2, 29));
+
+      expect(next.dueOn, DateTime.utc(2029, 2, 28));
+    });
+
+    test('every two years crosses the year boundary', () {
+      final next = dueOn(
+        2026,
+        11,
+        30,
+        repeatMonths: 24,
+      ).completedOn(on(2026, 11, 30));
+
+      expect(next.dueOn, DateTime.utc(2028, 11, 30));
+    });
+
+    // A zero would loop forever; nothing writes one, but a bad copy could.
+    test('a repeat of zero months is treated as a one-off', () {
+      final done = dueOn(
+        2026,
+        12,
+        7,
+        repeatMonths: 0,
+      ).completedOn(on(2026, 12, 7));
+
+      expect(done.doneAt, isNotNull);
+    });
+  });
+}
