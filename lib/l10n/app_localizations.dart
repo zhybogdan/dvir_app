@@ -1945,6 +1945,30 @@ abstract class AppLocalizations {
   /// **'Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.'**
   String get remindersEmpty;
 
+  /// No description provided for @remindersShowAll.
+  ///
+  /// In uk, this message translates to:
+  /// **'Показати всі {count}'**
+  String remindersShowAll(int count);
+
+  /// No description provided for @remindersDoneLink.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконані: {count}'**
+  String remindersDoneLink(int count);
+
+  /// No description provided for @remindersDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконані'**
+  String get remindersDone;
+
+  /// No description provided for @reminderDoneOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконано {date}'**
+  String reminderDoneOn(String date);
+
   /// No description provided for @reminderToday.
   ///
   /// In uk, this message translates to:

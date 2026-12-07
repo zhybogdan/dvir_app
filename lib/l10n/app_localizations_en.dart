@@ -1072,6 +1072,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Insurance, meter checks, the boiler service. Dates that are easy to miss.';
 
   @override
+  String remindersShowAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String remindersDoneLink(int count) {
+    return 'Done: $count';
+  }
+
+  @override
+  String get remindersDone => 'Done';
+
+  @override
+  String reminderDoneOn(String date) {
+    return 'Done $date';
+  }
+
+  @override
   String get reminderToday => 'Today';
 
   @override

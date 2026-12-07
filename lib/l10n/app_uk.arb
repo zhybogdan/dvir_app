@@ -641,6 +641,25 @@
 
   "reminders": "Нагадування",
   "remindersEmpty": "Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.",
+  "remindersShowAll": "Показати всі {count}",
+  "@remindersShowAll": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "remindersDoneLink": "Виконані: {count}",
+  "@remindersDoneLink": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "remindersDone": "Виконані",
+  "reminderDoneOn": "Виконано {date}",
+  "@reminderDoneOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "reminderToday": "Сьогодні",
   "reminderInDays": "{count, plural, one{Через {count} день} few{Через {count} дні} many{Через {count} днів} other{Через {count} дня}}",
   "@reminderInDays": {

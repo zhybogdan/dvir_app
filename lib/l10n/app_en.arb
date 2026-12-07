@@ -323,6 +323,10 @@
 
   "reminders": "Reminders",
   "remindersEmpty": "Insurance, meter checks, the boiler service. Dates that are easy to miss.",
+  "remindersShowAll": "Show all {count}",
+  "remindersDoneLink": "Done: {count}",
+  "remindersDone": "Done",
+  "reminderDoneOn": "Done {date}",
   "reminderToday": "Today",
   "reminderInDays": "{count, plural, one{In {count} day} other{In {count} days}}",
   "reminderOverdueDays": "{count, plural, one{{count} day overdue} other{{count} days overdue}}",

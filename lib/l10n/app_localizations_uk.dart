@@ -1081,6 +1081,24 @@ class AppLocalizationsUk extends AppLocalizations {
       'Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.';
 
   @override
+  String remindersShowAll(int count) {
+    return 'Показати всі $count';
+  }
+
+  @override
+  String remindersDoneLink(int count) {
+    return 'Виконані: $count';
+  }
+
+  @override
+  String get remindersDone => 'Виконані';
+
+  @override
+  String reminderDoneOn(String date) {
+    return 'Виконано $date';
+  }
+
+  @override
   String get reminderToday => 'Сьогодні';
 
   @override

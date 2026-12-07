@@ -1,3 +1,4 @@
+import 'package:dvir/app/icons.dart';
 import 'package:dvir/core/config/app_locales.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
@@ -131,6 +132,40 @@ void main() {
     final saved = repository.updated.single;
     expect(saved.doneAt, isNull);
     expect(saved.dueOn.isAfter(reminder.dueOn), isTrue);
+  });
+
+  testWidgets('past five, the rest is one tap away', (tester) async {
+    await _pump(
+      tester,
+      reminders: [for (var day = 1; day <= 7; day++) _in(day, 'Дата $day')],
+    );
+
+    expect(find.text('Дата 5'), findsOneWidget);
+    expect(find.text('Дата 6'), findsNothing);
+    expect(find.text(l10n.remindersShowAll(7)), findsOneWidget);
+  });
+
+  // The hub keeps closed ones out of sight, so it must still lead to them.
+  testWidgets('closed ones are reached through a link of their own', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      reminders: [
+        _in(10, 'Страховка'),
+        _in(-5, 'Повірка', doneAt: DateTime.now()),
+      ],
+    );
+
+    expect(find.text(l10n.remindersDoneLink(1)), findsOneWidget);
+  });
+
+  testWidgets('a short list with nothing closed has no way out', (
+    tester,
+  ) async {
+    await _pump(tester, reminders: [_in(10, 'Страховка')]);
+
+    expect(find.byIcon(AppIcons.expand), findsNothing);
   });
 
   testWidgets('a tenant reads the dates and is offered nothing to change', (

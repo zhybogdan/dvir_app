@@ -1,3 +1,5 @@
+import 'package:dvir/app/icons.dart';
+import 'package:dvir/app/routes.dart';
 import 'package:dvir/core/extensions/async_value_x.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
@@ -8,10 +10,16 @@ import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Shared/presentation/dv_async_view.dart';
 import 'package:dvir/features/Shared/presentation/dv_empty_view.dart';
 import 'package:dvir/features/Shared/presentation/dv_section_title.dart';
+import 'package:dvir/features/Shared/presentation/dv_text_button.dart';
 import 'package:dvir/features/Shared/presentation/dv_tiles_skeleton.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// How many dates the hub shows before sending the reader to the object's own
+/// list — the same five as every other section of it.
+const int remindersPreview = 5;
 
 /// The dates kept against an object, as one section of its hub.
 ///
@@ -65,7 +73,7 @@ class RemindersSection extends ConsumerWidget {
       children: [
         DvSectionTitle(
           l10n.reminders,
-          count: reminders.value?.where(_isOpen).length,
+          count: reminders.value?.where(isOpen).length,
           action: canEdit
               ? (
                   label: l10n.unitAddCta,
@@ -78,20 +86,38 @@ class RemindersSection extends ConsumerWidget {
           skeleton: const DvTilesSkeleton(),
           onRetry: () => ref.invalidate(remindersProvider(scope)),
           builder: (context, reminders) {
-            final open = reminders.where(_isOpen).toList();
-            if (open.isEmpty) {
-              return DvEmptyView(message: l10n.remindersEmpty);
-            }
+            final open = reminders.where(isOpen).toList();
+            final doneCount = reminders.length - open.length;
+            void openList() =>
+                context.push(AppRoutes.unitRemindersPath(unitId));
+
+            // The way out says what is behind it. Past five, it is the rest of
+            // what is ahead; otherwise, only the closed ones are kept out of
+            // sight, and without a link they could not be reached at all.
+            final way = open.length > remindersPreview
+                ? l10n.remindersShowAll(open.length)
+                : doneCount > 0
+                ? l10n.remindersDoneLink(doneCount)
+                : null;
 
             // Overdue ones come first without sorting here: the list is read
             // nearest date first, and a passed date is the nearest of all.
             return Column(
               children: [
-                for (final reminder in open)
-                  ReminderTile(
-                    scope: scope,
-                    reminder: reminder,
-                    canEdit: canEdit,
+                if (open.isEmpty)
+                  DvEmptyView(message: l10n.remindersEmpty)
+                else
+                  for (final reminder in open.take(remindersPreview))
+                    ReminderTile(
+                      scope: scope,
+                      reminder: reminder,
+                      canEdit: canEdit,
+                    ),
+                if (way != null)
+                  DvTextButton(
+                    label: way,
+                    icon: AppIcons.expand,
+                    onPressed: openList,
                   ),
               ],
             );
@@ -101,5 +127,6 @@ class RemindersSection extends ConsumerWidget {
     );
   }
 
-  static bool _isOpen(Reminder reminder) => reminder.doneAt == null;
+  /// Still ahead — every reminder but a one-off marked done.
+  static bool isOpen(Reminder reminder) => reminder.doneAt == null;
 }

@@ -144,18 +144,23 @@ class ReminderTile extends ConsumerWidget {
       await actions.remove(reminder.id);
     }
 
+    // A closed one-off is a record of when, and the only thing left to do
+    // with a record is drop it: a new date would not reopen it.
+    final isOpen = reminder.doneAt == null;
+
     return [
-      if (reminder.doneAt == null)
+      if (isOpen) ...[
         DvMenuItem(
           label: l10n.reminderComplete,
           icon: AppIcons.done,
           onSelected: complete,
         ),
-      DvMenuItem(
-        label: l10n.editReminder,
-        icon: AppIcons.edit,
-        onSelected: edit,
-      ),
+        DvMenuItem(
+          label: l10n.editReminder,
+          icon: AppIcons.edit,
+          onSelected: edit,
+        ),
+      ],
       DvMenuItem(
         label: l10n.deleteReminder,
         icon: AppIcons.delete,
@@ -168,7 +173,7 @@ class ReminderTile extends ConsumerWidget {
 
 /// How far the day is, in words — and nothing at all once it is further than
 /// the lead: the date under the title already says it, and "через 300 днів"
-/// is a number nobody reads.
+/// is a number nobody reads. A closed one says when it was closed.
 class _Distance extends StatelessWidget {
   const _Distance({required this.reminder});
 
@@ -191,7 +196,11 @@ class _Distance extends StatelessWidget {
         scheme.primary,
       ),
       ReminderStatus.soon => (l10n.reminderInDays(daysLeft), scheme.primary),
-      ReminderStatus.later || ReminderStatus.done => (null, null),
+      ReminderStatus.done => (
+        l10n.reminderDoneOn((reminder.doneAt ?? now).toLocal().asShortDate),
+        scheme.onSurfaceVariant,
+      ),
+      ReminderStatus.later => (null, null),
     };
     if (text == null) return const SizedBox.shrink();
 

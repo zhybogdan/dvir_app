@@ -44,10 +44,14 @@ abstract final class AppRoutes {
   /// Every number it keeps, likewise.
   static const String unitContacts = '/unit/:unitId/contacts';
 
+  /// Every date it keeps, the closed ones too.
+  static const String unitReminders = '/unit/:unitId/reminders';
+
   static String unitPath(String unitId) => '/unit/$unitId';
   static String unitEditPath(String unitId) => '/unit/$unitId/edit';
   static String unitAddPath(String unitId) => '/unit/$unitId/add';
   static String unitAttributesPath(String unitId) => '/unit/$unitId/attributes';
   static String unitDocumentsPath(String unitId) => '/unit/$unitId/documents';
   static String unitContactsPath(String unitId) => '/unit/$unitId/contacts';
+  static String unitRemindersPath(String unitId) => '/unit/$unitId/reminders';
 }
