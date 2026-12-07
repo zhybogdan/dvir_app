@@ -56,6 +56,7 @@ abstract final class AppIcons {
   static const IconData reveal = Icons.visibility_outlined;
   static const IconData conceal = Icons.visibility_off_outlined;
   static const IconData email = Icons.mail_outline;
+  static const IconData date = Icons.event_outlined;
 
   // People.
   static const IconData profile = Icons.person_outline;

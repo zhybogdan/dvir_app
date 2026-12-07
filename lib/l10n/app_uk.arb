@@ -639,6 +639,35 @@
   "errorRestoreFilesIncomplete": "Записи відновлено, але не всі файли. Спробуйте відновити з тієї самої копії ще раз",
   "errorBackupUnknown": "Не вдалося виконати дію з резервною копією",
 
+  "reminderAddTitle": "Нове нагадування",
+  "reminderEditTitle": "Нагадування",
+  "reminderTitle": "Про що нагадати",
+  "reminderTitleHint": "Страховка будинку",
+  "reminderTitleRequired": "Вкажіть, про що нагадати",
+  "reminderDate": "Коли",
+  "reminderDateHint": "Оберіть день",
+  "reminderDateRequired": "Вкажіть день",
+  "reminderRepeat": "Повторювати",
+  "reminderRepeatNone": "Не повторювати",
+  "reminderRepeatMonthly": "Щомісяця",
+  "reminderRepeatYearly": "Щороку",
+  "reminderRepeatMonths": "{count, plural, one{Кожен {count} місяць} few{Кожні {count} місяці} many{Кожні {count} місяців} other{Кожні {count} місяця}}",
+  "@reminderRepeatMonths": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reminderRepeatYears": "{count, plural, one{Кожен {count} рік} few{Кожні {count} роки} many{Кожні {count} років} other{Кожні {count} року}}",
+  "@reminderRepeatYears": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reminderLead": "Нагадати за",
+  "reminderLeadWeek": "Тиждень",
+  "reminderLeadMonth": "Місяць",
+  "reminderLeadQuarter": "3 місяці",
+
   "errorTitle": "Щось пішло не так",
   "retry": "Повторити"
 }

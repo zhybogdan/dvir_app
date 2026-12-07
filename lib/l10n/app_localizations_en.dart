@@ -1065,6 +1065,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorBackupUnknown => 'Something went wrong with the backup copy';
 
   @override
+  String get reminderAddTitle => 'New reminder';
+
+  @override
+  String get reminderEditTitle => 'Reminder';
+
+  @override
+  String get reminderTitle => 'Remind me about';
+
+  @override
+  String get reminderTitleHint => 'Home insurance';
+
+  @override
+  String get reminderTitleRequired => 'Say what to remind you about';
+
+  @override
+  String get reminderDate => 'When';
+
+  @override
+  String get reminderDateHint => 'Pick a day';
+
+  @override
+  String get reminderDateRequired => 'A day is needed';
+
+  @override
+  String get reminderRepeat => 'Repeat';
+
+  @override
+  String get reminderRepeatNone => 'Don\'t repeat';
+
+  @override
+  String get reminderRepeatMonthly => 'Every month';
+
+  @override
+  String get reminderRepeatYearly => 'Every year';
+
+  @override
+  String reminderRepeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count months',
+      one: 'Every $count month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderRepeatYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count years',
+      one: 'Every $count year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLead => 'Remind me ahead';
+
+  @override
+  String get reminderLeadWeek => '1 week';
+
+  @override
+  String get reminderLeadMonth => '1 month';
+
+  @override
+  String get reminderLeadQuarter => '3 months';
+
+  @override
   String get errorTitle => 'Something went wrong';
 
   @override

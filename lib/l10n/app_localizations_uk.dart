@@ -1074,6 +1074,80 @@ class AppLocalizationsUk extends AppLocalizations {
   String get errorBackupUnknown => 'Не вдалося виконати дію з резервною копією';
 
   @override
+  String get reminderAddTitle => 'Нове нагадування';
+
+  @override
+  String get reminderEditTitle => 'Нагадування';
+
+  @override
+  String get reminderTitle => 'Про що нагадати';
+
+  @override
+  String get reminderTitleHint => 'Страховка будинку';
+
+  @override
+  String get reminderTitleRequired => 'Вкажіть, про що нагадати';
+
+  @override
+  String get reminderDate => 'Коли';
+
+  @override
+  String get reminderDateHint => 'Оберіть день';
+
+  @override
+  String get reminderDateRequired => 'Вкажіть день';
+
+  @override
+  String get reminderRepeat => 'Повторювати';
+
+  @override
+  String get reminderRepeatNone => 'Не повторювати';
+
+  @override
+  String get reminderRepeatMonthly => 'Щомісяця';
+
+  @override
+  String get reminderRepeatYearly => 'Щороку';
+
+  @override
+  String reminderRepeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Кожні $count місяця',
+      many: 'Кожні $count місяців',
+      few: 'Кожні $count місяці',
+      one: 'Кожен $count місяць',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderRepeatYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Кожні $count року',
+      many: 'Кожні $count років',
+      few: 'Кожні $count роки',
+      one: 'Кожен $count рік',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLead => 'Нагадати за';
+
+  @override
+  String get reminderLeadWeek => 'Тиждень';
+
+  @override
+  String get reminderLeadMonth => 'Місяць';
+
+  @override
+  String get reminderLeadQuarter => '3 місяці';
+
+  @override
   String get errorTitle => 'Щось пішло не так';
 
   @override

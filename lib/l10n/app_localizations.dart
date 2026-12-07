@@ -1933,6 +1933,114 @@ abstract class AppLocalizations {
   /// **'Не вдалося виконати дію з резервною копією'**
   String get errorBackupUnknown;
 
+  /// No description provided for @reminderAddTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове нагадування'**
+  String get reminderAddTitle;
+
+  /// No description provided for @reminderEditTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадування'**
+  String get reminderEditTitle;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Про що нагадати'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderTitleHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Страховка будинку'**
+  String get reminderTitleHint;
+
+  /// No description provided for @reminderTitleRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть, про що нагадати'**
+  String get reminderTitleRequired;
+
+  /// No description provided for @reminderDate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коли'**
+  String get reminderDate;
+
+  /// No description provided for @reminderDateHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть день'**
+  String get reminderDateHint;
+
+  /// No description provided for @reminderDateRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть день'**
+  String get reminderDateRequired;
+
+  /// No description provided for @reminderRepeat.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повторювати'**
+  String get reminderRepeat;
+
+  /// No description provided for @reminderRepeatNone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не повторювати'**
+  String get reminderRepeatNone;
+
+  /// No description provided for @reminderRepeatMonthly.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щомісяця'**
+  String get reminderRepeatMonthly;
+
+  /// No description provided for @reminderRepeatYearly.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щороку'**
+  String get reminderRepeatYearly;
+
+  /// No description provided for @reminderRepeatMonths.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Кожен {count} місяць} few{Кожні {count} місяці} many{Кожні {count} місяців} other{Кожні {count} місяця}}'**
+  String reminderRepeatMonths(int count);
+
+  /// No description provided for @reminderRepeatYears.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Кожен {count} рік} few{Кожні {count} роки} many{Кожні {count} років} other{Кожні {count} року}}'**
+  String reminderRepeatYears(int count);
+
+  /// No description provided for @reminderLead.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадати за'**
+  String get reminderLead;
+
+  /// No description provided for @reminderLeadWeek.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тиждень'**
+  String get reminderLeadWeek;
+
+  /// No description provided for @reminderLeadMonth.
+  ///
+  /// In uk, this message translates to:
+  /// **'Місяць'**
+  String get reminderLeadMonth;
+
+  /// No description provided for @reminderLeadQuarter.
+  ///
+  /// In uk, this message translates to:
+  /// **'3 місяці'**
+  String get reminderLeadQuarter;
+
   /// No description provided for @errorTitle.
   ///
   /// In uk, this message translates to:

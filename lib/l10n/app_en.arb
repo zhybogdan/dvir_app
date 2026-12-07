@@ -321,6 +321,25 @@
   "errorRestoreFilesIncomplete": "The records are back, but not all the files. Try restoring from the same copy again",
   "errorBackupUnknown": "Something went wrong with the backup copy",
 
+  "reminderAddTitle": "New reminder",
+  "reminderEditTitle": "Reminder",
+  "reminderTitle": "Remind me about",
+  "reminderTitleHint": "Home insurance",
+  "reminderTitleRequired": "Say what to remind you about",
+  "reminderDate": "When",
+  "reminderDateHint": "Pick a day",
+  "reminderDateRequired": "A day is needed",
+  "reminderRepeat": "Repeat",
+  "reminderRepeatNone": "Don't repeat",
+  "reminderRepeatMonthly": "Every month",
+  "reminderRepeatYearly": "Every year",
+  "reminderRepeatMonths": "{count, plural, one{Every {count} month} other{Every {count} months}}",
+  "reminderRepeatYears": "{count, plural, one{Every {count} year} other{Every {count} years}}",
+  "reminderLead": "Remind me ahead",
+  "reminderLeadWeek": "1 week",
+  "reminderLeadMonth": "1 month",
+  "reminderLeadQuarter": "3 months",
+
   "errorTitle": "Something went wrong",
   "retry": "Try again"
 }
