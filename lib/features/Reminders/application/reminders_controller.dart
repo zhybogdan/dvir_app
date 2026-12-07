@@ -48,12 +48,21 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
   Future<bool> edit(Reminder reminder) =>
       _run((repository) => repository.updateReminder(reminder));
 
-  /// «Виконано». The clock is read here, at the press, not when the list was
-  /// loaded: a screen left open overnight must not close yesterday.
-  Future<bool> complete(Reminder reminder) => _run(
-    (repository) =>
-        repository.updateReminder(reminder.completedOn(DateTime.now())),
-  );
+  /// «Виконано», returning the reminder as saved — or null when it failed —
+  /// so the row can say where a repeating one went.
+  ///
+  /// The clock is read here, at the press, not when the list was loaded: a
+  /// screen left open overnight must not close yesterday.
+  Future<Reminder?> complete(Reminder reminder) {
+    final repository = ref.read(remindersRepositoryProvider);
+    final completed = reminder.completedOn(DateTime.now());
+
+    return guarded(() async {
+      await repository.updateReminder(completed);
+
+      return completed;
+    }, onSuccess: () => ref.invalidate(remindersProvider(scope)));
+  }
 
   Future<bool> remove(String id) =>
       _run((repository) => repository.deleteReminder(id));

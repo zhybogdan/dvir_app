@@ -639,6 +639,37 @@
   "errorRestoreFilesIncomplete": "Записи відновлено, але не всі файли. Спробуйте відновити з тієї самої копії ще раз",
   "errorBackupUnknown": "Не вдалося виконати дію з резервною копією",
 
+  "reminders": "Нагадування",
+  "remindersEmpty": "Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.",
+  "reminderToday": "Сьогодні",
+  "reminderInDays": "{count, plural, one{Через {count} день} few{Через {count} дні} many{Через {count} днів} other{Через {count} дня}}",
+  "@reminderInDays": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reminderOverdueDays": "{count, plural, one{Прострочено на {count} день} few{Прострочено на {count} дні} many{Прострочено на {count} днів} other{Прострочено на {count} дня}}",
+  "@reminderOverdueDays": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reminderComplete": "Виконано",
+  "reminderNextOn": "Наступного разу {date}",
+  "@reminderNextOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "editReminder": "Змінити",
+  "deleteReminder": "Видалити",
+  "deleteReminderTitle": "Видалити нагадування?",
+  "deleteReminderBody": "«{title}» зникне з нагадувань цього об’єкта.",
+  "@deleteReminderBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
   "reminderAddTitle": "Нове нагадування",
   "reminderEditTitle": "Нагадування",
   "reminderTitle": "Про що нагадати",

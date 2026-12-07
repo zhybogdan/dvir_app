@@ -43,6 +43,9 @@ abstract final class AppIcons {
   static const IconData selected = Icons.check;
   static const IconData drag = Icons.drag_indicator_rounded;
 
+  /// Marking a reminder as done — not [selected], which ticks a choice.
+  static const IconData done = Icons.task_alt_rounded;
+
   // Navigation and disclosure.
 
   /// Not `chevron_left_rounded`, whose glyph fills only about half its box and

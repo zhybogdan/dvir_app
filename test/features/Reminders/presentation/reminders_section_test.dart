@@ -1,0 +1,149 @@
+import 'package:dvir/core/config/app_locales.dart';
+import 'package:dvir/features/Members/application/unit_members_controller.dart';
+import 'package:dvir/features/Reminders/data/reminders_repository.dart';
+import 'package:dvir/features/Reminders/domain/models/reminder.dart';
+import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
+import 'package:dvir/features/Reminders/presentation/components/reminders_section.dart';
+import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
+import 'package:dvir/l10n/app_localizations.dart';
+import 'package:dvir/l10n/app_localizations_uk.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Holds a list and keeps what was written back to it, so a test can see what
+/// a tap saved without a database.
+class _FakeRepository implements RemindersRepository {
+  _FakeRepository(this.reminders);
+
+  final List<Reminder> reminders;
+  final List<Reminder> updated = [];
+
+  @override
+  Future<List<Reminder>> remindersOf(ScopeRef scope) async => reminders;
+
+  @override
+  Future<void> updateReminder(Reminder reminder) async => updated.add(reminder);
+
+  @override
+  Future<void> addReminder({
+    required ScopeRef scope,
+    required String title,
+    required DateTime dueOn,
+    int leadDays = Reminder.defaultLeadDays,
+    int? repeatMonths,
+    String? documentId,
+  }) async {}
+
+  @override
+  Future<void> deleteReminder(String id) async {}
+}
+
+/// A reminder [days] from today — negative for one already past.
+Reminder _in(int days, String title, {int? repeatMonths, DateTime? doneAt}) =>
+    Reminder(
+      id: title,
+      title: title,
+      dueOn: ReminderSchedule.dayOf(DateTime.now().add(Duration(days: days))),
+      repeatMonths: repeatMonths,
+      doneAt: doneAt,
+    );
+
+Future<_FakeRepository> _pump(
+  WidgetTester tester, {
+  required List<Reminder> reminders,
+  bool canEdit = true,
+}) async {
+  final repository = _FakeRepository(reminders);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        isUnitKeeperProvider('u1').overrideWithValue(canEdit),
+        remindersRepositoryProvider.overrideWithValue(repository),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: AppLocales.delegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
+          body: SingleChildScrollView(child: RemindersSection(unitId: 'u1')),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+
+  return repository;
+}
+
+void main() {
+  final l10n = AppLocalizationsUk();
+
+  testWidgets('what is ahead is listed, a closed one-off is not', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      reminders: [
+        _in(-3, 'Фільтр'),
+        _in(0, 'Лічильник'),
+        _in(10, 'Страховка'),
+        _in(200, 'Котел'),
+        _in(-30, 'Повірка', doneAt: DateTime.now()),
+      ],
+    );
+
+    expect(find.text('Повірка'), findsNothing);
+    expect(find.text(l10n.reminderOverdueDays(3)), findsOneWidget);
+    expect(find.text(l10n.reminderToday), findsOneWidget);
+    expect(find.text(l10n.reminderInDays(10)), findsOneWidget);
+    // Further than the lead: the date says it, and no distance is shown.
+    expect(find.text('Котел'), findsOneWidget);
+    expect(find.text(l10n.reminderInDays(200)), findsNothing);
+  });
+
+  testWidgets('a repeat is named under the date', (tester) async {
+    await _pump(tester, reminders: [_in(10, 'Страховка', repeatMonths: 12)]);
+
+    expect(find.textContaining(l10n.reminderRepeatYearly), findsOneWidget);
+  });
+
+  testWidgets('an object with only closed ones says what belongs here', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      reminders: [_in(-1, 'Повірка', doneAt: DateTime.now())],
+    );
+
+    expect(find.text(l10n.remindersEmpty), findsOneWidget);
+  });
+
+  testWidgets('«Виконано» moves a repeating one a period on', (tester) async {
+    final reminder = _in(-3, 'Фільтр', repeatMonths: 1);
+    final repository = await _pump(tester, reminders: [reminder]);
+
+    await tester.tap(find.text('Фільтр'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.reminderComplete));
+    await tester.pumpAndSettle();
+
+    final saved = repository.updated.single;
+    expect(saved.doneAt, isNull);
+    expect(saved.dueOn.isAfter(reminder.dueOn), isTrue);
+  });
+
+  testWidgets('a tenant reads the dates and is offered nothing to change', (
+    tester,
+  ) async {
+    await _pump(tester, reminders: [_in(10, 'Страховка')], canEdit: false);
+
+    expect(find.text('Страховка'), findsOneWidget);
+    expect(find.text(l10n.unitAddCta), findsNothing);
+
+    await tester.tap(find.text('Страховка'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.reminderComplete), findsNothing);
+  });
+}

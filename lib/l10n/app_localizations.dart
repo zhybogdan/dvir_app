@@ -1933,6 +1933,72 @@ abstract class AppLocalizations {
   /// **'Не вдалося виконати дію з резервною копією'**
   String get errorBackupUnknown;
 
+  /// No description provided for @reminders.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадування'**
+  String get reminders;
+
+  /// No description provided for @remindersEmpty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.'**
+  String get remindersEmpty;
+
+  /// No description provided for @reminderToday.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сьогодні'**
+  String get reminderToday;
+
+  /// No description provided for @reminderInDays.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Через {count} день} few{Через {count} дні} many{Через {count} днів} other{Через {count} дня}}'**
+  String reminderInDays(int count);
+
+  /// No description provided for @reminderOverdueDays.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Прострочено на {count} день} few{Прострочено на {count} дні} many{Прострочено на {count} днів} other{Прострочено на {count} дня}}'**
+  String reminderOverdueDays(int count);
+
+  /// No description provided for @reminderComplete.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконано'**
+  String get reminderComplete;
+
+  /// No description provided for @reminderNextOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наступного разу {date}'**
+  String reminderNextOn(String date);
+
+  /// No description provided for @editReminder.
+  ///
+  /// In uk, this message translates to:
+  /// **'Змінити'**
+  String get editReminder;
+
+  /// No description provided for @deleteReminder.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити'**
+  String get deleteReminder;
+
+  /// No description provided for @deleteReminderTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити нагадування?'**
+  String get deleteReminderTitle;
+
+  /// No description provided for @deleteReminderBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{title}» зникне з нагадувань цього об’єкта.'**
+  String deleteReminderBody(String title);
+
   /// No description provided for @reminderAddTitle.
   ///
   /// In uk, this message translates to:

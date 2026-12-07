@@ -1,0 +1,203 @@
+import 'package:dvir/app/icons.dart';
+import 'package:dvir/app/theme.dart';
+import 'package:dvir/core/extensions/build_context_x.dart';
+import 'package:dvir/core/extensions/date_time_x.dart';
+import 'package:dvir/core/notifications/toast_controller.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/domain/models/reminder.dart';
+import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
+import 'package:dvir/features/Reminders/domain/types/reminder_status.dart';
+import 'package:dvir/features/Reminders/presentation/components/reminder_sheet.dart';
+import 'package:dvir/features/Reminders/presentation/reminder_l10n.dart';
+import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
+import 'package:dvir/features/Shared/presentation/dv_confirm_dialog.dart';
+import 'package:dvir/features/Shared/presentation/dv_menu.dart';
+import 'package:dvir/l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// One reminder as a line of a list: what, when, and how far away.
+///
+/// Shared by the hub's section, the object's own list and the «Скоро» block,
+/// so the three cannot drift into different rows for the same date.
+///
+/// No card around it, as with the phones. Tapping the line opens its menu for
+/// whoever keeps the list — unlike a phone, a reminder has no one obvious
+/// thing to do when touched, and «Виконано» is the one that is done most.
+class ReminderTile extends ConsumerWidget {
+  const ReminderTile({
+    required this.scope,
+    required this.reminder,
+    required this.canEdit,
+    super.key,
+  });
+
+  final ScopeRef scope;
+  final Reminder reminder;
+
+  /// Whether the person looking keeps this scope's list.
+  final bool canEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scope = this.scope;
+    final reminder = this.reminder;
+    final scheme = context.colorScheme;
+    final repeat = reminder.repeatMonths;
+    final when = repeat == null
+        ? reminder.dueOn.asShortDate
+        : '${reminder.dueOn.asShortDate} · ${reminderRepeatLabel(repeat, l10n)}';
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      onTap: canEdit
+          ? () => DvMenu.show(
+              context,
+              items: _actionsFor(
+                context,
+                ref,
+                scope: scope,
+                reminder: reminder,
+              ),
+            )
+          : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          spacing: AppSpacing.md,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    reminder.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.bodyLarge,
+                  ),
+                  Text(
+                    when,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _Distance(reminder: reminder),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static List<DvMenuItem> _actionsFor(
+    BuildContext context,
+    WidgetRef ref, {
+    required ScopeRef scope,
+    required Reminder reminder,
+  }) {
+    final l10n = AppLocalizations.of(context);
+
+    // Held before the sheet and the dialog: after an await the ref may no
+    // longer be the one this row was built with.
+    final actions = ref.read(reminderActionsProvider(scope).notifier);
+    final toasts = ref.read(toastControllerProvider.notifier);
+
+    // A repeating one does not leave the list, it changes its date — and a
+    // row that only changes its date looks as if the tap did nothing.
+    Future<void> complete() async {
+      final saved = await actions.complete(reminder);
+      if (saved == null || saved.doneAt != null) return;
+
+      toasts.success(l10n.reminderNextOn(saved.dueOn.asShortDate));
+    }
+
+    Future<void> edit() async {
+      final draft = await ReminderSheet.open(context, reminder: reminder);
+      if (draft == null) return;
+
+      await actions.edit(
+        reminder.copyWith(
+          title: draft.title,
+          dueOn: draft.dueOn,
+          repeatMonths: draft.repeatMonths,
+          leadDays: draft.leadDays,
+        ),
+      );
+    }
+
+    Future<void> remove() async {
+      final confirmed = await DvConfirmDialog.ask(
+        context,
+        title: l10n.deleteReminderTitle,
+        message: l10n.deleteReminderBody(reminder.title),
+        confirmLabel: l10n.deleteReminder,
+        icon: AppIcons.delete,
+      );
+      if (!confirmed) return;
+
+      await actions.remove(reminder.id);
+    }
+
+    return [
+      if (reminder.doneAt == null)
+        DvMenuItem(
+          label: l10n.reminderComplete,
+          icon: AppIcons.done,
+          onSelected: complete,
+        ),
+      DvMenuItem(
+        label: l10n.editReminder,
+        icon: AppIcons.edit,
+        onSelected: edit,
+      ),
+      DvMenuItem(
+        label: l10n.deleteReminder,
+        icon: AppIcons.delete,
+        onSelected: remove,
+        isDestructive: true,
+      ),
+    ];
+  }
+}
+
+/// How far the day is, in words — and nothing at all once it is further than
+/// the lead: the date under the title already says it, and "через 300 днів"
+/// is a number nobody reads.
+class _Distance extends StatelessWidget {
+  const _Distance({required this.reminder});
+
+  final Reminder reminder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = context.colorScheme;
+    final now = DateTime.now();
+    final daysLeft = reminder.daysLeftOn(now);
+
+    final (text, color) = switch (reminder.statusOn(now)) {
+      ReminderStatus.overdue => (
+        l10n.reminderOverdueDays(-daysLeft),
+        scheme.error,
+      ),
+      ReminderStatus.soon when daysLeft == 0 => (
+        l10n.reminderToday,
+        scheme.primary,
+      ),
+      ReminderStatus.soon => (l10n.reminderInDays(daysLeft), scheme.primary),
+      ReminderStatus.later || ReminderStatus.done => (null, null),
+    };
+    if (text == null) return const SizedBox.shrink();
+
+    return Text(
+      text,
+      style: context.textTheme.labelMedium?.copyWith(color: color),
+    );
+  }
+}

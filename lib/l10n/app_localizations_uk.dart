@@ -1074,6 +1074,64 @@ class AppLocalizationsUk extends AppLocalizations {
   String get errorBackupUnknown => 'Не вдалося виконати дію з резервною копією';
 
   @override
+  String get reminders => 'Нагадування';
+
+  @override
+  String get remindersEmpty =>
+      'Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.';
+
+  @override
+  String get reminderToday => 'Сьогодні';
+
+  @override
+  String reminderInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Через $count дня',
+      many: 'Через $count днів',
+      few: 'Через $count дні',
+      one: 'Через $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Прострочено на $count дня',
+      many: 'Прострочено на $count днів',
+      few: 'Прострочено на $count дні',
+      one: 'Прострочено на $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderComplete => 'Виконано';
+
+  @override
+  String reminderNextOn(String date) {
+    return 'Наступного разу $date';
+  }
+
+  @override
+  String get editReminder => 'Змінити';
+
+  @override
+  String get deleteReminder => 'Видалити';
+
+  @override
+  String get deleteReminderTitle => 'Видалити нагадування?';
+
+  @override
+  String deleteReminderBody(String title) {
+    return '«$title» зникне з нагадувань цього об’єкта.';
+  }
+
+  @override
   String get reminderAddTitle => 'Нове нагадування';
 
   @override

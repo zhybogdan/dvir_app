@@ -1065,6 +1065,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorBackupUnknown => 'Something went wrong with the backup copy';
 
   @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get remindersEmpty =>
+      'Insurance, meter checks, the boiler service. Dates that are easy to miss.';
+
+  @override
+  String get reminderToday => 'Today';
+
+  @override
+  String reminderInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'In $count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days overdue',
+      one: '$count day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderComplete => 'Done';
+
+  @override
+  String reminderNextOn(String date) {
+    return 'Next time $date';
+  }
+
+  @override
+  String get editReminder => 'Edit';
+
+  @override
+  String get deleteReminder => 'Delete';
+
+  @override
+  String get deleteReminderTitle => 'Delete the reminder?';
+
+  @override
+  String deleteReminderBody(String title) {
+    return '“$title” will go from this place’s reminders.';
+  }
+
+  @override
   String get reminderAddTitle => 'New reminder';
 
   @override
