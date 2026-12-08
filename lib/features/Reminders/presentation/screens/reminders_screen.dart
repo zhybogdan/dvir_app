@@ -23,8 +23,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Every date one object keeps, for when the hub shows only the nearest.
 ///
-/// The one place a closed one-off is still seen: the hub keeps to what is
-/// ahead, and "when was the meter last checked" is answered here.
+/// The one place a closed one-off or a paused one is still seen: the hub
+/// keeps to what is ahead, and "when was the meter last checked" is answered
+/// here.
 class UnitRemindersScreen extends ConsumerWidget {
   const UnitRemindersScreen({required this.unitId, super.key});
 
@@ -105,16 +106,30 @@ class _Dates extends StatelessWidget {
     final scope = this.scope;
     final canEdit = this.canEdit;
     final open = reminders.where(RemindersSection.isOpen).toList();
+    final paused = reminders
+        .where((one) => one.doneAt == null && one.pausedAt != null)
+        .toList();
     // Most recently done first: the question asked of this group is "when
     // did we last", and the answer is the top row.
-    final done =
-        reminders
-            .where((reminder) => !RemindersSection.isOpen(reminder))
-            .toList()
-          ..sort((one, other) => _doneAt(other).compareTo(_doneAt(one)));
+    final done = reminders.where((reminder) => reminder.doneAt != null).toList()
+      ..sort((one, other) => _doneAt(other).compareTo(_doneAt(one)));
 
     Widget tile(Reminder reminder) =>
         ReminderTile(scope: scope, reminder: reminder, canEdit: canEdit);
+
+    // A group that opens the page needs no gap above it.
+    List<Widget> group(
+      String title,
+      List<Reminder> members, {
+      required bool first,
+    }) => [
+      if (!first) const SizedBox(height: AppSpacing.xl),
+      DvSectionTitle(title, count: members.length),
+      for (final (index, reminder) in members.indexed) ...[
+        if (index > 0) const DvDivider(),
+        tile(reminder),
+      ],
+    ];
 
     return ListView(
       padding: context.pagePadding,
@@ -123,14 +138,14 @@ class _Dates extends StatelessWidget {
           if (index > 0) const DvDivider(),
           tile(reminder),
         ],
-        if (done.isNotEmpty) ...[
-          if (open.isNotEmpty) const SizedBox(height: AppSpacing.xl),
-          DvSectionTitle(l10n.remindersDone, count: done.length),
-          for (final (index, reminder) in done.indexed) ...[
-            if (index > 0) const DvDivider(),
-            tile(reminder),
-          ],
-        ],
+        if (paused.isNotEmpty)
+          ...group(l10n.reminderPaused, paused, first: open.isEmpty),
+        if (done.isNotEmpty)
+          ...group(
+            l10n.remindersDone,
+            done,
+            first: open.isEmpty && paused.isEmpty,
+          ),
       ],
     );
   }

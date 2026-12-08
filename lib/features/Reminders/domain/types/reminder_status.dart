@@ -9,6 +9,10 @@ enum ReminderStatus {
   /// Further away than the lead.
   later,
 
+  /// Put aside by hand: keeps its date and is not due, however close or past
+  /// that date is.
+  paused,
+
   /// A one-off that was done. A repeating reminder is never done.
   done,
 }

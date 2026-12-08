@@ -1077,8 +1077,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String remindersDoneLink(int count) {
-    return 'Done: $count';
+  String remindersAllLink(int count) {
+    return 'All reminders: $count';
   }
 
   @override
@@ -1147,6 +1147,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderReopen => 'Reopen';
+
+  @override
+  String get reminderHistory => 'History';
+
+  @override
+  String get reminderHistoryEmpty =>
+      'The days it was done or skipped will show here.';
+
+  @override
+  String get reminderLogSkipped => 'Skipped';
+
+  @override
+  String get reminderNoteAdd => 'Add a note';
+
+  @override
+  String get reminderNoteTitle => 'Note';
+
+  @override
+  String get reminderNoteHint => 'What was done, by whom, what it cost';
+
+  @override
+  String get reminderPause => 'Pause';
+
+  @override
+  String get reminderResume => 'Resume';
+
+  @override
+  String get reminderPaused => 'Paused';
+
+  @override
+  String reminderLastDone(String date) {
+    return 'Last done $date';
+  }
 
   @override
   String get editReminder => 'Edit';

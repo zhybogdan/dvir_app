@@ -647,8 +647,8 @@
       "count": {"type": "int"}
     }
   },
-  "remindersDoneLink": "Виконані: {count}",
-  "@remindersDoneLink": {
+  "remindersAllLink": "Усі нагадування: {count}",
+  "@remindersAllLink": {
     "placeholders": {
       "count": {"type": "int"}
     }
@@ -693,6 +693,21 @@
   },
   "reminderUndo": "Скасувати",
   "reminderReopen": "Повернути",
+  "reminderHistory": "Історія",
+  "reminderHistoryEmpty": "Тут з’являться дні, коли нагадування виконали або пропустили.",
+  "reminderLogSkipped": "Пропущено",
+  "reminderNoteAdd": "Додати нотатку",
+  "reminderNoteTitle": "Нотатка",
+  "reminderNoteHint": "Що зробили, хто, скільки коштувало",
+  "reminderPause": "Призупинити",
+  "reminderResume": "Відновити",
+  "reminderPaused": "На паузі",
+  "reminderLastDone": "Востаннє {date}",
+  "@reminderLastDone": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "editReminder": "Змінити",
   "deleteReminder": "Видалити",
   "deleteReminderTitle": "Видалити нагадування?",

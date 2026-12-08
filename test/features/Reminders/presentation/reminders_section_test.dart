@@ -180,7 +180,7 @@ void main() {
   });
 
   // The hub keeps closed ones out of sight, so it must still lead to them.
-  testWidgets('closed ones are reached through a link of their own', (
+  testWidgets('closed ones are reached through the link to all', (
     tester,
   ) async {
     await _pump(
@@ -191,7 +191,7 @@ void main() {
       ],
     );
 
-    expect(find.text(l10n.remindersDoneLink(1)), findsOneWidget);
+    expect(find.text(l10n.remindersAllLink(2)), findsOneWidget);
   });
 
   testWidgets('a short list with nothing closed has no way out', (
@@ -247,5 +247,20 @@ void main() {
     await tester.tap(find.text('Фільтр'));
     await tester.pumpAndSettle();
     expect(find.text(l10n.reminderSkip), findsOneWidget);
+  });
+
+  testWidgets('a paused one stays off the hub, behind the link to all', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      reminders: [
+        _in(10, 'Страховка'),
+        _in(-5, 'Котел', repeatMonths: 12).copyWith(pausedAt: DateTime.now()),
+      ],
+    );
+
+    expect(find.text('Котел'), findsNothing);
+    expect(find.text(l10n.remindersAllLink(2)), findsOneWidget);
   });
 }

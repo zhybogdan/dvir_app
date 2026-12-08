@@ -13,6 +13,10 @@ part 'reminder.freezed.dart';
 /// zone the phone is in. [doneAt] is set only on a one-off — a repeating
 /// reminder moves [dueOn] forward instead (see `ReminderSchedule`). A paused
 /// one ([pausedAt]) keeps its date and is not due until it is resumed.
+///
+/// [lastDoneAt] is not a column: it is the latest «Виконано» in the history,
+/// read with the list so a row can say "Востаннє …" without a query of its
+/// own. Writing a reminder back never writes it.
 @freezed
 abstract class Reminder with _$Reminder {
   const factory Reminder({
@@ -24,6 +28,7 @@ abstract class Reminder with _$Reminder {
     String? documentId,
     DateTime? doneAt,
     DateTime? pausedAt,
+    DateTime? lastDoneAt,
   }) = _Reminder;
 
   /// A month ahead: enough to book a boiler service or compare insurance

@@ -68,7 +68,9 @@ void main() {
     );
   });
 
-  testWidgets('a closed one can only be dropped', (tester) async {
+  testWidgets('a closed one can be reopened or dropped, not done again', (
+    tester,
+  ) async {
     await _pump(tester, [
       Reminder(
         id: 'r2',
@@ -81,9 +83,57 @@ void main() {
     await tester.tap(find.text('Повірка'));
     await tester.pumpAndSettle();
 
+    expect(find.text(l10n.reminderReopen), findsOneWidget);
+    expect(find.text(l10n.reminderHistory), findsOneWidget);
     expect(find.text(l10n.deleteReminder), findsOneWidget);
     expect(find.text(l10n.reminderComplete), findsNothing);
     expect(find.text(l10n.editReminder), findsNothing);
+  });
+
+  testWidgets('a paused one waits under its own heading', (tester) async {
+    await _pump(tester, [
+      Reminder(id: 'r1', title: 'Страховка', dueOn: later),
+      Reminder(
+        id: 'r2',
+        title: 'Котел',
+        dueOn: DateTime.utc(2026, 1, 10),
+        repeatMonths: 12,
+        pausedAt: DateTime.utc(2026, 1, 1),
+      ),
+    ]);
+
+    // The heading and the row's own word for it.
+    expect(find.text(l10n.reminderPaused), findsNWidgets(2));
+    expect(
+      tester.getTopLeft(find.text('Страховка')).dy,
+      lessThan(tester.getTopLeft(find.text('Котел')).dy),
+    );
+
+    await tester.tap(find.text('Котел'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.reminderResume), findsOneWidget);
+    expect(find.text(l10n.editReminder), findsOneWidget);
+    expect(find.text(l10n.reminderComplete), findsNothing);
+    expect(find.text(l10n.reminderPostpone), findsNothing);
+  });
+
+  testWidgets('a row says when it was last done', (tester) async {
+    final lastDoneAt = DateTime(2026, 3, 20, 12);
+    await _pump(tester, [
+      Reminder(
+        id: 'r1',
+        title: 'Котел',
+        dueOn: later,
+        repeatMonths: 12,
+        lastDoneAt: lastDoneAt,
+      ),
+    ]);
+
+    expect(
+      find.text(l10n.reminderLastDone(lastDoneAt.asShortDate)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an object with no dates says what belongs here', (tester) async {

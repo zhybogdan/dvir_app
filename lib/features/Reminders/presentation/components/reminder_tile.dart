@@ -7,6 +7,7 @@ import 'package:dvir/features/Reminders/application/reminders_controller.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
 import 'package:dvir/features/Reminders/domain/types/reminder_status.dart';
+import 'package:dvir/features/Reminders/presentation/components/reminder_history_sheet.dart';
 import 'package:dvir/features/Reminders/presentation/components/reminder_sheet.dart';
 import 'package:dvir/features/Reminders/presentation/reminder_l10n.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
@@ -46,6 +47,7 @@ class ReminderTile extends ConsumerWidget {
     final reminder = this.reminder;
     final scheme = context.colorScheme;
     final repeat = reminder.repeatMonths;
+    final lastDoneAt = reminder.lastDoneAt;
     final when = repeat == null
         ? reminder.dueOn.asShortDate
         : '${reminder.dueOn.asShortDate} · ${reminderRepeatLabel(repeat, l10n)}';
@@ -86,6 +88,17 @@ class ReminderTile extends ConsumerWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
+                  // Not on a closed one-off, whose distance already says
+                  // when it was done.
+                  if (lastDoneAt != null && reminder.doneAt == null)
+                    Text(
+                      l10n.reminderLastDone(lastDoneAt.toLocal().asShortDate),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -159,6 +172,15 @@ class ReminderTile extends ConsumerWidget {
       moved(await actions.moveTo(reminder, picked));
     }
 
+    // A repeating one whose date went by while paused comes back at a new
+    // one, and the row should say so rather than quietly change it.
+    Future<void> resume() async {
+      final saved = await actions.resume(reminder);
+      if (saved == null || saved.dueOn == reminder.dueOn) return;
+
+      toasts.success(l10n.reminderNextOn(saved.dueOn.asShortDate));
+    }
+
     // A menu of its own rather than three more rows in this one: the row
     // menu is long already, and the three are one answer to one question.
     Future<void> postpone() => DvMenu.show(
@@ -212,12 +234,32 @@ class ReminderTile extends ConsumerWidget {
     }
 
     // A closed one-off is a record of when. A new date would not reopen it;
-    // «Повернути» does, by taking the close back.
-    final isOpen = reminder.doneAt == null;
+    // «Повернути» does, by taking the close back. A paused one is neither
+    // done nor put off: the one thing to do with it is to take it back up.
+    final isClosed = reminder.doneAt != null;
+    final isPaused = reminder.pausedAt != null;
     final repeats = (reminder.repeatMonths ?? 0) > 0;
+    final editItem = DvMenuItem(
+      label: l10n.editReminder,
+      icon: AppIcons.edit,
+      onSelected: edit,
+    );
 
     return [
-      if (isOpen) ...[
+      if (isClosed)
+        DvMenuItem(
+          label: l10n.reminderReopen,
+          icon: AppIcons.undo,
+          onSelected: () => actions.undo(reminder.id),
+        )
+      else if (isPaused) ...[
+        DvMenuItem(
+          label: l10n.reminderResume,
+          icon: AppIcons.resume,
+          onSelected: resume,
+        ),
+        editItem,
+      ] else ...[
         DvMenuItem(
           label: l10n.reminderComplete,
           icon: AppIcons.done,
@@ -234,17 +276,22 @@ class ReminderTile extends ConsumerWidget {
           icon: AppIcons.postpone,
           onSelected: postpone,
         ),
+        editItem,
         DvMenuItem(
-          label: l10n.editReminder,
-          icon: AppIcons.edit,
-          onSelected: edit,
+          label: l10n.reminderPause,
+          icon: AppIcons.pause,
+          onSelected: () => actions.pause(reminder),
         ),
-      ] else
-        DvMenuItem(
-          label: l10n.reminderReopen,
-          icon: AppIcons.undo,
-          onSelected: () => actions.undo(reminder.id),
+      ],
+      DvMenuItem(
+        label: l10n.reminderHistory,
+        icon: AppIcons.history,
+        onSelected: () => ReminderHistorySheet.open(
+          context,
+          scope: scope,
+          reminder: reminder,
         ),
+      ),
       DvMenuItem(
         label: l10n.deleteReminder,
         icon: AppIcons.delete,
@@ -284,6 +331,7 @@ class _Distance extends StatelessWidget {
         l10n.reminderDoneOn((reminder.doneAt ?? now).toLocal().asShortDate),
         scheme.onSurfaceVariant,
       ),
+      ReminderStatus.paused => (l10n.reminderPaused, scheme.onSurfaceVariant),
       ReminderStatus.later => (null, null),
     };
     if (text == null) return const SizedBox.shrink();

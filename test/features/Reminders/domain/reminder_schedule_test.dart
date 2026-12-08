@@ -265,4 +265,22 @@ void main() {
       expect(moved.dueOn, DateTime.utc(2027, 1, 4));
     });
   });
+
+  group('statusOn, paused', () {
+    test('a paused one is not due, even overdue', () {
+      final paused = dueOn(2026, 3, 15).pausedOn(on(2026, 3, 1));
+
+      expect(paused.statusOn(on(2026, 6, 1)), ReminderStatus.paused);
+    });
+
+    test('done is said before paused', () {
+      final both = dueOn(
+        2026,
+        3,
+        15,
+      ).pausedOn(on(2026, 3, 1)).completedOn(on(2026, 3, 2));
+
+      expect(both.statusOn(on(2026, 6, 1)), ReminderStatus.done);
+    });
+  });
 }

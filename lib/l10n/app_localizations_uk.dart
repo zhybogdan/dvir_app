@@ -1086,8 +1086,8 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String remindersDoneLink(int count) {
-    return 'Виконані: $count';
+  String remindersAllLink(int count) {
+    return 'Усі нагадування: $count';
   }
 
   @override
@@ -1160,6 +1160,39 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get reminderReopen => 'Повернути';
+
+  @override
+  String get reminderHistory => 'Історія';
+
+  @override
+  String get reminderHistoryEmpty =>
+      'Тут з’являться дні, коли нагадування виконали або пропустили.';
+
+  @override
+  String get reminderLogSkipped => 'Пропущено';
+
+  @override
+  String get reminderNoteAdd => 'Додати нотатку';
+
+  @override
+  String get reminderNoteTitle => 'Нотатка';
+
+  @override
+  String get reminderNoteHint => 'Що зробили, хто, скільки коштувало';
+
+  @override
+  String get reminderPause => 'Призупинити';
+
+  @override
+  String get reminderResume => 'Відновити';
+
+  @override
+  String get reminderPaused => 'На паузі';
+
+  @override
+  String reminderLastDone(String date) {
+    return 'Востаннє $date';
+  }
 
   @override
   String get editReminder => 'Змінити';

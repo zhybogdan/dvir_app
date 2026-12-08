@@ -26,6 +26,7 @@ extension ReminderSchedule on Reminder {
 
   ReminderStatus statusOn(DateTime now) {
     if (doneAt != null) return ReminderStatus.done;
+    if (pausedAt != null) return ReminderStatus.paused;
 
     final daysLeft = daysLeftOn(now);
     if (daysLeft < 0) return ReminderStatus.overdue;

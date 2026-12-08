@@ -176,6 +176,31 @@ void main() {
     expect(await notifier.undo('any'), isNull);
   });
 
+  test('a note set on a line is read back with the history', () async {
+    await actions().add(
+      title: 'Котел',
+      dueOn: DateTime(2024, 3, 15),
+      repeatMonths: 12,
+    );
+    final reminder = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+    await actions().complete(reminder);
+    final line = (await container.read(
+      reminderLogProvider(reminder.id).future,
+    )).single;
+    final subscription = container.listen(
+      reminderLogProvider(reminder.id),
+      (_, _) {},
+    );
+
+    await actions().setNote(line, reminder.id, 'Замінили анод');
+
+    final lines = await container.read(reminderLogProvider(reminder.id).future);
+    expect(lines.single.note, 'Замінили анод');
+    subscription.close();
+  });
+
   test('a removed reminder leaves the list', () async {
     await actions().add(title: 'Фільтр', dueOn: DateTime(2027, 1, 10));
     final reminder = (await container.read(

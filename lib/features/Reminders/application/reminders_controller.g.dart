@@ -112,8 +112,99 @@ final class RemindersFamily extends $Family
   String toString() => r'remindersProvider';
 }
 
-/// Adding, editing, completing, putting off and dropping the reminders of one
-/// scope.
+/// One reminder's history, latest first — read when its sheet opens and let
+/// go when it closes.
+
+@ProviderFor(reminderLog)
+final reminderLogProvider = ReminderLogFamily._();
+
+/// One reminder's history, latest first — read when its sheet opens and let
+/// go when it closes.
+
+final class ReminderLogProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ReminderLogEntry>>,
+          List<ReminderLogEntry>,
+          FutureOr<List<ReminderLogEntry>>
+        >
+    with
+        $FutureModifier<List<ReminderLogEntry>>,
+        $FutureProvider<List<ReminderLogEntry>> {
+  /// One reminder's history, latest first — read when its sheet opens and let
+  /// go when it closes.
+  ReminderLogProvider._({
+    required ReminderLogFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'reminderLogProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$reminderLogHash();
+
+  @override
+  String toString() {
+    return r'reminderLogProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ReminderLogEntry>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ReminderLogEntry>> create(Ref ref) {
+    final argument = this.argument as String;
+    return reminderLog(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ReminderLogProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$reminderLogHash() => r'451eaed32346fa90799c38595623add70c1b3e38';
+
+/// One reminder's history, latest first — read when its sheet opens and let
+/// go when it closes.
+
+final class ReminderLogFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<ReminderLogEntry>>, String> {
+  ReminderLogFamily._()
+    : super(
+        retry: null,
+        name: r'reminderLogProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// One reminder's history, latest first — read when its sheet opens and let
+  /// go when it closes.
+
+  ReminderLogProvider call(String reminderId) =>
+      ReminderLogProvider._(argument: reminderId, from: this);
+
+  @override
+  String toString() => r'reminderLogProvider';
+}
+
+/// Adding, editing, completing, putting off, pausing and dropping the
+/// reminders of one scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -122,16 +213,16 @@ final class RemindersFamily extends $Family
 @ProviderFor(ReminderActions)
 final reminderActionsProvider = ReminderActionsFamily._();
 
-/// Adding, editing, completing, putting off and dropping the reminders of one
-/// scope.
+/// Adding, editing, completing, putting off, pausing and dropping the
+/// reminders of one scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it
 /// is disposed the moment it is read, and its failures reach nobody.
 final class ReminderActionsProvider
     extends $AsyncNotifierProvider<ReminderActions, void> {
-  /// Adding, editing, completing, putting off and dropping the reminders of one
-  /// scope.
+  /// Adding, editing, completing, putting off, pausing and dropping the
+  /// reminders of one scope.
   ///
   /// **A screen driving this must also listen to it**, as with
   /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -172,10 +263,10 @@ final class ReminderActionsProvider
   }
 }
 
-String _$reminderActionsHash() => r'df75e023cabd9c760b5d00bad121b573a3a80631';
+String _$reminderActionsHash() => r'73694a2654ac4d283f961aa796cf4832a31cc11e';
 
-/// Adding, editing, completing, putting off and dropping the reminders of one
-/// scope.
+/// Adding, editing, completing, putting off, pausing and dropping the
+/// reminders of one scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -199,8 +290,8 @@ final class ReminderActionsFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Adding, editing, completing, putting off and dropping the reminders of one
-  /// scope.
+  /// Adding, editing, completing, putting off, pausing and dropping the
+  /// reminders of one scope.
   ///
   /// **A screen driving this must also listen to it**, as with
   /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -213,8 +304,8 @@ final class ReminderActionsFamily extends $Family
   String toString() => r'reminderActionsProvider';
 }
 
-/// Adding, editing, completing, putting off and dropping the reminders of one
-/// scope.
+/// Adding, editing, completing, putting off, pausing and dropping the
+/// reminders of one scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it

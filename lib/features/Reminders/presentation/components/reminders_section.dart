@@ -23,8 +23,8 @@ const int remindersPreview = 5;
 
 /// The dates kept against an object, as one section of its hub.
 ///
-/// Only what is still ahead: a one-off marked done has nothing left to say
-/// here, and stays on the object's own list.
+/// Only what is still ahead: a one-off marked done and a paused one have
+/// nothing to say here, and stay on the object's own list.
 class RemindersSection extends ConsumerWidget {
   const RemindersSection({required this.unitId, super.key});
 
@@ -87,17 +87,17 @@ class RemindersSection extends ConsumerWidget {
           onRetry: () => ref.invalidate(remindersProvider(scope)),
           builder: (context, reminders) {
             final open = reminders.where(isOpen).toList();
-            final doneCount = reminders.length - open.length;
+            final hiddenCount = reminders.length - open.length;
             void openList() =>
                 context.push(AppRoutes.unitRemindersPath(unitId));
 
             // The way out says what is behind it. Past five, it is the rest of
-            // what is ahead; otherwise, only the closed ones are kept out of
-            // sight, and without a link they could not be reached at all.
+            // what is ahead; otherwise, only closed and paused ones are kept
+            // out of sight, and without a link they could not be reached.
             final way = open.length > remindersPreview
                 ? l10n.remindersShowAll(open.length)
-                : doneCount > 0
-                ? l10n.remindersDoneLink(doneCount)
+                : hiddenCount > 0
+                ? l10n.remindersAllLink(reminders.length)
                 : null;
 
             // Overdue ones come first without sorting here: the list is read
@@ -127,6 +127,7 @@ class RemindersSection extends ConsumerWidget {
     );
   }
 
-  /// Still ahead — every reminder but a one-off marked done.
-  static bool isOpen(Reminder reminder) => reminder.doneAt == null;
+  /// Still ahead — neither a one-off marked done nor a paused one.
+  static bool isOpen(Reminder reminder) =>
+      reminder.doneAt == null && reminder.pausedAt == null;
 }

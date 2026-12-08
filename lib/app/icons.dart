@@ -52,6 +52,9 @@ abstract final class AppIcons {
 
   /// Taking back what was just pressed — «Скасувати», «Повернути».
   static const IconData undo = Icons.undo_rounded;
+  static const IconData history = Icons.history_rounded;
+  static const IconData pause = Icons.pause_circle_outline_rounded;
+  static const IconData resume = Icons.play_circle_outline_rounded;
 
   // Navigation and disclosure.
 

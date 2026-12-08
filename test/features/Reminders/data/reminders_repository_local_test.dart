@@ -260,6 +260,41 @@ void main() {
     expect(await database.select(database.reminderLog).get(), isEmpty);
   });
 
+  test('the list carries the latest «Виконано», not a skip', () async {
+    await add('Котел', DateTime(2027, 3, 15), repeatMonths: 12);
+    final id = (await repository.remindersOf(scope)).single.id;
+    expect((await repository.remindersOf(scope)).single.lastDoneAt, isNull);
+
+    await repository.completeReminder(id, DateTime(2027, 3, 20, 12));
+    await repository.completeReminder(id, DateTime(2028, 3, 18, 12));
+    await repository.skipReminder(id, DateTime(2029, 3, 15, 12));
+
+    expect(
+      (await repository.remindersOf(scope)).single.lastDoneAt,
+      DateTime(2028, 3, 18, 12).toUtc(),
+    );
+  });
+
+  test('an undone «Виконано» is no longer the latest', () async {
+    await add('Котел', DateTime(2027, 3, 15), repeatMonths: 12);
+    final id = (await repository.remindersOf(scope)).single.id;
+    await repository.completeReminder(id, DateTime(2027, 3, 20, 12));
+
+    await repository.undoLastLog(id);
+
+    expect((await repository.remindersOf(scope)).single.lastDoneAt, isNull);
+  });
+
+  test("one reminder's history is not read into another", () async {
+    await add('Котел', DateTime(2027, 3, 15), repeatMonths: 12);
+    await add('Фільтр', DateTime(2027, 4, 15), repeatMonths: 6);
+    final boiler = (await repository.remindersOf(scope)).first.id;
+    await repository.completeReminder(boiler, DateTime(2027, 3, 20, 12));
+
+    final list = await repository.remindersOf(scope);
+    expect(list.firstWhere((one) => one.title == 'Фільтр').lastDoneAt, isNull);
+  });
+
   test('an edit changes the fields and leaves the row where it is', () async {
     await add('Страховка', DateTime(2027, 3, 15));
     final reminder = (await repository.remindersOf(scope)).single;

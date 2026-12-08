@@ -18,18 +18,13 @@ class LocalRemindersRepository implements RemindersRepository {
   /// Sorted by the database, unlike contacts: dates are kept as ISO text, all
   /// in UTC, and that text sorts in the order of the days it names.
   @override
-  Future<List<Reminder>> remindersOf(ScopeRef scope) async {
-    final rows =
-        await (_database.select(_database.reminders)
-              ..where((row) => row.unitId.equals(scope.unitId))
-              ..orderBy([
-                (row) => OrderingTerm.asc(row.dueOn),
-                (row) => OrderingTerm.asc(row.createdAt),
-              ]))
-            .get();
-
-    return rows.map(_toReminder).toList();
-  }
+  Future<List<Reminder>> remindersOf(ScopeRef scope) => _read(
+    (row) => row.unitId.equals(scope.unitId),
+    orderBy: [
+      (row) => OrderingTerm.asc(row.dueOn),
+      (row) => OrderingTerm.asc(row.createdAt),
+    ],
+  );
 
   @override
   Future<void> addReminder({
@@ -87,13 +82,12 @@ class LocalRemindersRepository implements RemindersRepository {
           throw StateError('Reminder $reminderId has no history to undo.');
         }
 
-        final restored = reminder.copyWith(dueOn: last.dueOn, doneAt: null);
-        await _writeState(restored);
+        await _writeState(reminder.copyWith(dueOn: last.dueOn, doneAt: null));
         await (_database.delete(
           _database.reminderLog,
         )..where((row) => row.id.equals(last.id))).go();
 
-        return restored;
+        return _reminderById(reminderId);
       });
 
   @override
@@ -155,15 +149,14 @@ class LocalRemindersRepository implements RemindersRepository {
         );
     await _writeState(moved);
 
-    return moved;
+    return _reminderById(id);
   });
 
   Future<Reminder> _change(String id, Reminder Function(Reminder) change) =>
       _database.transaction(() async {
-        final changed = change(await _reminderById(id));
-        await _writeState(changed);
+        await _writeState(change(await _reminderById(id)));
 
-        return changed;
+        return _reminderById(id);
       });
 
   /// The columns the schedule moves — never the ones an edit owns.
@@ -178,11 +171,40 @@ class LocalRemindersRepository implements RemindersRepository {
         ),
       );
 
-  Future<Reminder> _reminderById(String id) async => _toReminder(
-    await (_database.select(
-      _database.reminders,
-    )..where((row) => row.id.equals(id))).getSingle(),
-  );
+  Future<Reminder> _reminderById(String id) async =>
+      (await _read((row) => row.id.equals(id))).single;
+
+  /// Reminders with [Reminder.lastDoneAt] beside them — the latest «Виконано»
+  /// of each, found by `max` over the same sortable ISO text.
+  Future<List<Reminder>> _read(
+    Expression<bool> Function($RemindersTable row) where, {
+    List<OrderingTerm Function($RemindersTable row)> orderBy = const [],
+  }) async {
+    final reminders = _database.reminders;
+    final log = _database.reminderLog;
+    final lastDoneAt = subqueryExpression<DateTime>(
+      _database.selectOnly(log)
+        ..addColumns([log.at.max()])
+        ..where(
+          log.reminderId.equalsExp(reminders.id) &
+              log.kind.equals(ReminderLogKind.done.name),
+        ),
+    );
+
+    final rows =
+        await (_database.select(reminders)
+              ..where(where)
+              ..orderBy(orderBy))
+            .addColumns([lastDoneAt])
+            .get();
+
+    return [
+      for (final row in rows)
+        _toReminder(
+          row.readTable(reminders),
+        ).copyWith(lastDoneAt: row.read(lastDoneAt)),
+    ];
+  }
 
   Future<ReminderLogEntry?> _lastLogOf(String reminderId) async {
     final row =

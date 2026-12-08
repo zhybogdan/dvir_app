@@ -1951,11 +1951,11 @@ abstract class AppLocalizations {
   /// **'Показати всі {count}'**
   String remindersShowAll(int count);
 
-  /// No description provided for @remindersDoneLink.
+  /// No description provided for @remindersAllLink.
   ///
   /// In uk, this message translates to:
-  /// **'Виконані: {count}'**
-  String remindersDoneLink(int count);
+  /// **'Усі нагадування: {count}'**
+  String remindersAllLink(int count);
 
   /// No description provided for @remindersDone.
   ///
@@ -2046,6 +2046,66 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Повернути'**
   String get reminderReopen;
+
+  /// No description provided for @reminderHistory.
+  ///
+  /// In uk, this message translates to:
+  /// **'Історія'**
+  String get reminderHistory;
+
+  /// No description provided for @reminderHistoryEmpty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тут з’являться дні, коли нагадування виконали або пропустили.'**
+  String get reminderHistoryEmpty;
+
+  /// No description provided for @reminderLogSkipped.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропущено'**
+  String get reminderLogSkipped;
+
+  /// No description provided for @reminderNoteAdd.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати нотатку'**
+  String get reminderNoteAdd;
+
+  /// No description provided for @reminderNoteTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нотатка'**
+  String get reminderNoteTitle;
+
+  /// No description provided for @reminderNoteHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Що зробили, хто, скільки коштувало'**
+  String get reminderNoteHint;
+
+  /// No description provided for @reminderPause.
+  ///
+  /// In uk, this message translates to:
+  /// **'Призупинити'**
+  String get reminderPause;
+
+  /// No description provided for @reminderResume.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відновити'**
+  String get reminderResume;
+
+  /// No description provided for @reminderPaused.
+  ///
+  /// In uk, this message translates to:
+  /// **'На паузі'**
+  String get reminderPaused;
+
+  /// No description provided for @reminderLastDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Востаннє {date}'**
+  String reminderLastDone(String date);
 
   /// No description provided for @editReminder.
   ///
