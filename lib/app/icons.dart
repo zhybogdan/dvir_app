@@ -43,6 +43,19 @@ abstract final class AppIcons {
   static const IconData selected = Icons.check;
   static const IconData drag = Icons.drag_indicator_rounded;
 
+  /// Marking a reminder as done — not [selected], which ticks a choice.
+  static const IconData done = Icons.task_alt_rounded;
+
+  /// A repeating date let go once, with nothing done.
+  static const IconData skip = Icons.skip_next_rounded;
+  static const IconData postpone = Icons.snooze_rounded;
+
+  /// Taking back what was just pressed — «Скасувати», «Повернути».
+  static const IconData undo = Icons.undo_rounded;
+  static const IconData history = Icons.history_rounded;
+  static const IconData pause = Icons.pause_circle_outline_rounded;
+  static const IconData resume = Icons.play_circle_outline_rounded;
+
   // Navigation and disclosure.
 
   /// Not `chevron_left_rounded`, whose glyph fills only about half its box and
@@ -56,6 +69,7 @@ abstract final class AppIcons {
   static const IconData reveal = Icons.visibility_outlined;
   static const IconData conceal = Icons.visibility_off_outlined;
   static const IconData email = Icons.mail_outline;
+  static const IconData date = Icons.event_outlined;
 
   // People.
   static const IconData profile = Icons.person_outline;

@@ -1639,6 +1639,12 @@ abstract class AppLocalizations {
   /// **'об’єкт усередині'**
   String get unitStartAlsoNested;
 
+  /// No description provided for @unitStartAlsoReminder.
+  ///
+  /// In uk, this message translates to:
+  /// **'нагадування'**
+  String get unitStartAlsoReminder;
+
   /// No description provided for @unitAddTitle.
   ///
   /// In uk, this message translates to:
@@ -1932,6 +1938,312 @@ abstract class AppLocalizations {
   /// In uk, this message translates to:
   /// **'Не вдалося виконати дію з резервною копією'**
   String get errorBackupUnknown;
+
+  /// No description provided for @reminders.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадування'**
+  String get reminders;
+
+  /// No description provided for @remindersEmpty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.'**
+  String get remindersEmpty;
+
+  /// No description provided for @remindersShowAll.
+  ///
+  /// In uk, this message translates to:
+  /// **'Показати всі {count}'**
+  String remindersShowAll(int count);
+
+  /// No description provided for @remindersAllLink.
+  ///
+  /// In uk, this message translates to:
+  /// **'Усі нагадування: {count}'**
+  String remindersAllLink(int count);
+
+  /// No description provided for @remindersDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконані'**
+  String get remindersDone;
+
+  /// No description provided for @reminderDoneOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконано {date}'**
+  String reminderDoneOn(String date);
+
+  /// No description provided for @reminderToday.
+  ///
+  /// In uk, this message translates to:
+  /// **'Сьогодні'**
+  String get reminderToday;
+
+  /// No description provided for @reminderInDays.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Через {count} день} few{Через {count} дні} many{Через {count} днів} other{Через {count} дня}}'**
+  String reminderInDays(int count);
+
+  /// No description provided for @reminderOverdueDays.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Прострочено на {count} день} few{Прострочено на {count} дні} many{Прострочено на {count} днів} other{Прострочено на {count} дня}}'**
+  String reminderOverdueDays(int count);
+
+  /// No description provided for @reminderComplete.
+  ///
+  /// In uk, this message translates to:
+  /// **'Виконано'**
+  String get reminderComplete;
+
+  /// No description provided for @reminderNextOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Наступного разу {date}'**
+  String reminderNextOn(String date);
+
+  /// No description provided for @reminderSkip.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропустити раз'**
+  String get reminderSkip;
+
+  /// No description provided for @reminderPostpone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкласти'**
+  String get reminderPostpone;
+
+  /// No description provided for @reminderPostponeWeek.
+  ///
+  /// In uk, this message translates to:
+  /// **'На тиждень'**
+  String get reminderPostponeWeek;
+
+  /// No description provided for @reminderPostponeMonth.
+  ///
+  /// In uk, this message translates to:
+  /// **'На місяць'**
+  String get reminderPostponeMonth;
+
+  /// No description provided for @reminderPostponePick.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обрати дату'**
+  String get reminderPostponePick;
+
+  /// No description provided for @reminderMovedTo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перенесено на {date}'**
+  String reminderMovedTo(String date);
+
+  /// No description provided for @reminderUndo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скасувати'**
+  String get reminderUndo;
+
+  /// No description provided for @reminderReopen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернути'**
+  String get reminderReopen;
+
+  /// No description provided for @reminderHistory.
+  ///
+  /// In uk, this message translates to:
+  /// **'Історія'**
+  String get reminderHistory;
+
+  /// No description provided for @reminderHistoryEmpty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тут з’являться дні, коли нагадування виконали або пропустили.'**
+  String get reminderHistoryEmpty;
+
+  /// No description provided for @reminderLogSkipped.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропущено'**
+  String get reminderLogSkipped;
+
+  /// No description provided for @reminderNoteAdd.
+  ///
+  /// In uk, this message translates to:
+  /// **'Додати нотатку'**
+  String get reminderNoteAdd;
+
+  /// No description provided for @reminderNoteTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нотатка'**
+  String get reminderNoteTitle;
+
+  /// No description provided for @reminderNoteHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Що зробили, хто, скільки коштувало'**
+  String get reminderNoteHint;
+
+  /// No description provided for @reminderPause.
+  ///
+  /// In uk, this message translates to:
+  /// **'Призупинити'**
+  String get reminderPause;
+
+  /// No description provided for @reminderResume.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відновити'**
+  String get reminderResume;
+
+  /// No description provided for @reminderPaused.
+  ///
+  /// In uk, this message translates to:
+  /// **'На паузі'**
+  String get reminderPaused;
+
+  /// No description provided for @reminderLastDone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Востаннє {date}'**
+  String reminderLastDone(String date);
+
+  /// No description provided for @editReminder.
+  ///
+  /// In uk, this message translates to:
+  /// **'Змінити'**
+  String get editReminder;
+
+  /// No description provided for @deleteReminder.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити'**
+  String get deleteReminder;
+
+  /// No description provided for @deleteReminderTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Видалити нагадування?'**
+  String get deleteReminderTitle;
+
+  /// No description provided for @deleteReminderBody.
+  ///
+  /// In uk, this message translates to:
+  /// **'«{title}» зникне з нагадувань цього об’єкта.'**
+  String deleteReminderBody(String title);
+
+  /// No description provided for @reminderAddTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нове нагадування'**
+  String get reminderAddTitle;
+
+  /// No description provided for @reminderEditTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадування'**
+  String get reminderEditTitle;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In uk, this message translates to:
+  /// **'Про що нагадати'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderTitleHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Страховка будинку'**
+  String get reminderTitleHint;
+
+  /// No description provided for @reminderTitleRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть, про що нагадати'**
+  String get reminderTitleRequired;
+
+  /// No description provided for @reminderDate.
+  ///
+  /// In uk, this message translates to:
+  /// **'Коли'**
+  String get reminderDate;
+
+  /// No description provided for @reminderDateHint.
+  ///
+  /// In uk, this message translates to:
+  /// **'Оберіть день'**
+  String get reminderDateHint;
+
+  /// No description provided for @reminderDateRequired.
+  ///
+  /// In uk, this message translates to:
+  /// **'Вкажіть день'**
+  String get reminderDateRequired;
+
+  /// No description provided for @reminderRepeat.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повторювати'**
+  String get reminderRepeat;
+
+  /// No description provided for @reminderRepeatNone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Не повторювати'**
+  String get reminderRepeatNone;
+
+  /// No description provided for @reminderRepeatMonthly.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щомісяця'**
+  String get reminderRepeatMonthly;
+
+  /// No description provided for @reminderRepeatYearly.
+  ///
+  /// In uk, this message translates to:
+  /// **'Щороку'**
+  String get reminderRepeatYearly;
+
+  /// No description provided for @reminderRepeatMonths.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Кожен {count} місяць} few{Кожні {count} місяці} many{Кожні {count} місяців} other{Кожні {count} місяця}}'**
+  String reminderRepeatMonths(int count);
+
+  /// No description provided for @reminderRepeatYears.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{Кожен {count} рік} few{Кожні {count} роки} many{Кожні {count} років} other{Кожні {count} року}}'**
+  String reminderRepeatYears(int count);
+
+  /// No description provided for @reminderLead.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадати за'**
+  String get reminderLead;
+
+  /// No description provided for @reminderLeadWeek.
+  ///
+  /// In uk, this message translates to:
+  /// **'Тиждень'**
+  String get reminderLeadWeek;
+
+  /// No description provided for @reminderLeadMonth.
+  ///
+  /// In uk, this message translates to:
+  /// **'Місяць'**
+  String get reminderLeadMonth;
+
+  /// No description provided for @reminderLeadQuarter.
+  ///
+  /// In uk, this message translates to:
+  /// **'3 місяці'**
+  String get reminderLeadQuarter;
 
   /// No description provided for @errorTitle.
   ///

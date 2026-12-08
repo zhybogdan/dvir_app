@@ -30,6 +30,7 @@ class DvTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.autocorrect = true,
     this.enableSuggestions = true,
+    this.maxLines = 1,
   });
 
   final TextEditingController controller;
@@ -61,6 +62,10 @@ class DvTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
   final bool autocorrect;
   final bool enableSuggestions;
+
+  /// How tall the field may grow as the text wraps — a note, not a paragraph:
+  /// the text stays one line, since a newline is still turned into a space.
+  final int maxLines;
 
   @override
   State<DvTextField> createState() => _DvTextFieldState();
@@ -124,6 +129,8 @@ class _DvTextFieldState extends State<DvTextField> {
           textCapitalization: textCapitalization,
           autocorrect: autocorrect,
           enableSuggestions: enableSuggestions,
+          minLines: 1,
+          maxLines: obscure ? 1 : widget.maxLines,
           inputFormatters: formatters.isEmpty ? null : formatters,
           validator: validator,
           // Asked of the field rather than of the `Form` around it, which is

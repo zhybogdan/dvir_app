@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:dvir/core/database/app_database.steps.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -96,12 +97,71 @@ class Contacts extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// A date the object has to be reminded of — insurance renewal, a boiler
+/// service, the end of a warranty.
+///
+/// A table of its own rather than a date on documents or attributes: one
+/// document can carry several dates, and "change the filter" has no document
+/// at all. [documentId] is set null rather than cascaded, because deleting the
+/// scan of a policy does not make the policy expire on another day.
+///
+/// [repeatMonths] is null for a one-off; "every two years" is 24. [dueOn] is a
+/// calendar day kept as UTC midnight: dates read back in UTC, so a local
+/// midnight in Kyiv would come back as 22:00 the day before. [doneAt] is set
+/// only on a one-off — a repeating one moves [dueOn] forward instead.
+/// [pausedAt] takes it out of what is due without losing its date.
+@DataClassName('ReminderRow')
+@TableIndex(name: 'reminders_unit', columns: {#unitId, #dueOn})
+class Reminders extends Table {
+  TextColumn get id => text()();
+  TextColumn get unitId =>
+      text().references(Units, #id, onDelete: KeyAction.cascade)();
+  TextColumn get documentId => text().nullable().references(
+    Documents,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get title => text().withLength(max: 120)();
+  DateTimeColumn get dueOn => dateTime()();
+  IntColumn get repeatMonths => integer().nullable()();
+  IntColumn get leadDays => integer().withDefault(const Constant(30))();
+  DateTimeColumn get doneAt => dateTime().nullable()();
+  DateTimeColumn get pausedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Each time a reminder was done or skipped — the history a household shows
+/// the next owner, or the boiler engineer asking when it was last serviced.
+///
+/// [dueOn] is the date that was closed, not the day of the press ([at]): it
+/// is what «Скасувати» puts back on the reminder, which is why undoing is
+/// deleting the row rather than adding an opposite one.
+@DataClassName('ReminderLogRow')
+@TableIndex(name: 'reminder_log_reminder', columns: {#reminderId, #at})
+class ReminderLog extends Table {
+  TextColumn get id => text()();
+  TextColumn get reminderId =>
+      text().references(Reminders, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => text()();
+  DateTimeColumn get dueOn => dateTime()();
+  DateTimeColumn get at => dateTime()();
+  TextColumn get note => text().withLength(max: 500).nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// The household's own database.
 ///
 /// Built to be handed an executor rather than opening one itself, so a test can
 /// pass an in-memory database and get the real schema without touching the
 /// disk. [AppDatabase.onDevice] is what the app uses.
-@DriftDatabase(tables: [Units, UnitAttributes, Documents, Contacts])
+@DriftDatabase(
+  tables: [Units, UnitAttributes, Documents, Contacts, Reminders, ReminderLog],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -127,7 +187,7 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// A schema file under `drift_schemas/` that has shipped is never edited.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   /// Dates as ISO-8601 text rather than drift's default unix integers.
   ///
@@ -161,8 +221,15 @@ class AppDatabase extends _$AppDatabase {
         await migrator.runMigrationSteps(
           from: from,
           to: to,
-          steps: (version, database) => throw StateError(
-            'No migration step from schema version $version.',
+          steps: migrationSteps(
+            // The index is a step of its own: `createTable` does not bring the
+            // table's `@TableIndex` with it.
+            from1To2: (m, schema) async {
+              await m.createTable(schema.reminders);
+              await m.createIndex(schema.remindersUnit);
+              await m.createTable(schema.reminderLog);
+              await m.createIndex(schema.reminderLogReminder);
+            },
           ),
         );
 

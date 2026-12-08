@@ -541,6 +541,7 @@
   "unitStartContactWhy": "Номер, який шукають, коли вже нема часу шукати",
   "unitStartAlso": "Також:",
   "unitStartAlsoNested": "об’єкт усередині",
+  "unitStartAlsoReminder": "нагадування",
   "unitAddTitle": "Новий об’єкт",
   "unitAddCta": "Додати",
   "unitHeroAddDocument": "Документ",
@@ -638,6 +639,113 @@
   "errorRestoreFailed": "Не вдалося відновити з копії. Дані не змінено",
   "errorRestoreFilesIncomplete": "Записи відновлено, але не всі файли. Спробуйте відновити з тієї самої копії ще раз",
   "errorBackupUnknown": "Не вдалося виконати дію з резервною копією",
+
+  "reminders": "Нагадування",
+  "remindersEmpty": "Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.",
+  "remindersShowAll": "Показати всі {count}",
+  "@remindersShowAll": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "remindersAllLink": "Усі нагадування: {count}",
+  "@remindersAllLink": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "remindersDone": "Виконані",
+  "reminderDoneOn": "Виконано {date}",
+  "@reminderDoneOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "reminderToday": "Сьогодні",
+  "reminderInDays": "{count, plural, one{Через {count} день} few{Через {count} дні} many{Через {count} днів} other{Через {count} дня}}",
+  "@reminderInDays": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reminderOverdueDays": "{count, plural, one{Прострочено на {count} день} few{Прострочено на {count} дні} many{Прострочено на {count} днів} other{Прострочено на {count} дня}}",
+  "@reminderOverdueDays": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reminderComplete": "Виконано",
+  "reminderNextOn": "Наступного разу {date}",
+  "@reminderNextOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "reminderSkip": "Пропустити раз",
+  "reminderPostpone": "Відкласти",
+  "reminderPostponeWeek": "На тиждень",
+  "reminderPostponeMonth": "На місяць",
+  "reminderPostponePick": "Обрати дату",
+  "reminderMovedTo": "Перенесено на {date}",
+  "@reminderMovedTo": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "reminderUndo": "Скасувати",
+  "reminderReopen": "Повернути",
+  "reminderHistory": "Історія",
+  "reminderHistoryEmpty": "Тут з’являться дні, коли нагадування виконали або пропустили.",
+  "reminderLogSkipped": "Пропущено",
+  "reminderNoteAdd": "Додати нотатку",
+  "reminderNoteTitle": "Нотатка",
+  "reminderNoteHint": "Що зробили, хто, скільки коштувало",
+  "reminderPause": "Призупинити",
+  "reminderResume": "Відновити",
+  "reminderPaused": "На паузі",
+  "reminderLastDone": "Востаннє {date}",
+  "@reminderLastDone": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "editReminder": "Змінити",
+  "deleteReminder": "Видалити",
+  "deleteReminderTitle": "Видалити нагадування?",
+  "deleteReminderBody": "«{title}» зникне з нагадувань цього об’єкта.",
+  "@deleteReminderBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "reminderAddTitle": "Нове нагадування",
+  "reminderEditTitle": "Нагадування",
+  "reminderTitle": "Про що нагадати",
+  "reminderTitleHint": "Страховка будинку",
+  "reminderTitleRequired": "Вкажіть, про що нагадати",
+  "reminderDate": "Коли",
+  "reminderDateHint": "Оберіть день",
+  "reminderDateRequired": "Вкажіть день",
+  "reminderRepeat": "Повторювати",
+  "reminderRepeatNone": "Не повторювати",
+  "reminderRepeatMonthly": "Щомісяця",
+  "reminderRepeatYearly": "Щороку",
+  "reminderRepeatMonths": "{count, plural, one{Кожен {count} місяць} few{Кожні {count} місяці} many{Кожні {count} місяців} other{Кожні {count} місяця}}",
+  "@reminderRepeatMonths": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reminderRepeatYears": "{count, plural, one{Кожен {count} рік} few{Кожні {count} роки} many{Кожні {count} років} other{Кожні {count} року}}",
+  "@reminderRepeatYears": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "reminderLead": "Нагадати за",
+  "reminderLeadWeek": "Тиждень",
+  "reminderLeadMonth": "Місяць",
+  "reminderLeadQuarter": "3 місяці",
 
   "errorTitle": "Щось пішло не так",
   "retry": "Повторити"

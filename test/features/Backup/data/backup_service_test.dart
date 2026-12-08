@@ -78,6 +78,32 @@ void main() {
         ),
       );
 
+  Future<void> insertReminder() => database
+      .into(database.reminders)
+      .insert(
+        RemindersCompanion.insert(
+          id: 'reminder',
+          unitId: 'parent',
+          documentId: const Value('document'),
+          title: 'Гарантія на котел',
+          dueOn: DateTime.utc(2027, 3, 1),
+          createdAt: DateTime.utc(2026),
+        ),
+      );
+
+  Future<void> insertLogLine() => database
+      .into(database.reminderLog)
+      .insert(
+        ReminderLogCompanion.insert(
+          id: 'log',
+          reminderId: 'reminder',
+          kind: 'done',
+          dueOn: DateTime.utc(2026, 3, 1),
+          at: DateTime.utc(2026, 3, 2),
+          note: const Value('Замінили анод'),
+        ),
+      );
+
   Future<File> writeDocumentFile(String relative, String contents) async {
     final file = File(p.join(documents.path, relative));
 
@@ -94,6 +120,8 @@ void main() {
     await insertAttribute();
     await insertDocument();
     await insertContact();
+    await insertReminder();
+    await insertLogLine();
     await writeDocumentFile('parent/document.jpg', 'scan');
   }
 
@@ -219,6 +247,32 @@ void main() {
     expect(await countOf('unit_attributes'), 1);
     expect(await countOf('documents'), 1);
     expect(await countOf('contacts'), 1);
+    expect(await countOf('reminders'), 1);
+    expect(await countOf('reminder_log'), 1);
+  });
+
+  test(
+    "a restored reminder keeps its history and the history's note",
+    () async {
+      await fill();
+      final archive = await service.write(into: root, appVersion: '1.0.0 (1)');
+
+      await service.restore(archive, work: root);
+
+      final line = await database.select(database.reminderLog).getSingle();
+      expect(line.reminderId, 'reminder');
+      expect(line.note, 'Замінили анод');
+    },
+  );
+
+  test('a restored reminder still points at its document', () async {
+    await fill();
+    final archive = await service.write(into: root, appVersion: '1.0.0 (1)');
+
+    await service.restore(archive, work: root);
+
+    final reminder = await database.select(database.reminders).getSingle();
+    expect(reminder.documentId, 'document');
   });
 
   test('a restored nested object still points at its parent', () async {

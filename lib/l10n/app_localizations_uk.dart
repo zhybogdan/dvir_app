@@ -911,6 +911,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get unitStartAlsoNested => 'об’єкт усередині';
 
   @override
+  String get unitStartAlsoReminder => 'нагадування';
+
+  @override
   String get unitAddTitle => 'Новий об’єкт';
 
   @override
@@ -1072,6 +1075,215 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get errorBackupUnknown => 'Не вдалося виконати дію з резервною копією';
+
+  @override
+  String get reminders => 'Нагадування';
+
+  @override
+  String get remindersEmpty =>
+      'Страховка, повірка лічильників, обслуговування котла. Дати, які легко пропустити.';
+
+  @override
+  String remindersShowAll(int count) {
+    return 'Показати всі $count';
+  }
+
+  @override
+  String remindersAllLink(int count) {
+    return 'Усі нагадування: $count';
+  }
+
+  @override
+  String get remindersDone => 'Виконані';
+
+  @override
+  String reminderDoneOn(String date) {
+    return 'Виконано $date';
+  }
+
+  @override
+  String get reminderToday => 'Сьогодні';
+
+  @override
+  String reminderInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Через $count дня',
+      many: 'Через $count днів',
+      few: 'Через $count дні',
+      one: 'Через $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Прострочено на $count дня',
+      many: 'Прострочено на $count днів',
+      few: 'Прострочено на $count дні',
+      one: 'Прострочено на $count день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderComplete => 'Виконано';
+
+  @override
+  String reminderNextOn(String date) {
+    return 'Наступного разу $date';
+  }
+
+  @override
+  String get reminderSkip => 'Пропустити раз';
+
+  @override
+  String get reminderPostpone => 'Відкласти';
+
+  @override
+  String get reminderPostponeWeek => 'На тиждень';
+
+  @override
+  String get reminderPostponeMonth => 'На місяць';
+
+  @override
+  String get reminderPostponePick => 'Обрати дату';
+
+  @override
+  String reminderMovedTo(String date) {
+    return 'Перенесено на $date';
+  }
+
+  @override
+  String get reminderUndo => 'Скасувати';
+
+  @override
+  String get reminderReopen => 'Повернути';
+
+  @override
+  String get reminderHistory => 'Історія';
+
+  @override
+  String get reminderHistoryEmpty =>
+      'Тут з’являться дні, коли нагадування виконали або пропустили.';
+
+  @override
+  String get reminderLogSkipped => 'Пропущено';
+
+  @override
+  String get reminderNoteAdd => 'Додати нотатку';
+
+  @override
+  String get reminderNoteTitle => 'Нотатка';
+
+  @override
+  String get reminderNoteHint => 'Що зробили, хто, скільки коштувало';
+
+  @override
+  String get reminderPause => 'Призупинити';
+
+  @override
+  String get reminderResume => 'Відновити';
+
+  @override
+  String get reminderPaused => 'На паузі';
+
+  @override
+  String reminderLastDone(String date) {
+    return 'Востаннє $date';
+  }
+
+  @override
+  String get editReminder => 'Змінити';
+
+  @override
+  String get deleteReminder => 'Видалити';
+
+  @override
+  String get deleteReminderTitle => 'Видалити нагадування?';
+
+  @override
+  String deleteReminderBody(String title) {
+    return '«$title» зникне з нагадувань цього об’єкта.';
+  }
+
+  @override
+  String get reminderAddTitle => 'Нове нагадування';
+
+  @override
+  String get reminderEditTitle => 'Нагадування';
+
+  @override
+  String get reminderTitle => 'Про що нагадати';
+
+  @override
+  String get reminderTitleHint => 'Страховка будинку';
+
+  @override
+  String get reminderTitleRequired => 'Вкажіть, про що нагадати';
+
+  @override
+  String get reminderDate => 'Коли';
+
+  @override
+  String get reminderDateHint => 'Оберіть день';
+
+  @override
+  String get reminderDateRequired => 'Вкажіть день';
+
+  @override
+  String get reminderRepeat => 'Повторювати';
+
+  @override
+  String get reminderRepeatNone => 'Не повторювати';
+
+  @override
+  String get reminderRepeatMonthly => 'Щомісяця';
+
+  @override
+  String get reminderRepeatYearly => 'Щороку';
+
+  @override
+  String reminderRepeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Кожні $count місяця',
+      many: 'Кожні $count місяців',
+      few: 'Кожні $count місяці',
+      one: 'Кожен $count місяць',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderRepeatYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Кожні $count року',
+      many: 'Кожні $count років',
+      few: 'Кожні $count роки',
+      one: 'Кожен $count рік',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLead => 'Нагадати за';
+
+  @override
+  String get reminderLeadWeek => 'Тиждень';
+
+  @override
+  String get reminderLeadMonth => 'Місяць';
+
+  @override
+  String get reminderLeadQuarter => '3 місяці';
 
   @override
   String get errorTitle => 'Щось пішло не так';

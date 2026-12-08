@@ -20,6 +20,7 @@ import 'package:dvir/features/Onboarding/presentation/screens/onboarding_choice_
 import 'package:dvir/features/Onboarding/presentation/screens/pending_approval_screen.dart';
 import 'package:dvir/features/Onboarding/presentation/screens/scope_created_screen.dart';
 import 'package:dvir/features/Profile/presentation/screens/profile_screen.dart';
+import 'package:dvir/features/Reminders/presentation/screens/reminders_screen.dart';
 import 'package:dvir/features/Shared/presentation/splash_screen.dart';
 import 'package:dvir/features/Units/presentation/screens/unit_attributes_screen.dart';
 import 'package:dvir/features/Units/presentation/screens/unit_form_screen.dart';
@@ -190,6 +191,16 @@ GoRouter router(Ref ref) {
                   return unitId == null
                       ? const SplashScreen()
                       : UnitContactsScreen(unitId: unitId);
+                },
+              ),
+              GoRoute(
+                path: AppRoutes.unitReminders,
+                builder: (context, state) {
+                  final unitId = state.pathParameters['unitId'];
+
+                  return unitId == null
+                      ? const SplashScreen()
+                      : UnitRemindersScreen(unitId: unitId);
                 },
               ),
             ],

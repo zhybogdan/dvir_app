@@ -902,6 +902,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitStartAlsoNested => 'a place inside';
 
   @override
+  String get unitStartAlsoReminder => 'a reminder';
+
+  @override
   String get unitAddTitle => 'New place';
 
   @override
@@ -1063,6 +1066,207 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorBackupUnknown => 'Something went wrong with the backup copy';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get remindersEmpty =>
+      'Insurance, meter checks, the boiler service. Dates that are easy to miss.';
+
+  @override
+  String remindersShowAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String remindersAllLink(int count) {
+    return 'All reminders: $count';
+  }
+
+  @override
+  String get remindersDone => 'Done';
+
+  @override
+  String reminderDoneOn(String date) {
+    return 'Done $date';
+  }
+
+  @override
+  String get reminderToday => 'Today';
+
+  @override
+  String reminderInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'In $count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days overdue',
+      one: '$count day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderComplete => 'Done';
+
+  @override
+  String reminderNextOn(String date) {
+    return 'Next time $date';
+  }
+
+  @override
+  String get reminderSkip => 'Skip once';
+
+  @override
+  String get reminderPostpone => 'Postpone';
+
+  @override
+  String get reminderPostponeWeek => 'By a week';
+
+  @override
+  String get reminderPostponeMonth => 'By a month';
+
+  @override
+  String get reminderPostponePick => 'Pick a date';
+
+  @override
+  String reminderMovedTo(String date) {
+    return 'Moved to $date';
+  }
+
+  @override
+  String get reminderUndo => 'Undo';
+
+  @override
+  String get reminderReopen => 'Reopen';
+
+  @override
+  String get reminderHistory => 'History';
+
+  @override
+  String get reminderHistoryEmpty =>
+      'The days it was done or skipped will show here.';
+
+  @override
+  String get reminderLogSkipped => 'Skipped';
+
+  @override
+  String get reminderNoteAdd => 'Add a note';
+
+  @override
+  String get reminderNoteTitle => 'Note';
+
+  @override
+  String get reminderNoteHint => 'What was done, by whom, what it cost';
+
+  @override
+  String get reminderPause => 'Pause';
+
+  @override
+  String get reminderResume => 'Resume';
+
+  @override
+  String get reminderPaused => 'Paused';
+
+  @override
+  String reminderLastDone(String date) {
+    return 'Last done $date';
+  }
+
+  @override
+  String get editReminder => 'Edit';
+
+  @override
+  String get deleteReminder => 'Delete';
+
+  @override
+  String get deleteReminderTitle => 'Delete the reminder?';
+
+  @override
+  String deleteReminderBody(String title) {
+    return '“$title” will go from this place’s reminders.';
+  }
+
+  @override
+  String get reminderAddTitle => 'New reminder';
+
+  @override
+  String get reminderEditTitle => 'Reminder';
+
+  @override
+  String get reminderTitle => 'Remind me about';
+
+  @override
+  String get reminderTitleHint => 'Home insurance';
+
+  @override
+  String get reminderTitleRequired => 'Say what to remind you about';
+
+  @override
+  String get reminderDate => 'When';
+
+  @override
+  String get reminderDateHint => 'Pick a day';
+
+  @override
+  String get reminderDateRequired => 'A day is needed';
+
+  @override
+  String get reminderRepeat => 'Repeat';
+
+  @override
+  String get reminderRepeatNone => 'Don\'t repeat';
+
+  @override
+  String get reminderRepeatMonthly => 'Every month';
+
+  @override
+  String get reminderRepeatYearly => 'Every year';
+
+  @override
+  String reminderRepeatMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count months',
+      one: 'Every $count month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderRepeatYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count years',
+      one: 'Every $count year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderLead => 'Remind me ahead';
+
+  @override
+  String get reminderLeadWeek => '1 week';
+
+  @override
+  String get reminderLeadMonth => '1 month';
+
+  @override
+  String get reminderLeadQuarter => '3 months';
 
   @override
   String get errorTitle => 'Something went wrong';

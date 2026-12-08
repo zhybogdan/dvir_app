@@ -7,6 +7,8 @@ import 'package:dvir/features/Contacts/domain/models/contact.dart';
 import 'package:dvir/features/Documents/application/documents_controller.dart';
 import 'package:dvir/features/Documents/domain/models/document.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Units/application/unit_attributes_controller.dart';
 import 'package:dvir/features/Units/application/unit_children_controller.dart';
@@ -53,6 +55,7 @@ Future<void> _pump(
   List<UnitAttribute> attributes = const [],
   List<Document> documents = const [],
   List<Contact> contacts = const [],
+  List<Reminder> reminders = const [],
   List<Unit> children = const [],
   bool canEdit = true,
   bool documentsPending = false,
@@ -81,6 +84,7 @@ Future<void> _pump(
               : Future.value(documents),
         ),
         contactsProvider(_scope).overrideWith((ref) async => contacts),
+        remindersProvider(_scope).overrideWith((ref) async => reminders),
         unitChildrenProvider('u1').overrideWith((ref) async => children),
       ],
       child: const MaterialApp(
@@ -129,6 +133,19 @@ void main() {
     expect(find.text(l10n.documents), findsOneWidget);
   });
 
+  // The first reminder set on an empty object must not sit behind the block.
+  testWidgets('one reminder brings the record back', (tester) async {
+    await _pump(
+      tester,
+      reminders: [
+        Reminder(id: 'r1', title: 'Котел', dueOn: DateTime.utc(2027, 3, 15)),
+      ],
+    );
+
+    expect(find.text(l10n.unitStartLead), findsNothing);
+    expect(find.text(l10n.unitAttributes), findsOneWidget);
+  });
+
   // A section still loading is not an empty one. Without this the block
   // flashes over a record that is on its way, on every open.
   testWidgets('a section still loading is not an empty object', (tester) async {
@@ -158,6 +175,27 @@ void main() {
     expect(find.text(l10n.unitStartLead), findsOneWidget);
     expect(find.text(l10n.unitStartDocumentNested), findsOneWidget);
     expect(find.text(l10n.unitStartContact), findsNothing);
+  });
+
+  // Without it a reminder could only be set once something else was, since
+  // the reminders section is one of those the block stands in for.
+  testWidgets('the first reminder can be set from an empty object', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.tap(find.text(l10n.unitStartAlsoReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.reminderAddTitle), findsOneWidget);
+  });
+
+  testWidgets('an object inside another is offered a reminder too', (
+    tester,
+  ) async {
+    await _pump(tester, unit: _garage);
+
+    expect(find.text(l10n.unitStartAlsoReminder), findsOneWidget);
   });
 
   for (final (name, unit, shown) in [

@@ -8,6 +8,8 @@ import 'package:dvir/features/Contacts/presentation/components/contacts_section.
 import 'package:dvir/features/Documents/application/documents_controller.dart';
 import 'package:dvir/features/Documents/presentation/components/documents_section.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/presentation/components/reminders_section.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Shared/presentation/dv_app_bar.dart';
 import 'package:dvir/features/Shared/presentation/dv_async_view.dart';
@@ -122,6 +124,9 @@ class _Hub extends ConsumerWidget {
     final record = <AsyncValue<List<Object>>>[
       ref.watch(unitAttributesProvider(unit.id)),
       ref.watch(documentsProvider(scope)),
+      // A reminder alone is a record too: without it here, the first one set
+      // on an empty object would sit behind the start block, unseen.
+      ref.watch(remindersProvider(scope)),
       if (canHoldContacts(unit)) ref.watch(contactsProvider(scope)),
       ref.watch(unitChildrenProvider(unit.id)),
     ];
@@ -142,6 +147,7 @@ class _Hub extends ConsumerWidget {
           ..invalidate(unitMembersProvider(unit.id))
           ..invalidate(unitAttributesProvider(unit.id))
           ..invalidate(documentsProvider(ScopeRef.unit(unit.id)))
+          ..invalidate(remindersProvider(ScopeRef.unit(unit.id)))
           ..invalidate(contactsProvider(ScopeRef.unit(unit.id)))
           ..invalidate(unitChildrenProvider(unit.id));
       },
@@ -158,6 +164,8 @@ class _Hub extends ConsumerWidget {
             UnitAttributesSection(unitId: unit.id),
             const SizedBox(height: AppSpacing.xl),
             DocumentsSection(unitId: unit.id),
+            const SizedBox(height: AppSpacing.xl),
+            RemindersSection(unitId: unit.id),
             const SizedBox(height: AppSpacing.xl),
             // Before the phones, as drawn: what stands inside is part of what
             // the place is, and the numbers are what is called about it.
