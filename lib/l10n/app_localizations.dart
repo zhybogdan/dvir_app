@@ -1999,6 +1999,54 @@ abstract class AppLocalizations {
   /// **'Наступного разу {date}'**
   String reminderNextOn(String date);
 
+  /// No description provided for @reminderSkip.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пропустити раз'**
+  String get reminderSkip;
+
+  /// No description provided for @reminderPostpone.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкласти'**
+  String get reminderPostpone;
+
+  /// No description provided for @reminderPostponeWeek.
+  ///
+  /// In uk, this message translates to:
+  /// **'На тиждень'**
+  String get reminderPostponeWeek;
+
+  /// No description provided for @reminderPostponeMonth.
+  ///
+  /// In uk, this message translates to:
+  /// **'На місяць'**
+  String get reminderPostponeMonth;
+
+  /// No description provided for @reminderPostponePick.
+  ///
+  /// In uk, this message translates to:
+  /// **'Обрати дату'**
+  String get reminderPostponePick;
+
+  /// No description provided for @reminderMovedTo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Перенесено на {date}'**
+  String reminderMovedTo(String date);
+
+  /// No description provided for @reminderUndo.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скасувати'**
+  String get reminderUndo;
+
+  /// No description provided for @reminderReopen.
+  ///
+  /// In uk, this message translates to:
+  /// **'Повернути'**
+  String get reminderReopen;
+
   /// No description provided for @editReminder.
   ///
   /// In uk, this message translates to:

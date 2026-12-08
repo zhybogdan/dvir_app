@@ -239,4 +239,30 @@ void main() {
       expect(resumed.statusOn(on(2026, 6, 1)), ReminderStatus.overdue);
     });
   });
+
+  group('postponedOn', () {
+    test('a date ahead moves on from itself', () {
+      final moved = dueOn(2026, 9, 1).postponedOn(on(2026, 6, 1), days: 7);
+
+      expect(moved.dueOn, DateTime.utc(2026, 9, 8));
+    });
+
+    test('an overdue date moves on from today', () {
+      final moved = dueOn(2026, 5, 20).postponedOn(on(2026, 6, 1), days: 7);
+
+      expect(moved.dueOn, DateTime.utc(2026, 6, 8));
+    });
+
+    test('a month from the 31st takes the last day of the next', () {
+      final moved = dueOn(2027, 1, 31).postponedOn(on(2027, 1, 10), months: 1);
+
+      expect(moved.dueOn, DateTime.utc(2027, 2, 28));
+    });
+
+    test('a week crosses the end of the year', () {
+      final moved = dueOn(2026, 12, 28).postponedOn(on(2026, 12, 1), days: 7);
+
+      expect(moved.dueOn, DateTime.utc(2027, 1, 4));
+    });
+  });
 }

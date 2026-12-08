@@ -34,7 +34,7 @@ class ReminderSheet extends StatefulWidget {
   final Reminder? reminder;
 
   /// How far ahead a date can be set: a passport or a long policy, not more.
-  static const int _yearsAhead = 30;
+  static const int yearsAhead = 30;
 
   /// Returns null when dismissed without saving.
   static Future<ReminderDraft?> open(
@@ -90,7 +90,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
     // keeps its own date reachable, or saving a new title would force a new
     // date too.
     final firstDate = kept != null && kept.isBefore(today) ? kept : today;
-    final lastDate = DateTime.utc(today.year + ReminderSheet._yearsAhead);
+    final lastDate = DateTime.utc(today.year + ReminderSheet.yearsAhead);
     // A repeat written some other way still shows as itself, not as the
     // first option.
     final repeats = [

@@ -46,6 +46,13 @@ abstract final class AppIcons {
   /// Marking a reminder as done — not [selected], which ticks a choice.
   static const IconData done = Icons.task_alt_rounded;
 
+  /// A repeating date let go once, with nothing done.
+  static const IconData skip = Icons.skip_next_rounded;
+  static const IconData postpone = Icons.snooze_rounded;
+
+  /// Taking back what was just pressed — «Скасувати», «Повернути».
+  static const IconData undo = Icons.undo_rounded;
+
   // Navigation and disclosure.
 
   /// Not `chevron_left_rounded`, whose glyph fills only about half its box and

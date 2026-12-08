@@ -88,6 +88,94 @@ void main() {
     expect(stored.doneAt, isNotNull);
   });
 
+  test('«Скасувати» after «Виконано» puts the date back', () async {
+    await actions().add(
+      title: 'Котел',
+      dueOn: DateTime(2024, 3, 15),
+      repeatMonths: 12,
+    );
+    final reminder = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+    await actions().complete(reminder);
+
+    final restored = await actions().undo(reminder.id);
+
+    expect(restored?.dueOn, reminder.dueOn);
+    final stored = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+    expect(stored.dueOn, reminder.dueOn);
+  });
+
+  test('«Пропустити раз» moves a repeating one past today', () async {
+    await actions().add(
+      title: 'Фільтр',
+      dueOn: DateTime(2024, 3, 15),
+      repeatMonths: 6,
+    );
+    final reminder = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+
+    final saved = await actions().skip(reminder);
+
+    expect(saved?.daysLeftOn(DateTime.now()), greaterThan(0));
+  });
+
+  test('«Пропустити раз» on a one-off is a failure, not a throw', () async {
+    await actions().add(title: 'Повірка', dueOn: DateTime(2024, 3, 15));
+    final reminder = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+
+    expect(await actions().skip(reminder), isNull);
+    expect(container.read(reminderActionsProvider(scope)).hasError, isTrue);
+  });
+
+  test('«Відкласти» on an overdue one counts from today', () async {
+    await actions().add(title: 'Котел', dueOn: DateTime(2024, 3, 15));
+    final reminder = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+
+    await actions().postpone(reminder, days: 7);
+
+    final stored = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+    expect(stored.daysLeftOn(DateTime.now()), 7);
+  });
+
+  test('a picked day is stored as that calendar day', () async {
+    await actions().add(title: 'Котел', dueOn: DateTime(2027, 3, 15));
+    final reminder = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+
+    await actions().moveTo(reminder, DateTime(2027, 4, 2));
+
+    final stored = (await container.read(
+      remindersProvider(scope).future,
+    )).single;
+    expect(stored.dueOn, DateTime.utc(2027, 4, 2));
+  });
+
+  test('«Скасувати» after the screen is gone does nothing', () async {
+    const elsewhere = ScopeRef.unit('elsewhere');
+    final subscription = container.listen(
+      reminderActionsProvider(elsewhere),
+      (_, _) {},
+    );
+    final notifier = container.read(
+      reminderActionsProvider(elsewhere).notifier,
+    );
+    subscription.close();
+    await container.pump();
+
+    expect(await notifier.undo('any'), isNull);
+  });
+
   test('a removed reminder leaves the list', () async {
     await actions().add(title: 'Фільтр', dueOn: DateTime(2027, 1, 10));
     final reminder = (await container.read(

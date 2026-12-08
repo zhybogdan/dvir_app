@@ -680,6 +680,19 @@
       "date": {"type": "String"}
     }
   },
+  "reminderSkip": "Пропустити раз",
+  "reminderPostpone": "Відкласти",
+  "reminderPostponeWeek": "На тиждень",
+  "reminderPostponeMonth": "На місяць",
+  "reminderPostponePick": "Обрати дату",
+  "reminderMovedTo": "Перенесено на {date}",
+  "@reminderMovedTo": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "reminderUndo": "Скасувати",
+  "reminderReopen": "Повернути",
   "editReminder": "Змінити",
   "deleteReminder": "Видалити",
   "deleteReminderTitle": "Видалити нагадування?",

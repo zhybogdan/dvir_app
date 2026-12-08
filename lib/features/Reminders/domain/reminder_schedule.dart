@@ -66,6 +66,21 @@ extension ReminderSchedule on Reminder {
     return copyWith(dueOn: _periodAfter(dayOf(now), months));
   }
 
+  /// The reminder as it stands after «Відкласти» on [now].
+  ///
+  /// Counted from the later of its own date and today: an overdue boiler
+  /// service put off a week is due a week from now, not still five days ago,
+  /// and a date already ahead only moves further away.
+  Reminder postponedOn(DateTime now, {int days = 0, int months = 0}) {
+    final today = dayOf(now);
+    final from = dueOn.isBefore(today) ? today : dueOn;
+    final moved = _plusMonths(from, months);
+
+    return copyWith(
+      dueOn: DateTime.utc(moved.year, moved.month, moved.day + days),
+    );
+  }
+
   Reminder pausedOn(DateTime now) => copyWith(pausedAt: now.toUtc());
 
   /// The reminder as it stands when resumed on [now].

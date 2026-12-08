@@ -1,5 +1,6 @@
 import 'package:dvir/app/icons.dart';
 import 'package:dvir/core/config/app_locales.dart';
+import 'package:dvir/core/notifications/toast_controller.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
@@ -213,5 +214,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.reminderComplete), findsNothing);
+  });
+
+  testWidgets('«Виконано» can be taken back from its toast', (tester) async {
+    await _pump(tester, reminders: [_in(-3, 'Фільтр', repeatMonths: 1)]);
+
+    await tester.tap(find.text('Фільтр'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.reminderComplete));
+    await tester.pumpAndSettle();
+
+    final toast = ProviderScope.containerOf(
+      tester.element(find.byType(RemindersSection)),
+    ).read(toastControllerProvider).single;
+    expect(toast.actionLabel, l10n.reminderUndo);
+    expect(toast.onAction, isNotNull);
+  });
+
+  testWidgets('only a repeating one can be skipped', (tester) async {
+    await _pump(
+      tester,
+      reminders: [_in(3, 'Повірка'), _in(5, 'Фільтр', repeatMonths: 1)],
+    );
+
+    await tester.tap(find.text('Повірка'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.reminderPostpone), findsOneWidget);
+    expect(find.text(l10n.reminderSkip), findsNothing);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Фільтр'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.reminderSkip), findsOneWidget);
   });
 }

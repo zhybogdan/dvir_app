@@ -1123,6 +1123,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get reminderSkip => 'Skip once';
+
+  @override
+  String get reminderPostpone => 'Postpone';
+
+  @override
+  String get reminderPostponeWeek => 'By a week';
+
+  @override
+  String get reminderPostponeMonth => 'By a month';
+
+  @override
+  String get reminderPostponePick => 'Pick a date';
+
+  @override
+  String reminderMovedTo(String date) {
+    return 'Moved to $date';
+  }
+
+  @override
+  String get reminderUndo => 'Undo';
+
+  @override
+  String get reminderReopen => 'Reopen';
+
+  @override
   String get editReminder => 'Edit';
 
   @override

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dvir/core/riverpod/guarded_actions.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
+import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -17,7 +18,8 @@ part 'reminders_controller.g.dart';
 Future<List<Reminder>> reminders(Ref ref, ScopeRef scope) =>
     ref.watch(remindersRepositoryProvider).remindersOf(scope);
 
-/// Adding, editing, completing and dropping the reminders of one scope.
+/// Adding, editing, completing, putting off and dropping the reminders of one
+/// scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -53,19 +55,44 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
   /// The clock is read here, at the press, not when the list was loaded: a
   /// screen left open overnight must not close yesterday.
   Future<Reminder?> complete(Reminder reminder) {
-    final repository = ref.read(remindersRepositoryProvider);
     final now = DateTime.now();
 
-    return guarded(
-      () => repository.completeReminder(reminder.id, now),
-      onSuccess: () => ref.invalidate(remindersProvider(scope)),
-    );
+    return _save((repository) => repository.completeReminder(reminder.id, now));
   }
+
+  /// «Пропустити раз», answering like [complete].
+  Future<Reminder?> skip(Reminder reminder) {
+    final now = DateTime.now();
+
+    return _save((repository) => repository.skipReminder(reminder.id, now));
+  }
+
+  /// «Відкласти» by a stretch of time, answering like [complete]. A move, not a
+  /// close: it leaves no line in the history, and is undone by moving it back.
+  Future<Reminder?> postpone(
+    Reminder reminder, {
+    int days = 0,
+    int months = 0,
+  }) => _move(reminder.postponedOn(DateTime.now(), days: days, months: months));
+
+  /// «Відкласти» to a day picked in the calendar, which hands back the local
+  /// midnight of it.
+  Future<Reminder?> moveTo(Reminder reminder, DateTime day) =>
+      _move(reminder.copyWith(dueOn: ReminderSchedule.dayOf(day)));
+
+  /// «Скасувати» from a toast and «Повернути» on a closed one-off.
+  Future<Reminder?> undo(String reminderId) =>
+      _save((repository) => repository.undoLastLog(reminderId));
 
   Future<bool> remove(String id) =>
       _run((repository) => repository.deleteReminder(id));
 
-  Future<bool> _run(Future<void> Function(RemindersRepository) call) {
+  // A toast outlives the screen that raised it, and with the screen goes the
+  // listener keeping this notifier alive. «Скасувати» pressed after that is
+  // dropped rather than thrown from a disposed ref: the date stays where it
+  // was moved, which the list shows plainly.
+  Future<bool> _run(Future<void> Function(RemindersRepository) call) async {
+    if (!ref.mounted) return false;
     final repository = ref.read(remindersRepositoryProvider);
 
     return guardedVoid(
@@ -73,4 +100,22 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
       onSuccess: () => ref.invalidate(remindersProvider(scope)),
     );
   }
+
+  Future<Reminder?> _save(
+    Future<Reminder> Function(RemindersRepository) call,
+  ) async {
+    if (!ref.mounted) return null;
+    final repository = ref.read(remindersRepositoryProvider);
+
+    return guarded(
+      () => call(repository),
+      onSuccess: () => ref.invalidate(remindersProvider(scope)),
+    );
+  }
+
+  Future<Reminder?> _move(Reminder moved) => _save((repository) async {
+    await repository.updateReminder(moved);
+
+    return moved;
+  });
 }

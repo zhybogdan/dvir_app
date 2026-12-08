@@ -112,7 +112,8 @@ final class RemindersFamily extends $Family
   String toString() => r'remindersProvider';
 }
 
-/// Adding, editing, completing and dropping the reminders of one scope.
+/// Adding, editing, completing, putting off and dropping the reminders of one
+/// scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -121,14 +122,16 @@ final class RemindersFamily extends $Family
 @ProviderFor(ReminderActions)
 final reminderActionsProvider = ReminderActionsFamily._();
 
-/// Adding, editing, completing and dropping the reminders of one scope.
+/// Adding, editing, completing, putting off and dropping the reminders of one
+/// scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it
 /// is disposed the moment it is read, and its failures reach nobody.
 final class ReminderActionsProvider
     extends $AsyncNotifierProvider<ReminderActions, void> {
-  /// Adding, editing, completing and dropping the reminders of one scope.
+  /// Adding, editing, completing, putting off and dropping the reminders of one
+  /// scope.
   ///
   /// **A screen driving this must also listen to it**, as with
   /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -169,9 +172,10 @@ final class ReminderActionsProvider
   }
 }
 
-String _$reminderActionsHash() => r'7265236da220afe4733b1810d48e64b47508f82f';
+String _$reminderActionsHash() => r'df75e023cabd9c760b5d00bad121b573a3a80631';
 
-/// Adding, editing, completing and dropping the reminders of one scope.
+/// Adding, editing, completing, putting off and dropping the reminders of one
+/// scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -195,7 +199,8 @@ final class ReminderActionsFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Adding, editing, completing and dropping the reminders of one scope.
+  /// Adding, editing, completing, putting off and dropping the reminders of one
+  /// scope.
   ///
   /// **A screen driving this must also listen to it**, as with
   /// `ContactActions`: nothing watches it for a value, so without a listener it
@@ -208,7 +213,8 @@ final class ReminderActionsFamily extends $Family
   String toString() => r'reminderActionsProvider';
 }
 
-/// Adding, editing, completing and dropping the reminders of one scope.
+/// Adding, editing, completing, putting off and dropping the reminders of one
+/// scope.
 ///
 /// **A screen driving this must also listen to it**, as with
 /// `ContactActions`: nothing watches it for a value, so without a listener it

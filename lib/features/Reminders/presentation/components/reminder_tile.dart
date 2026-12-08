@@ -11,6 +11,7 @@ import 'package:dvir/features/Reminders/presentation/components/reminder_sheet.d
 import 'package:dvir/features/Reminders/presentation/reminder_l10n.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Shared/presentation/dv_confirm_dialog.dart';
+import 'package:dvir/features/Shared/presentation/dv_date_field.dart';
 import 'package:dvir/features/Shared/presentation/dv_menu.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,13 +110,79 @@ class ReminderTile extends ConsumerWidget {
     final toasts = ref.read(toastControllerProvider.notifier);
 
     // A repeating one does not leave the list, it changes its date — and a
-    // row that only changes its date looks as if the tap did nothing.
-    Future<void> complete() async {
-      final saved = await actions.complete(reminder);
-      if (saved == null || saved.doneAt != null) return;
+    // row that only changes its date looks as if the tap did nothing. Every
+    // press that moves or closes a date can be taken back from its toast.
+    void announce(Reminder? saved, {required VoidCallback undo}) {
+      if (saved == null) return;
 
-      toasts.success(l10n.reminderNextOn(saved.dueOn.asShortDate));
+      toasts.success(
+        saved.doneAt != null
+            ? l10n.reminderComplete
+            : l10n.reminderNextOn(saved.dueOn.asShortDate),
+        actionLabel: l10n.reminderUndo,
+        onAction: undo,
+      );
     }
+
+    Future<void> complete() async => announce(
+      await actions.complete(reminder),
+      undo: () => actions.undo(reminder.id),
+    );
+
+    Future<void> skip() async => announce(
+      await actions.skip(reminder),
+      undo: () => actions.undo(reminder.id),
+    );
+
+    // Undone by writing the reminder back as it was: a move leaves no line in
+    // the history to take back.
+    void moved(Reminder? saved) {
+      if (saved == null) return;
+
+      toasts.success(
+        l10n.reminderMovedTo(saved.dueOn.asShortDate),
+        actionLabel: l10n.reminderUndo,
+        onAction: () => actions.edit(reminder),
+      );
+    }
+
+    Future<void> pickDay() async {
+      final today = DateTime.now();
+      final picked = await DvDateField.pick(
+        context,
+        initialDate: reminder.dueOn,
+        firstDate: DateTime(today.year, today.month, today.day),
+        lastDate: DateTime(today.year + ReminderSheet.yearsAhead),
+      );
+      if (picked == null) return;
+
+      moved(await actions.moveTo(reminder, picked));
+    }
+
+    // A menu of its own rather than three more rows in this one: the row
+    // menu is long already, and the three are one answer to one question.
+    Future<void> postpone() => DvMenu.show(
+      context,
+      items: [
+        DvMenuItem(
+          label: l10n.reminderPostponeWeek,
+          icon: AppIcons.postpone,
+          onSelected: () async =>
+              moved(await actions.postpone(reminder, days: 7)),
+        ),
+        DvMenuItem(
+          label: l10n.reminderPostponeMonth,
+          icon: AppIcons.postpone,
+          onSelected: () async =>
+              moved(await actions.postpone(reminder, months: 1)),
+        ),
+        DvMenuItem(
+          label: l10n.reminderPostponePick,
+          icon: AppIcons.date,
+          onSelected: pickDay,
+        ),
+      ],
+    );
 
     Future<void> edit() async {
       final draft = await ReminderSheet.open(context, reminder: reminder);
@@ -144,9 +211,10 @@ class ReminderTile extends ConsumerWidget {
       await actions.remove(reminder.id);
     }
 
-    // A closed one-off is a record of when, and the only thing left to do
-    // with a record is drop it: a new date would not reopen it.
+    // A closed one-off is a record of when. A new date would not reopen it;
+    // «Повернути» does, by taking the close back.
     final isOpen = reminder.doneAt == null;
+    final repeats = (reminder.repeatMonths ?? 0) > 0;
 
     return [
       if (isOpen) ...[
@@ -155,12 +223,28 @@ class ReminderTile extends ConsumerWidget {
           icon: AppIcons.done,
           onSelected: complete,
         ),
+        if (repeats)
+          DvMenuItem(
+            label: l10n.reminderSkip,
+            icon: AppIcons.skip,
+            onSelected: skip,
+          ),
+        DvMenuItem(
+          label: l10n.reminderPostpone,
+          icon: AppIcons.postpone,
+          onSelected: postpone,
+        ),
         DvMenuItem(
           label: l10n.editReminder,
           icon: AppIcons.edit,
           onSelected: edit,
         ),
-      ],
+      ] else
+        DvMenuItem(
+          label: l10n.reminderReopen,
+          icon: AppIcons.undo,
+          onSelected: () => actions.undo(reminder.id),
+        ),
       DvMenuItem(
         label: l10n.deleteReminder,
         icon: AppIcons.delete,

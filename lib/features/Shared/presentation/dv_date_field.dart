@@ -34,6 +34,33 @@ class DvDateField extends FormField<DateTime> {
            onChanged: onChanged,
          ),
        );
+
+  /// The calendar alone, for a date chosen from a menu rather than a form.
+  /// Null when dismissed.
+  ///
+  /// [initialDate] is pulled into the range first: the picker refuses one
+  /// outside it with an assertion, and a reminder edited after its day holds
+  /// exactly such a date.
+  static Future<DateTime?> pick(
+    BuildContext context, {
+    required DateTime? initialDate,
+    required DateTime firstDate,
+    required DateTime lastDate,
+  }) {
+    final wanted = initialDate ?? DateTime.now();
+    final initial = wanted.isBefore(firstDate)
+        ? firstDate
+        : wanted.isAfter(lastDate)
+        ? lastDate
+        : wanted;
+
+    return showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+  }
 }
 
 class _DateFieldBody extends StatelessWidget {
@@ -53,20 +80,10 @@ class _DateFieldBody extends StatelessWidget {
   final DateTime lastDate;
   final ValueChanged<DateTime>? onChanged;
 
-  /// The picker refuses an initial date outside its range with an assertion,
-  /// and a reminder edited after its day holds exactly such a date.
-  DateTime _initialDate() {
-    final value = field.value ?? DateTime.now();
-    if (value.isBefore(firstDate)) return firstDate;
-    if (value.isAfter(lastDate)) return lastDate;
-
-    return value;
-  }
-
   Future<void> _open(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _initialDate(),
+    final picked = await DvDateField.pick(
+      context,
+      initialDate: field.value,
       firstDate: firstDate,
       lastDate: lastDate,
     );

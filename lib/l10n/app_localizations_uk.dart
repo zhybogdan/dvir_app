@@ -1136,6 +1136,32 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get reminderSkip => 'Пропустити раз';
+
+  @override
+  String get reminderPostpone => 'Відкласти';
+
+  @override
+  String get reminderPostponeWeek => 'На тиждень';
+
+  @override
+  String get reminderPostponeMonth => 'На місяць';
+
+  @override
+  String get reminderPostponePick => 'Обрати дату';
+
+  @override
+  String reminderMovedTo(String date) {
+    return 'Перенесено на $date';
+  }
+
+  @override
+  String get reminderUndo => 'Скасувати';
+
+  @override
+  String get reminderReopen => 'Повернути';
+
+  @override
   String get editReminder => 'Змінити';
 
   @override
