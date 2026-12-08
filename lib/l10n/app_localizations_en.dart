@@ -902,6 +902,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitStartAlsoNested => 'a place inside';
 
   @override
+  String get unitStartAlsoReminder => 'a reminder';
+
+  @override
   String get unitAddTitle => 'New place';
 
   @override

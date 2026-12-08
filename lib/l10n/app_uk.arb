@@ -541,6 +541,7 @@
   "unitStartContactWhy": "Номер, який шукають, коли вже нема часу шукати",
   "unitStartAlso": "Також:",
   "unitStartAlsoNested": "об’єкт усередині",
+  "unitStartAlsoReminder": "нагадування",
   "unitAddTitle": "Новий об’єкт",
   "unitAddCta": "Додати",
   "unitHeroAddDocument": "Документ",

@@ -177,6 +177,27 @@ void main() {
     expect(find.text(l10n.unitStartContact), findsNothing);
   });
 
+  // Without it a reminder could only be set once something else was, since
+  // the reminders section is one of those the block stands in for.
+  testWidgets('the first reminder can be set from an empty object', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.tap(find.text(l10n.unitStartAlsoReminder));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.reminderAddTitle), findsOneWidget);
+  });
+
+  testWidgets('an object inside another is offered a reminder too', (
+    tester,
+  ) async {
+    await _pump(tester, unit: _garage);
+
+    expect(find.text(l10n.unitStartAlsoReminder), findsOneWidget);
+  });
+
   for (final (name, unit, shown) in [
     ('a house keeps its phones section', _unit, true),
     ('an object inside another has no phones section', _garage, false),

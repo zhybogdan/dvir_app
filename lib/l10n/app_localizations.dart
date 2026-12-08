@@ -1639,6 +1639,12 @@ abstract class AppLocalizations {
   /// **'об’єкт усередині'**
   String get unitStartAlsoNested;
 
+  /// No description provided for @unitStartAlsoReminder.
+  ///
+  /// In uk, this message translates to:
+  /// **'нагадування'**
+  String get unitStartAlsoReminder;
+
   /// No description provided for @unitAddTitle.
   ///
   /// In uk, this message translates to:

@@ -911,6 +911,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get unitStartAlsoNested => 'об’єкт усередині';
 
   @override
+  String get unitStartAlsoReminder => 'нагадування';
+
+  @override
   String get unitAddTitle => 'Новий об’єкт';
 
   @override

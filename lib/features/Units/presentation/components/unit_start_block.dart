@@ -7,6 +7,8 @@ import 'package:dvir/features/Contacts/application/contacts_controller.dart';
 import 'package:dvir/features/Contacts/presentation/components/contacts_section.dart';
 import 'package:dvir/features/Documents/application/documents_controller.dart';
 import 'package:dvir/features/Documents/presentation/document_add_flow.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/presentation/components/reminders_section.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Shared/presentation/dv_start_card.dart';
 import 'package:dvir/features/Shared/presentation/dv_text_button.dart';
@@ -51,8 +53,11 @@ class UnitStartBlock extends ConsumerWidget {
     final unitId = unit.id;
     final scope = ScopeRef.unit(unitId);
     final isNested = unit.parentId != null;
+    final quiet = context.textTheme.bodySmall?.copyWith(
+      color: context.colorScheme.onSurfaceVariant,
+    );
 
-    // The three sections this block stands in for are not on screen, so their
+    // The sections this block stands in for are not on screen, so their
     // failure listeners are not either. Without these a write the database
     // refuses is a sheet that closes and nothing else.
     ref
@@ -66,6 +71,10 @@ class UnitStartBlock extends ConsumerWidget {
       )
       ..listen(
         contactActionsProvider(scope),
+        (previous, next) => next.showFailure(context, ref),
+      )
+      ..listen(
+        reminderActionsProvider(scope),
         (previous, next) => next.showFailure(context, ref),
       );
 
@@ -97,25 +106,31 @@ class UnitStartBlock extends ConsumerWidget {
             text: l10n.unitStartContactWhy,
             onTap: () => ContactsSection.add(context, ref, unitId),
           ),
-        if (canHoldChildren(unit.type)) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Text(
-                l10n.unitStartAlso,
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.sm),
+        // A reminder and a place inside are moves of their own, not one of the
+        // first three: words rather than cards. A wrap, so the row breaks
+        // rather than overflows under a large text scale.
+        Wrap(
+          spacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l10n.unitStartAlso, style: quiet),
+            DvTextButton(
+              label: l10n.unitStartAlsoReminder,
+              padding: EdgeInsets.zero,
+              onPressed: () => RemindersSection.add(context, ref, unitId),
+            ),
+            // Two links side by side read as one phrase without it.
+            if (canHoldChildren(unit.type)) ...[
+              Text('·', style: quiet),
               DvTextButton(
                 label: l10n.unitStartAlsoNested,
                 padding: EdgeInsets.zero,
                 onPressed: () => context.push(AppRoutes.unitAddPath(unitId)),
               ),
             ],
-          ),
-        ],
+          ],
+        ),
       ],
     );
   }
