@@ -173,4 +173,70 @@ void main() {
       expect(done.doneAt, isNotNull);
     });
   });
+
+  group('skippedOn', () {
+    test('moves a repeating one as «Виконано» would', () {
+      final reminder = dueOn(2026, 3, 15, repeatMonths: 12);
+
+      expect(
+        reminder.skippedOn(on(2026, 3, 10)).dueOn,
+        reminder.completedOn(on(2026, 3, 10)).dueOn,
+      );
+      expect(reminder.skippedOn(on(2026, 3, 10)).doneAt, isNull);
+    });
+
+    test('a one-off has nothing to skip to', () {
+      expect(
+        () => dueOn(2026, 3, 15).skippedOn(on(2026, 3, 10)),
+        throwsStateError,
+      );
+    });
+  });
+
+  group('resumedOn', () {
+    test('a repeating one that went by comes back at its next date', () {
+      final resumed = dueOn(
+        2025,
+        3,
+        15,
+        repeatMonths: 12,
+      ).pausedOn(on(2025, 3, 1)).resumedOn(on(2026, 6, 1));
+
+      expect(resumed.dueOn, DateTime.utc(2027, 3, 15));
+      expect(resumed.pausedAt, isNull);
+    });
+
+    test('a repeating one resumed on its own day stays due today', () {
+      final resumed = dueOn(
+        2025,
+        3,
+        15,
+        repeatMonths: 12,
+      ).pausedOn(on(2025, 3, 1)).resumedOn(on(2026, 3, 15));
+
+      expect(resumed.dueOn, DateTime.utc(2026, 3, 15));
+    });
+
+    test('a repeating one still ahead keeps its date', () {
+      final resumed = dueOn(
+        2026,
+        9,
+        1,
+        repeatMonths: 12,
+      ).pausedOn(on(2026, 3, 1)).resumedOn(on(2026, 6, 1));
+
+      expect(resumed.dueOn, DateTime.utc(2026, 9, 1));
+    });
+
+    test('a one-off keeps its date, overdue or not', () {
+      final resumed = dueOn(
+        2025,
+        3,
+        15,
+      ).pausedOn(on(2025, 3, 1)).resumedOn(on(2026, 6, 1));
+
+      expect(resumed.dueOn, DateTime.utc(2025, 3, 15));
+      expect(resumed.statusOn(on(2026, 6, 1)), ReminderStatus.overdue);
+    });
+  });
 }

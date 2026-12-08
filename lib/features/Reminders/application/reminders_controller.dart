@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:dvir/core/riverpod/guarded_actions.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
-import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -55,13 +54,12 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
   /// screen left open overnight must not close yesterday.
   Future<Reminder?> complete(Reminder reminder) {
     final repository = ref.read(remindersRepositoryProvider);
-    final completed = reminder.completedOn(DateTime.now());
+    final now = DateTime.now();
 
-    return guarded(() async {
-      await repository.updateReminder(completed);
-
-      return completed;
-    }, onSuccess: () => ref.invalidate(remindersProvider(scope)));
+    return guarded(
+      () => repository.completeReminder(reminder.id, now),
+      onSuccess: () => ref.invalidate(remindersProvider(scope)),
+    );
   }
 
   Future<bool> remove(String id) =>

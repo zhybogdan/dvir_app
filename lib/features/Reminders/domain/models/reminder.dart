@@ -11,7 +11,8 @@ part 'reminder.freezed.dart';
 ///
 /// [dueOn] is a calendar day, not a moment: UTC midnight of that day, whatever
 /// zone the phone is in. [doneAt] is set only on a one-off — a repeating
-/// reminder moves [dueOn] forward instead (see `ReminderSchedule`).
+/// reminder moves [dueOn] forward instead (see `ReminderSchedule`). A paused
+/// one ([pausedAt]) keeps its date and is not due until it is resumed.
 @freezed
 abstract class Reminder with _$Reminder {
   const factory Reminder({
@@ -22,6 +23,7 @@ abstract class Reminder with _$Reminder {
     int? repeatMonths,
     String? documentId,
     DateTime? doneAt,
+    DateTime? pausedAt,
   }) = _Reminder;
 
   /// A month ahead: enough to book a boiler service or compare insurance

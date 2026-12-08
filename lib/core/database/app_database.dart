@@ -109,6 +109,7 @@ class Contacts extends Table {
 /// calendar day kept as UTC midnight: dates read back in UTC, so a local
 /// midnight in Kyiv would come back as 22:00 the day before. [doneAt] is set
 /// only on a one-off — a repeating one moves [dueOn] forward instead.
+/// [pausedAt] takes it out of what is due without losing its date.
 @DataClassName('ReminderRow')
 @TableIndex(name: 'reminders_unit', columns: {#unitId, #dueOn})
 class Reminders extends Table {
@@ -125,7 +126,29 @@ class Reminders extends Table {
   IntColumn get repeatMonths => integer().nullable()();
   IntColumn get leadDays => integer().withDefault(const Constant(30))();
   DateTimeColumn get doneAt => dateTime().nullable()();
+  DateTimeColumn get pausedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Each time a reminder was done or skipped — the history a household shows
+/// the next owner, or the boiler engineer asking when it was last serviced.
+///
+/// [dueOn] is the date that was closed, not the day of the press ([at]): it
+/// is what «Скасувати» puts back on the reminder, which is why undoing is
+/// deleting the row rather than adding an opposite one.
+@DataClassName('ReminderLogRow')
+@TableIndex(name: 'reminder_log_reminder', columns: {#reminderId, #at})
+class ReminderLog extends Table {
+  TextColumn get id => text()();
+  TextColumn get reminderId =>
+      text().references(Reminders, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => text()();
+  DateTimeColumn get dueOn => dateTime()();
+  DateTimeColumn get at => dateTime()();
+  TextColumn get note => text().withLength(max: 500).nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -136,7 +159,9 @@ class Reminders extends Table {
 /// Built to be handed an executor rather than opening one itself, so a test can
 /// pass an in-memory database and get the real schema without touching the
 /// disk. [AppDatabase.onDevice] is what the app uses.
-@DriftDatabase(tables: [Units, UnitAttributes, Documents, Contacts, Reminders])
+@DriftDatabase(
+  tables: [Units, UnitAttributes, Documents, Contacts, Reminders, ReminderLog],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -202,6 +227,8 @@ class AppDatabase extends _$AppDatabase {
             from1To2: (m, schema) async {
               await m.createTable(schema.reminders);
               await m.createIndex(schema.remindersUnit);
+              await m.createTable(schema.reminderLog);
+              await m.createIndex(schema.reminderLogReminder);
             },
           ),
         );

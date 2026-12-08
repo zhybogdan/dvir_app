@@ -29,6 +29,7 @@ abstract final class FieldLength {
   static const int phone = 32;
 
   static const int reminderTitle = 120;
+  static const int reminderNote = 500;
 
   // The form's own, where the database sets no bound. These columns live in
   // Postgres as plain `text`, so nothing downstream refuses an essay — which is

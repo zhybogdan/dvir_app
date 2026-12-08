@@ -1,4 +1,5 @@
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
+import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -22,10 +23,35 @@ abstract interface class RemindersRepository {
     String? documentId,
   });
 
-  /// Saves an edited reminder, «Виконано» included — what that changes is
-  /// decided by `ReminderSchedule.completedOn`, not here. The scope cannot be
-  /// changed this way.
+  /// Saves an edited reminder. Closing and pausing go through their own
+  /// methods below, which keep the history, so [Reminder.doneAt] and
+  /// [Reminder.pausedAt] are not written here. The scope cannot be changed
+  /// this way.
   Future<void> updateReminder(Reminder reminder);
+
+  /// «Виконано» on [now]: the history gains a line and the date moves as
+  /// `ReminderSchedule.completedOn` says, both or neither. Returns the
+  /// reminder as saved.
+  Future<Reminder> completeReminder(String id, DateTime now);
+
+  /// «Пропустити раз», like [completeReminder]. Repeating reminders only.
+  Future<Reminder> skipReminder(String id, DateTime now);
+
+  /// Takes back the latest line of the history — «Скасувати» after a press,
+  /// «Повернути» on a closed one-off — and puts its date back. A line that is
+  /// not the latest cannot be taken back: the date it would restore has been
+  /// moved on since.
+  Future<Reminder> undoLastLog(String reminderId);
+
+  Future<Reminder> pauseReminder(String id, DateTime now);
+
+  Future<Reminder> resumeReminder(String id, DateTime now);
+
+  /// A reminder's history, latest first.
+  Future<List<ReminderLogEntry>> logOf(String reminderId);
+
+  /// A blank [note] clears it.
+  Future<void> setLogNote(String logId, String? note);
 
   Future<void> deleteReminder(String id);
 }

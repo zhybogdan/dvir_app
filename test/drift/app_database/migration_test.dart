@@ -36,7 +36,7 @@ void main() {
     }
   });
 
-  // Only a table is added, so the schema comparison above already proves the
+  // Only tables are added, so the schema comparison above already proves the
   // shape. What it cannot prove is that the upgrade, which runs with foreign
   // keys off and checks them by hand, leaves an existing household whole — a
   // nested object included, since that is the row a rebuilt `units` would
@@ -169,6 +169,7 @@ void main() {
           expectedNewContactsData,
         );
         expect(await newDb.select(newDb.reminders).get(), isEmpty);
+        expect(await newDb.select(newDb.reminderLog).get(), isEmpty);
       },
     );
   });

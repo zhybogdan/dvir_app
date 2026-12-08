@@ -49,15 +49,53 @@ extension ReminderSchedule on Reminder {
     final months = repeatMonths;
     if (months == null || months <= 0) return copyWith(doneAt: now.toUtc());
 
+    return copyWith(dueOn: _periodAfter(dayOf(now), months));
+  }
+
+  /// The reminder as it stands after «Пропустити раз» on [now]: the date moves
+  /// as it would for «Виконано», and only the history tells the two apart.
+  ///
+  /// A one-off has no next date to skip to, so asking is a mistake rather
+  /// than a no-op.
+  Reminder skippedOn(DateTime now) {
+    final months = repeatMonths;
+    if (months == null || months <= 0) {
+      throw StateError('A one-off reminder cannot be skipped.');
+    }
+
+    return copyWith(dueOn: _periodAfter(dayOf(now), months));
+  }
+
+  Reminder pausedOn(DateTime now) => copyWith(pausedAt: now.toUtc());
+
+  /// The reminder as it stands when resumed on [now].
+  ///
+  /// A repeating one whose date went by during the pause comes back at its
+  /// next date — today, if that is one — rather than overdue for a period
+  /// nobody was asked about. A one-off keeps its date, overdue or not: a
+  /// meter verification that was due is still due.
+  Reminder resumedOn(DateTime now) {
+    final months = repeatMonths;
     final today = dayOf(now);
+    if (months == null || months <= 0 || !dueOn.isBefore(today)) {
+      return copyWith(pausedAt: null);
+    }
+
+    final yesterday = DateTime.utc(today.year, today.month, today.day - 1);
+
+    return copyWith(pausedAt: null, dueOn: _periodAfter(yesterday, months));
+  }
+
+  /// The first of [dueOn] plus whole periods that lands after [day].
+  DateTime _periodAfter(DateTime day, int months) {
     int periods = 1;
     DateTime next = _plusMonths(dueOn, months);
-    while (!next.isAfter(today)) {
+    while (!next.isAfter(day)) {
       periods++;
       next = _plusMonths(dueOn, months * periods);
     }
 
-    return copyWith(dueOn: next);
+    return next;
   }
 
   static DateTime _plusMonths(DateTime day, int months) {

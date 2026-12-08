@@ -51,6 +51,7 @@ const List<String> backupTables = [
   // restore. The other way round, `on delete set null` would wipe its link to
   // the document before the copy's rows ever arrived.
   'reminders',
+  'reminder_log',
 ];
 
 /// Everything this phone holds, as one file the person keeps somewhere else.
@@ -440,6 +441,7 @@ class BackupService {
           database.documents,
           database.contacts,
           database.reminders,
+          database.reminderLog,
         },
       )
       .watchSingle()

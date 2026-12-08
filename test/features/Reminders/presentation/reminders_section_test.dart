@@ -3,6 +3,7 @@ import 'package:dvir/core/config/app_locales.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
+import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
 import 'package:dvir/features/Reminders/presentation/components/reminders_section.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
@@ -18,13 +19,21 @@ class _FakeRepository implements RemindersRepository {
   _FakeRepository(this.reminders);
 
   final List<Reminder> reminders;
-  final List<Reminder> updated = [];
+  final List<Reminder> completed = [];
 
   @override
   Future<List<Reminder>> remindersOf(ScopeRef scope) async => reminders;
 
   @override
-  Future<void> updateReminder(Reminder reminder) async => updated.add(reminder);
+  Future<void> updateReminder(Reminder reminder) async {}
+
+  @override
+  Future<Reminder> completeReminder(String id, DateTime now) async {
+    final saved = reminders.singleWhere((one) => one.id == id).completedOn(now);
+    completed.add(saved);
+
+    return saved;
+  }
 
   @override
   Future<void> addReminder({
@@ -38,6 +47,30 @@ class _FakeRepository implements RemindersRepository {
 
   @override
   Future<void> deleteReminder(String id) async {}
+
+  // Nothing on the hub reaches these yet.
+  @override
+  Future<Reminder> skipReminder(String id, DateTime now) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Reminder> undoLastLog(String reminderId) => throw UnimplementedError();
+
+  @override
+  Future<Reminder> pauseReminder(String id, DateTime now) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Reminder> resumeReminder(String id, DateTime now) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<ReminderLogEntry>> logOf(String reminderId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> setLogNote(String logId, String? note) =>
+      throw UnimplementedError();
 }
 
 /// A reminder [days] from today — negative for one already past.
@@ -129,7 +162,7 @@ void main() {
     await tester.tap(find.text(l10n.reminderComplete));
     await tester.pumpAndSettle();
 
-    final saved = repository.updated.single;
+    final saved = repository.completed.single;
     expect(saved.doneAt, isNull);
     expect(saved.dueOn.isAfter(reminder.dueOn), isTrue);
   });

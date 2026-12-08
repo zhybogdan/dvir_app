@@ -1547,6 +1547,14 @@ class Reminders extends Table with TableInfo<Reminders, RemindersData> {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> pausedAt = GeneratedColumn<String>(
+    'paused_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
     'created_at',
     aliasedName,
@@ -1565,6 +1573,7 @@ class Reminders extends Table with TableInfo<Reminders, RemindersData> {
     repeatMonths,
     leadDays,
     doneAt,
+    pausedAt,
     createdAt,
   ];
   @override
@@ -1610,6 +1619,10 @@ class Reminders extends Table with TableInfo<Reminders, RemindersData> {
         DriftSqlType.string,
         data['${effectivePrefix}done_at'],
       ),
+      pausedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}paused_at'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}created_at'],
@@ -1637,6 +1650,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
   final int? repeatMonths;
   final int leadDays;
   final String? doneAt;
+  final String? pausedAt;
   final String createdAt;
   const RemindersData({
     required this.id,
@@ -1647,6 +1661,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
     this.repeatMonths,
     required this.leadDays,
     this.doneAt,
+    this.pausedAt,
     required this.createdAt,
   });
   @override
@@ -1665,6 +1680,9 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
     map['lead_days'] = Variable<int>(leadDays);
     if (!nullToAbsent || doneAt != null) {
       map['done_at'] = Variable<String>(doneAt);
+    }
+    if (!nullToAbsent || pausedAt != null) {
+      map['paused_at'] = Variable<String>(pausedAt);
     }
     map['created_at'] = Variable<String>(createdAt);
     return map;
@@ -1686,6 +1704,9 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
       doneAt: doneAt == null && nullToAbsent
           ? const Value.absent()
           : Value(doneAt),
+      pausedAt: pausedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pausedAt),
       createdAt: Value(createdAt),
     );
   }
@@ -1704,6 +1725,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
       repeatMonths: serializer.fromJson<int?>(json['repeatMonths']),
       leadDays: serializer.fromJson<int>(json['leadDays']),
       doneAt: serializer.fromJson<String?>(json['doneAt']),
+      pausedAt: serializer.fromJson<String?>(json['pausedAt']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
     );
   }
@@ -1719,6 +1741,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
       'repeatMonths': serializer.toJson<int?>(repeatMonths),
       'leadDays': serializer.toJson<int>(leadDays),
       'doneAt': serializer.toJson<String?>(doneAt),
+      'pausedAt': serializer.toJson<String?>(pausedAt),
       'createdAt': serializer.toJson<String>(createdAt),
     };
   }
@@ -1732,6 +1755,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
     Value<int?> repeatMonths = const Value.absent(),
     int? leadDays,
     Value<String?> doneAt = const Value.absent(),
+    Value<String?> pausedAt = const Value.absent(),
     String? createdAt,
   }) => RemindersData(
     id: id ?? this.id,
@@ -1742,6 +1766,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
     repeatMonths: repeatMonths.present ? repeatMonths.value : this.repeatMonths,
     leadDays: leadDays ?? this.leadDays,
     doneAt: doneAt.present ? doneAt.value : this.doneAt,
+    pausedAt: pausedAt.present ? pausedAt.value : this.pausedAt,
     createdAt: createdAt ?? this.createdAt,
   );
   RemindersData copyWithCompanion(RemindersCompanion data) {
@@ -1758,6 +1783,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
           : this.repeatMonths,
       leadDays: data.leadDays.present ? data.leadDays.value : this.leadDays,
       doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
+      pausedAt: data.pausedAt.present ? data.pausedAt.value : this.pausedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1773,6 +1799,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
           ..write('repeatMonths: $repeatMonths, ')
           ..write('leadDays: $leadDays, ')
           ..write('doneAt: $doneAt, ')
+          ..write('pausedAt: $pausedAt, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1788,6 +1815,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
     repeatMonths,
     leadDays,
     doneAt,
+    pausedAt,
     createdAt,
   );
   @override
@@ -1802,6 +1830,7 @@ class RemindersData extends DataClass implements Insertable<RemindersData> {
           other.repeatMonths == this.repeatMonths &&
           other.leadDays == this.leadDays &&
           other.doneAt == this.doneAt &&
+          other.pausedAt == this.pausedAt &&
           other.createdAt == this.createdAt);
 }
 
@@ -1814,6 +1843,7 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
   final Value<int?> repeatMonths;
   final Value<int> leadDays;
   final Value<String?> doneAt;
+  final Value<String?> pausedAt;
   final Value<String> createdAt;
   final Value<int> rowid;
   const RemindersCompanion({
@@ -1825,6 +1855,7 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
     this.repeatMonths = const Value.absent(),
     this.leadDays = const Value.absent(),
     this.doneAt = const Value.absent(),
+    this.pausedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1837,6 +1868,7 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
     this.repeatMonths = const Value.absent(),
     this.leadDays = const Value.absent(),
     this.doneAt = const Value.absent(),
+    this.pausedAt = const Value.absent(),
     required String createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1853,6 +1885,7 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
     Expression<int>? repeatMonths,
     Expression<int>? leadDays,
     Expression<String>? doneAt,
+    Expression<String>? pausedAt,
     Expression<String>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -1865,6 +1898,7 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
       if (repeatMonths != null) 'repeat_months': repeatMonths,
       if (leadDays != null) 'lead_days': leadDays,
       if (doneAt != null) 'done_at': doneAt,
+      if (pausedAt != null) 'paused_at': pausedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1879,6 +1913,7 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
     Value<int?>? repeatMonths,
     Value<int>? leadDays,
     Value<String?>? doneAt,
+    Value<String?>? pausedAt,
     Value<String>? createdAt,
     Value<int>? rowid,
   }) {
@@ -1891,6 +1926,7 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
       repeatMonths: repeatMonths ?? this.repeatMonths,
       leadDays: leadDays ?? this.leadDays,
       doneAt: doneAt ?? this.doneAt,
+      pausedAt: pausedAt ?? this.pausedAt,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1923,6 +1959,9 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
     if (doneAt.present) {
       map['done_at'] = Variable<String>(doneAt.value);
     }
+    if (pausedAt.present) {
+      map['paused_at'] = Variable<String>(pausedAt.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
@@ -1943,7 +1982,346 @@ class RemindersCompanion extends UpdateCompanion<RemindersData> {
           ..write('repeatMonths: $repeatMonths, ')
           ..write('leadDays: $leadDays, ')
           ..write('doneAt: $doneAt, ')
+          ..write('pausedAt: $pausedAt, ')
           ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ReminderLog extends Table with TableInfo<ReminderLog, ReminderLogData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ReminderLog(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> reminderId = GeneratedColumn<String>(
+    'reminder_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL REFERENCES reminders(id)ON DELETE CASCADE',
+  );
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> dueOn = GeneratedColumn<String>(
+    'due_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> at = GeneratedColumn<String>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, reminderId, kind, dueOn, at, note];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminder_log';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReminderLogData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminderLogData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      reminderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      dueOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}due_on'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}at'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+    );
+  }
+
+  @override
+  ReminderLog createAlias(String alias) {
+    return ReminderLog(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ReminderLogData extends DataClass implements Insertable<ReminderLogData> {
+  final String id;
+  final String reminderId;
+  final String kind;
+  final String dueOn;
+  final String at;
+  final String? note;
+  const ReminderLogData({
+    required this.id,
+    required this.reminderId,
+    required this.kind,
+    required this.dueOn,
+    required this.at,
+    this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['reminder_id'] = Variable<String>(reminderId);
+    map['kind'] = Variable<String>(kind);
+    map['due_on'] = Variable<String>(dueOn);
+    map['at'] = Variable<String>(at);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  ReminderLogCompanion toCompanion(bool nullToAbsent) {
+    return ReminderLogCompanion(
+      id: Value(id),
+      reminderId: Value(reminderId),
+      kind: Value(kind),
+      dueOn: Value(dueOn),
+      at: Value(at),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory ReminderLogData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminderLogData(
+      id: serializer.fromJson<String>(json['id']),
+      reminderId: serializer.fromJson<String>(json['reminderId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      dueOn: serializer.fromJson<String>(json['dueOn']),
+      at: serializer.fromJson<String>(json['at']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'reminderId': serializer.toJson<String>(reminderId),
+      'kind': serializer.toJson<String>(kind),
+      'dueOn': serializer.toJson<String>(dueOn),
+      'at': serializer.toJson<String>(at),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  ReminderLogData copyWith({
+    String? id,
+    String? reminderId,
+    String? kind,
+    String? dueOn,
+    String? at,
+    Value<String?> note = const Value.absent(),
+  }) => ReminderLogData(
+    id: id ?? this.id,
+    reminderId: reminderId ?? this.reminderId,
+    kind: kind ?? this.kind,
+    dueOn: dueOn ?? this.dueOn,
+    at: at ?? this.at,
+    note: note.present ? note.value : this.note,
+  );
+  ReminderLogData copyWithCompanion(ReminderLogCompanion data) {
+    return ReminderLogData(
+      id: data.id.present ? data.id.value : this.id,
+      reminderId: data.reminderId.present
+          ? data.reminderId.value
+          : this.reminderId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      dueOn: data.dueOn.present ? data.dueOn.value : this.dueOn,
+      at: data.at.present ? data.at.value : this.at,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderLogData(')
+          ..write('id: $id, ')
+          ..write('reminderId: $reminderId, ')
+          ..write('kind: $kind, ')
+          ..write('dueOn: $dueOn, ')
+          ..write('at: $at, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, reminderId, kind, dueOn, at, note);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminderLogData &&
+          other.id == this.id &&
+          other.reminderId == this.reminderId &&
+          other.kind == this.kind &&
+          other.dueOn == this.dueOn &&
+          other.at == this.at &&
+          other.note == this.note);
+}
+
+class ReminderLogCompanion extends UpdateCompanion<ReminderLogData> {
+  final Value<String> id;
+  final Value<String> reminderId;
+  final Value<String> kind;
+  final Value<String> dueOn;
+  final Value<String> at;
+  final Value<String?> note;
+  final Value<int> rowid;
+  const ReminderLogCompanion({
+    this.id = const Value.absent(),
+    this.reminderId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.dueOn = const Value.absent(),
+    this.at = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReminderLogCompanion.insert({
+    required String id,
+    required String reminderId,
+    required String kind,
+    required String dueOn,
+    required String at,
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       reminderId = Value(reminderId),
+       kind = Value(kind),
+       dueOn = Value(dueOn),
+       at = Value(at);
+  static Insertable<ReminderLogData> custom({
+    Expression<String>? id,
+    Expression<String>? reminderId,
+    Expression<String>? kind,
+    Expression<String>? dueOn,
+    Expression<String>? at,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (reminderId != null) 'reminder_id': reminderId,
+      if (kind != null) 'kind': kind,
+      if (dueOn != null) 'due_on': dueOn,
+      if (at != null) 'at': at,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReminderLogCompanion copyWith({
+    Value<String>? id,
+    Value<String>? reminderId,
+    Value<String>? kind,
+    Value<String>? dueOn,
+    Value<String>? at,
+    Value<String?>? note,
+    Value<int>? rowid,
+  }) {
+    return ReminderLogCompanion(
+      id: id ?? this.id,
+      reminderId: reminderId ?? this.reminderId,
+      kind: kind ?? this.kind,
+      dueOn: dueOn ?? this.dueOn,
+      at: at ?? this.at,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (reminderId.present) {
+      map['reminder_id'] = Variable<String>(reminderId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (dueOn.present) {
+      map['due_on'] = Variable<String>(dueOn.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<String>(at.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderLogCompanion(')
+          ..write('id: $id, ')
+          ..write('reminderId: $reminderId, ')
+          ..write('kind: $kind, ')
+          ..write('dueOn: $dueOn, ')
+          ..write('at: $at, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1957,6 +2335,7 @@ class DatabaseAtV2 extends GeneratedDatabase {
   late final Documents documents = Documents(this);
   late final Contacts contacts = Contacts(this);
   late final Reminders reminders = Reminders(this);
+  late final ReminderLog reminderLog = ReminderLog(this);
   late final Index unitsParent = Index(
     'units_parent',
     'CREATE INDEX units_parent ON units (parent_id)',
@@ -1977,6 +2356,10 @@ class DatabaseAtV2 extends GeneratedDatabase {
     'reminders_unit',
     'CREATE INDEX reminders_unit ON reminders (unit_id, due_on)',
   );
+  late final Index reminderLogReminder = Index(
+    'reminder_log_reminder',
+    'CREATE INDEX reminder_log_reminder ON reminder_log (reminder_id, at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1987,11 +2370,13 @@ class DatabaseAtV2 extends GeneratedDatabase {
     documents,
     contacts,
     reminders,
+    reminderLog,
     unitsParent,
     unitAttributesUnit,
     documentsUnit,
     contactsUnit,
     remindersUnit,
+    reminderLogReminder,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2036,6 +2421,13 @@ class DatabaseAtV2 extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('reminders', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'reminders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('reminder_log', kind: UpdateKind.delete)],
     ),
   ]);
   @override

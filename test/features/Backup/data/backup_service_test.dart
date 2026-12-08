@@ -91,6 +91,19 @@ void main() {
         ),
       );
 
+  Future<void> insertLogLine() => database
+      .into(database.reminderLog)
+      .insert(
+        ReminderLogCompanion.insert(
+          id: 'log',
+          reminderId: 'reminder',
+          kind: 'done',
+          dueOn: DateTime.utc(2026, 3, 1),
+          at: DateTime.utc(2026, 3, 2),
+          note: const Value('Замінили анод'),
+        ),
+      );
+
   Future<File> writeDocumentFile(String relative, String contents) async {
     final file = File(p.join(documents.path, relative));
 
@@ -108,6 +121,7 @@ void main() {
     await insertDocument();
     await insertContact();
     await insertReminder();
+    await insertLogLine();
     await writeDocumentFile('parent/document.jpg', 'scan');
   }
 
@@ -234,7 +248,22 @@ void main() {
     expect(await countOf('documents'), 1);
     expect(await countOf('contacts'), 1);
     expect(await countOf('reminders'), 1);
+    expect(await countOf('reminder_log'), 1);
   });
+
+  test(
+    "a restored reminder keeps its history and the history's note",
+    () async {
+      await fill();
+      final archive = await service.write(into: root, appVersion: '1.0.0 (1)');
+
+      await service.restore(archive, work: root);
+
+      final line = await database.select(database.reminderLog).getSingle();
+      expect(line.reminderId, 'reminder');
+      expect(line.note, 'Замінили анод');
+    },
+  );
 
   test('a restored reminder still points at its document', () async {
     await fill();

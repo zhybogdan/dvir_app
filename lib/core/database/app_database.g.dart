@@ -1838,6 +1838,17 @@ class $RemindersTable extends Reminders
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pausedAtMeta = const VerificationMeta(
+    'pausedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pausedAt = GeneratedColumn<DateTime>(
+    'paused_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1859,6 +1870,7 @@ class $RemindersTable extends Reminders
     repeatMonths,
     leadDays,
     doneAt,
+    pausedAt,
     createdAt,
   ];
   @override
@@ -1929,6 +1941,12 @@ class $RemindersTable extends Reminders
         doneAt.isAcceptableOrUnknown(data['done_at']!, _doneAtMeta),
       );
     }
+    if (data.containsKey('paused_at')) {
+      context.handle(
+        _pausedAtMeta,
+        pausedAt.isAcceptableOrUnknown(data['paused_at']!, _pausedAtMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1978,6 +1996,10 @@ class $RemindersTable extends Reminders
         DriftSqlType.dateTime,
         data['${effectivePrefix}done_at'],
       ),
+      pausedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paused_at'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2000,6 +2022,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
   final int? repeatMonths;
   final int leadDays;
   final DateTime? doneAt;
+  final DateTime? pausedAt;
   final DateTime createdAt;
   const ReminderRow({
     required this.id,
@@ -2010,6 +2033,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     this.repeatMonths,
     required this.leadDays,
     this.doneAt,
+    this.pausedAt,
     required this.createdAt,
   });
   @override
@@ -2028,6 +2052,9 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     map['lead_days'] = Variable<int>(leadDays);
     if (!nullToAbsent || doneAt != null) {
       map['done_at'] = Variable<DateTime>(doneAt);
+    }
+    if (!nullToAbsent || pausedAt != null) {
+      map['paused_at'] = Variable<DateTime>(pausedAt);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -2049,6 +2076,9 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
       doneAt: doneAt == null && nullToAbsent
           ? const Value.absent()
           : Value(doneAt),
+      pausedAt: pausedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pausedAt),
       createdAt: Value(createdAt),
     );
   }
@@ -2067,6 +2097,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
       repeatMonths: serializer.fromJson<int?>(json['repeatMonths']),
       leadDays: serializer.fromJson<int>(json['leadDays']),
       doneAt: serializer.fromJson<DateTime?>(json['doneAt']),
+      pausedAt: serializer.fromJson<DateTime?>(json['pausedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -2082,6 +2113,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
       'repeatMonths': serializer.toJson<int?>(repeatMonths),
       'leadDays': serializer.toJson<int>(leadDays),
       'doneAt': serializer.toJson<DateTime?>(doneAt),
+      'pausedAt': serializer.toJson<DateTime?>(pausedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -2095,6 +2127,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     Value<int?> repeatMonths = const Value.absent(),
     int? leadDays,
     Value<DateTime?> doneAt = const Value.absent(),
+    Value<DateTime?> pausedAt = const Value.absent(),
     DateTime? createdAt,
   }) => ReminderRow(
     id: id ?? this.id,
@@ -2105,6 +2138,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     repeatMonths: repeatMonths.present ? repeatMonths.value : this.repeatMonths,
     leadDays: leadDays ?? this.leadDays,
     doneAt: doneAt.present ? doneAt.value : this.doneAt,
+    pausedAt: pausedAt.present ? pausedAt.value : this.pausedAt,
     createdAt: createdAt ?? this.createdAt,
   );
   ReminderRow copyWithCompanion(RemindersCompanion data) {
@@ -2121,6 +2155,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
           : this.repeatMonths,
       leadDays: data.leadDays.present ? data.leadDays.value : this.leadDays,
       doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
+      pausedAt: data.pausedAt.present ? data.pausedAt.value : this.pausedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2136,6 +2171,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
           ..write('repeatMonths: $repeatMonths, ')
           ..write('leadDays: $leadDays, ')
           ..write('doneAt: $doneAt, ')
+          ..write('pausedAt: $pausedAt, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -2151,6 +2187,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
     repeatMonths,
     leadDays,
     doneAt,
+    pausedAt,
     createdAt,
   );
   @override
@@ -2165,6 +2202,7 @@ class ReminderRow extends DataClass implements Insertable<ReminderRow> {
           other.repeatMonths == this.repeatMonths &&
           other.leadDays == this.leadDays &&
           other.doneAt == this.doneAt &&
+          other.pausedAt == this.pausedAt &&
           other.createdAt == this.createdAt);
 }
 
@@ -2177,6 +2215,7 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
   final Value<int?> repeatMonths;
   final Value<int> leadDays;
   final Value<DateTime?> doneAt;
+  final Value<DateTime?> pausedAt;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const RemindersCompanion({
@@ -2188,6 +2227,7 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     this.repeatMonths = const Value.absent(),
     this.leadDays = const Value.absent(),
     this.doneAt = const Value.absent(),
+    this.pausedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2200,6 +2240,7 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     this.repeatMonths = const Value.absent(),
     this.leadDays = const Value.absent(),
     this.doneAt = const Value.absent(),
+    this.pausedAt = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -2216,6 +2257,7 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     Expression<int>? repeatMonths,
     Expression<int>? leadDays,
     Expression<DateTime>? doneAt,
+    Expression<DateTime>? pausedAt,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -2228,6 +2270,7 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
       if (repeatMonths != null) 'repeat_months': repeatMonths,
       if (leadDays != null) 'lead_days': leadDays,
       if (doneAt != null) 'done_at': doneAt,
+      if (pausedAt != null) 'paused_at': pausedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2242,6 +2285,7 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     Value<int?>? repeatMonths,
     Value<int>? leadDays,
     Value<DateTime?>? doneAt,
+    Value<DateTime?>? pausedAt,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -2254,6 +2298,7 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
       repeatMonths: repeatMonths ?? this.repeatMonths,
       leadDays: leadDays ?? this.leadDays,
       doneAt: doneAt ?? this.doneAt,
+      pausedAt: pausedAt ?? this.pausedAt,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -2286,6 +2331,9 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
     if (doneAt.present) {
       map['done_at'] = Variable<DateTime>(doneAt.value);
     }
+    if (pausedAt.present) {
+      map['paused_at'] = Variable<DateTime>(pausedAt.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2306,7 +2354,404 @@ class RemindersCompanion extends UpdateCompanion<ReminderRow> {
           ..write('repeatMonths: $repeatMonths, ')
           ..write('leadDays: $leadDays, ')
           ..write('doneAt: $doneAt, ')
+          ..write('pausedAt: $pausedAt, ')
           ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReminderLogTable extends ReminderLog
+    with TableInfo<$ReminderLogTable, ReminderLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReminderLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reminderIdMeta = const VerificationMeta(
+    'reminderId',
+  );
+  @override
+  late final GeneratedColumn<String> reminderId = GeneratedColumn<String>(
+    'reminder_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES reminders (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueOnMeta = const VerificationMeta('dueOn');
+  @override
+  late final GeneratedColumn<DateTime> dueOn = GeneratedColumn<DateTime>(
+    'due_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 500),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, reminderId, kind, dueOn, at, note];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminder_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReminderLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('reminder_id')) {
+      context.handle(
+        _reminderIdMeta,
+        reminderId.isAcceptableOrUnknown(data['reminder_id']!, _reminderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reminderIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('due_on')) {
+      context.handle(
+        _dueOnMeta,
+        dueOn.isAcceptableOrUnknown(data['due_on']!, _dueOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dueOnMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReminderLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminderLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      reminderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      dueOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_on'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+    );
+  }
+
+  @override
+  $ReminderLogTable createAlias(String alias) {
+    return $ReminderLogTable(attachedDatabase, alias);
+  }
+}
+
+class ReminderLogRow extends DataClass implements Insertable<ReminderLogRow> {
+  final String id;
+  final String reminderId;
+  final String kind;
+  final DateTime dueOn;
+  final DateTime at;
+  final String? note;
+  const ReminderLogRow({
+    required this.id,
+    required this.reminderId,
+    required this.kind,
+    required this.dueOn,
+    required this.at,
+    this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['reminder_id'] = Variable<String>(reminderId);
+    map['kind'] = Variable<String>(kind);
+    map['due_on'] = Variable<DateTime>(dueOn);
+    map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  ReminderLogCompanion toCompanion(bool nullToAbsent) {
+    return ReminderLogCompanion(
+      id: Value(id),
+      reminderId: Value(reminderId),
+      kind: Value(kind),
+      dueOn: Value(dueOn),
+      at: Value(at),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory ReminderLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminderLogRow(
+      id: serializer.fromJson<String>(json['id']),
+      reminderId: serializer.fromJson<String>(json['reminderId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      dueOn: serializer.fromJson<DateTime>(json['dueOn']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'reminderId': serializer.toJson<String>(reminderId),
+      'kind': serializer.toJson<String>(kind),
+      'dueOn': serializer.toJson<DateTime>(dueOn),
+      'at': serializer.toJson<DateTime>(at),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  ReminderLogRow copyWith({
+    String? id,
+    String? reminderId,
+    String? kind,
+    DateTime? dueOn,
+    DateTime? at,
+    Value<String?> note = const Value.absent(),
+  }) => ReminderLogRow(
+    id: id ?? this.id,
+    reminderId: reminderId ?? this.reminderId,
+    kind: kind ?? this.kind,
+    dueOn: dueOn ?? this.dueOn,
+    at: at ?? this.at,
+    note: note.present ? note.value : this.note,
+  );
+  ReminderLogRow copyWithCompanion(ReminderLogCompanion data) {
+    return ReminderLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      reminderId: data.reminderId.present
+          ? data.reminderId.value
+          : this.reminderId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      dueOn: data.dueOn.present ? data.dueOn.value : this.dueOn,
+      at: data.at.present ? data.at.value : this.at,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderLogRow(')
+          ..write('id: $id, ')
+          ..write('reminderId: $reminderId, ')
+          ..write('kind: $kind, ')
+          ..write('dueOn: $dueOn, ')
+          ..write('at: $at, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, reminderId, kind, dueOn, at, note);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminderLogRow &&
+          other.id == this.id &&
+          other.reminderId == this.reminderId &&
+          other.kind == this.kind &&
+          other.dueOn == this.dueOn &&
+          other.at == this.at &&
+          other.note == this.note);
+}
+
+class ReminderLogCompanion extends UpdateCompanion<ReminderLogRow> {
+  final Value<String> id;
+  final Value<String> reminderId;
+  final Value<String> kind;
+  final Value<DateTime> dueOn;
+  final Value<DateTime> at;
+  final Value<String?> note;
+  final Value<int> rowid;
+  const ReminderLogCompanion({
+    this.id = const Value.absent(),
+    this.reminderId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.dueOn = const Value.absent(),
+    this.at = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReminderLogCompanion.insert({
+    required String id,
+    required String reminderId,
+    required String kind,
+    required DateTime dueOn,
+    required DateTime at,
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       reminderId = Value(reminderId),
+       kind = Value(kind),
+       dueOn = Value(dueOn),
+       at = Value(at);
+  static Insertable<ReminderLogRow> custom({
+    Expression<String>? id,
+    Expression<String>? reminderId,
+    Expression<String>? kind,
+    Expression<DateTime>? dueOn,
+    Expression<DateTime>? at,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (reminderId != null) 'reminder_id': reminderId,
+      if (kind != null) 'kind': kind,
+      if (dueOn != null) 'due_on': dueOn,
+      if (at != null) 'at': at,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReminderLogCompanion copyWith({
+    Value<String>? id,
+    Value<String>? reminderId,
+    Value<String>? kind,
+    Value<DateTime>? dueOn,
+    Value<DateTime>? at,
+    Value<String?>? note,
+    Value<int>? rowid,
+  }) {
+    return ReminderLogCompanion(
+      id: id ?? this.id,
+      reminderId: reminderId ?? this.reminderId,
+      kind: kind ?? this.kind,
+      dueOn: dueOn ?? this.dueOn,
+      at: at ?? this.at,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (reminderId.present) {
+      map['reminder_id'] = Variable<String>(reminderId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (dueOn.present) {
+      map['due_on'] = Variable<DateTime>(dueOn.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderLogCompanion(')
+          ..write('id: $id, ')
+          ..write('reminderId: $reminderId, ')
+          ..write('kind: $kind, ')
+          ..write('dueOn: $dueOn, ')
+          ..write('at: $at, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2321,6 +2766,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DocumentsTable documents = $DocumentsTable(this);
   late final $ContactsTable contacts = $ContactsTable(this);
   late final $RemindersTable reminders = $RemindersTable(this);
+  late final $ReminderLogTable reminderLog = $ReminderLogTable(this);
   late final Index unitsParent = Index(
     'units_parent',
     'CREATE INDEX units_parent ON units (parent_id)',
@@ -2341,6 +2787,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'reminders_unit',
     'CREATE INDEX reminders_unit ON reminders (unit_id, due_on)',
   );
+  late final Index reminderLogReminder = Index(
+    'reminder_log_reminder',
+    'CREATE INDEX reminder_log_reminder ON reminder_log (reminder_id, at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2351,11 +2801,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     documents,
     contacts,
     reminders,
+    reminderLog,
     unitsParent,
     unitAttributesUnit,
     documentsUnit,
     contactsUnit,
     remindersUnit,
+    reminderLogReminder,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2400,6 +2852,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('reminders', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'reminders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('reminder_log', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -4276,6 +4735,7 @@ typedef $$RemindersTableCreateCompanionBuilder =
       Value<int?> repeatMonths,
       Value<int> leadDays,
       Value<DateTime?> doneAt,
+      Value<DateTime?> pausedAt,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -4289,6 +4749,7 @@ typedef $$RemindersTableUpdateCompanionBuilder =
       Value<int?> repeatMonths,
       Value<int> leadDays,
       Value<DateTime?> doneAt,
+      Value<DateTime?> pausedAt,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -4330,6 +4791,24 @@ final class $$RemindersTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$ReminderLogTable, List<ReminderLogRow>>
+  _reminderLogRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.reminderLog,
+    aliasName: 'reminders__id__reminder_log__reminder_id',
+  );
+
+  $$ReminderLogTableProcessedTableManager get reminderLogRefs {
+    final manager = $$ReminderLogTableTableManager(
+      $_db,
+      $_db.reminderLog,
+    ).filter((f) => f.reminderId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_reminderLogRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$RemindersTableFilterComposer
@@ -4368,6 +4847,11 @@ class $$RemindersTableFilterComposer
 
   ColumnFilters<DateTime> get doneAt => $composableBuilder(
     column: $table.doneAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pausedAt => $composableBuilder(
+    column: $table.pausedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4421,6 +4905,31 @@ class $$RemindersTableFilterComposer
     );
     return composer;
   }
+
+  Expression<bool> reminderLogRefs(
+    Expression<bool> Function($$ReminderLogTableFilterComposer f) f,
+  ) {
+    final $$ReminderLogTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminderLog,
+      getReferencedColumn: (t) => t.reminderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReminderLogTableFilterComposer(
+            $db: $db,
+            $table: $db.reminderLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RemindersTableOrderingComposer
@@ -4459,6 +4968,11 @@ class $$RemindersTableOrderingComposer
 
   ColumnOrderings<DateTime> get doneAt => $composableBuilder(
     column: $table.doneAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pausedAt => $composableBuilder(
+    column: $table.pausedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -4543,6 +5057,9 @@ class $$RemindersTableAnnotationComposer
   GeneratedColumn<DateTime> get doneAt =>
       $composableBuilder(column: $table.doneAt, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get pausedAt =>
+      $composableBuilder(column: $table.pausedAt, builder: (column) => column);
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -4591,6 +5108,31 @@ class $$RemindersTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> reminderLogRefs<T extends Object>(
+    Expression<T> Function($$ReminderLogTableAnnotationComposer a) f,
+  ) {
+    final $$ReminderLogTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminderLog,
+      getReferencedColumn: (t) => t.reminderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReminderLogTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reminderLog,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RemindersTableTableManager
@@ -4606,7 +5148,11 @@ class $$RemindersTableTableManager
           $$RemindersTableUpdateCompanionBuilder,
           (ReminderRow, $$RemindersTableReferences),
           ReminderRow,
-          PrefetchHooks Function({bool unitId, bool documentId})
+          PrefetchHooks Function({
+            bool unitId,
+            bool documentId,
+            bool reminderLogRefs,
+          })
         > {
   $$RemindersTableTableManager(_$AppDatabase db, $RemindersTable table)
     : super(
@@ -4629,6 +5175,7 @@ class $$RemindersTableTableManager
                 Value<int?> repeatMonths = const Value.absent(),
                 Value<int> leadDays = const Value.absent(),
                 Value<DateTime?> doneAt = const Value.absent(),
+                Value<DateTime?> pausedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RemindersCompanion(
@@ -4640,6 +5187,7 @@ class $$RemindersTableTableManager
                 repeatMonths: repeatMonths,
                 leadDays: leadDays,
                 doneAt: doneAt,
+                pausedAt: pausedAt,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -4653,6 +5201,7 @@ class $$RemindersTableTableManager
                 Value<int?> repeatMonths = const Value.absent(),
                 Value<int> leadDays = const Value.absent(),
                 Value<DateTime?> doneAt = const Value.absent(),
+                Value<DateTime?> pausedAt = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => RemindersCompanion.insert(
@@ -4664,6 +5213,7 @@ class $$RemindersTableTableManager
                 repeatMonths: repeatMonths,
                 leadDays: leadDays,
                 doneAt: doneAt,
+                pausedAt: pausedAt,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -4675,7 +5225,384 @@ class $$RemindersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({unitId = false, documentId = false}) {
+          prefetchHooksCallback:
+              ({unitId = false, documentId = false, reminderLogRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (reminderLogRefs) db.reminderLog,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (unitId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.unitId,
+                                    referencedTable: $$RemindersTableReferences
+                                        ._unitIdTable(db),
+                                    referencedColumn: $$RemindersTableReferences
+                                        ._unitIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (documentId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.documentId,
+                                    referencedTable: $$RemindersTableReferences
+                                        ._documentIdTable(db),
+                                    referencedColumn: $$RemindersTableReferences
+                                        ._documentIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (reminderLogRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ReminderRow,
+                          $RemindersTable,
+                          ReminderLogRow,
+                          $ReminderLogTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RemindersTableReferences
+                              ._reminderLogRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RemindersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).reminderLogRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'reminder_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$RemindersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RemindersTable,
+      ReminderRow,
+      $$RemindersTableFilterComposer,
+      $$RemindersTableOrderingComposer,
+      $$RemindersTableAnnotationComposer,
+      $$RemindersTableCreateCompanionBuilder,
+      $$RemindersTableUpdateCompanionBuilder,
+      (ReminderRow, $$RemindersTableReferences),
+      ReminderRow,
+      PrefetchHooks Function({
+        bool unitId,
+        bool documentId,
+        bool reminderLogRefs,
+      })
+    >;
+typedef $$ReminderLogTableCreateCompanionBuilder =
+    ReminderLogCompanion Function({
+      required String id,
+      required String reminderId,
+      required String kind,
+      required DateTime dueOn,
+      required DateTime at,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+typedef $$ReminderLogTableUpdateCompanionBuilder =
+    ReminderLogCompanion Function({
+      Value<String> id,
+      Value<String> reminderId,
+      Value<String> kind,
+      Value<DateTime> dueOn,
+      Value<DateTime> at,
+      Value<String?> note,
+      Value<int> rowid,
+    });
+
+final class $$ReminderLogTableReferences
+    extends BaseReferences<_$AppDatabase, $ReminderLogTable, ReminderLogRow> {
+  $$ReminderLogTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RemindersTable _reminderIdTable(_$AppDatabase db) =>
+      db.reminders.createAlias('reminder_log__reminder_id__reminders__id');
+
+  $$RemindersTableProcessedTableManager get reminderId {
+    final $_column = $_itemColumn<String>('reminder_id')!;
+
+    final manager = $$RemindersTableTableManager(
+      $_db,
+      $_db.reminders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_reminderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReminderLogTableFilterComposer
+    extends Composer<_$AppDatabase, $ReminderLogTable> {
+  $$ReminderLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dueOn => $composableBuilder(
+    column: $table.dueOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RemindersTableFilterComposer get reminderId {
+    final $$RemindersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reminderId,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableFilterComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReminderLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReminderLogTable> {
+  $$ReminderLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dueOn => $composableBuilder(
+    column: $table.dueOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RemindersTableOrderingComposer get reminderId {
+    final $$RemindersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reminderId,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableOrderingComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReminderLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReminderLogTable> {
+  $$ReminderLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dueOn =>
+      $composableBuilder(column: $table.dueOn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  $$RemindersTableAnnotationComposer get reminderId {
+    final $$RemindersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reminderId,
+      referencedTable: $db.reminders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RemindersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reminders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReminderLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReminderLogTable,
+          ReminderLogRow,
+          $$ReminderLogTableFilterComposer,
+          $$ReminderLogTableOrderingComposer,
+          $$ReminderLogTableAnnotationComposer,
+          $$ReminderLogTableCreateCompanionBuilder,
+          $$ReminderLogTableUpdateCompanionBuilder,
+          (ReminderLogRow, $$ReminderLogTableReferences),
+          ReminderLogRow,
+          PrefetchHooks Function({bool reminderId})
+        > {
+  $$ReminderLogTableTableManager(_$AppDatabase db, $ReminderLogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReminderLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReminderLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReminderLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> reminderId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<DateTime> dueOn = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderLogCompanion(
+                id: id,
+                reminderId: reminderId,
+                kind: kind,
+                dueOn: dueOn,
+                at: at,
+                note: note,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String reminderId,
+                required String kind,
+                required DateTime dueOn,
+                required DateTime at,
+                Value<String?> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderLogCompanion.insert(
+                id: id,
+                reminderId: reminderId,
+                kind: kind,
+                dueOn: dueOn,
+                at: at,
+                note: note,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReminderLogTable, ReminderLogRow>(table),
+                  $$ReminderLogTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({reminderId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -4695,28 +5622,15 @@ class $$RemindersTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (unitId) {
+                    if (reminderId) {
                       state =
                           state.withJoin(
                                 currentTable: table,
-                                currentColumn: table.unitId,
-                                referencedTable: $$RemindersTableReferences
-                                    ._unitIdTable(db),
-                                referencedColumn: $$RemindersTableReferences
-                                    ._unitIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
-                    if (documentId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.documentId,
-                                referencedTable: $$RemindersTableReferences
-                                    ._documentIdTable(db),
-                                referencedColumn: $$RemindersTableReferences
-                                    ._documentIdTable(db)
+                                currentColumn: table.reminderId,
+                                referencedTable: $$ReminderLogTableReferences
+                                    ._reminderIdTable(db),
+                                referencedColumn: $$ReminderLogTableReferences
+                                    ._reminderIdTable(db)
                                     .id,
                               )
                               as T;
@@ -4733,19 +5647,19 @@ class $$RemindersTableTableManager
       );
 }
 
-typedef $$RemindersTableProcessedTableManager =
+typedef $$ReminderLogTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $RemindersTable,
-      ReminderRow,
-      $$RemindersTableFilterComposer,
-      $$RemindersTableOrderingComposer,
-      $$RemindersTableAnnotationComposer,
-      $$RemindersTableCreateCompanionBuilder,
-      $$RemindersTableUpdateCompanionBuilder,
-      (ReminderRow, $$RemindersTableReferences),
-      ReminderRow,
-      PrefetchHooks Function({bool unitId, bool documentId})
+      $ReminderLogTable,
+      ReminderLogRow,
+      $$ReminderLogTableFilterComposer,
+      $$ReminderLogTableOrderingComposer,
+      $$ReminderLogTableAnnotationComposer,
+      $$ReminderLogTableCreateCompanionBuilder,
+      $$ReminderLogTableUpdateCompanionBuilder,
+      (ReminderLogRow, $$ReminderLogTableReferences),
+      ReminderLogRow,
+      PrefetchHooks Function({bool reminderId})
     >;
 
 class $AppDatabaseManager {
@@ -4761,4 +5675,6 @@ class $AppDatabaseManager {
       $$ContactsTableTableManager(_db, _db.contacts);
   $$RemindersTableTableManager get reminders =>
       $$RemindersTableTableManager(_db, _db.reminders);
+  $$ReminderLogTableTableManager get reminderLog =>
+      $$ReminderLogTableTableManager(_db, _db.reminderLog);
 }

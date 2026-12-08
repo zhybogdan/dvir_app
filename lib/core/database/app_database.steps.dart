@@ -14,11 +14,13 @@ final class Schema2 extends i0.VersionedSchema {
     documents,
     contacts,
     reminders,
+    reminderLog,
     unitsParent,
     unitAttributesUnit,
     documentsUnit,
     contactsUnit,
     remindersUnit,
+    reminderLogReminder,
   ];
   late final Shape0 units = Shape0(
     source: i0.VersionedTable(
@@ -103,7 +105,26 @@ final class Schema2 extends i0.VersionedSchema {
         _column_21,
         _column_22,
         _column_23,
+        _column_24,
         _column_11,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 reminderLog = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'reminder_log',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_0,
+        _column_25,
+        _column_26,
+        _column_20,
+        _column_27,
+        _column_28,
       ],
       attachedDatabase: database,
     ),
@@ -128,6 +149,10 @@ final class Schema2 extends i0.VersionedSchema {
   final i1.Index remindersUnit = i1.Index(
     'reminders_unit',
     'CREATE INDEX reminders_unit ON reminders (unit_id, due_on)',
+  );
+  final i1.Index reminderLogReminder = i1.Index(
+    'reminder_log_reminder',
+    'CREATE INDEX reminder_log_reminder ON reminder_log (reminder_id, at)',
   );
 }
 
@@ -374,6 +399,8 @@ class Shape4 extends i0.VersionedTable {
       columnsByName['lead_days']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<String> get doneAt =>
       columnsByName['done_at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get pausedAt =>
+      columnsByName['paused_at']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<String> get createdAt =>
       columnsByName['created_at']! as i1.GeneratedColumn<String>;
 }
@@ -414,6 +441,63 @@ i1.GeneratedColumn<int> _column_22(String aliasedName) =>
 i1.GeneratedColumn<String> _column_23(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'done_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<String> _column_24(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'paused_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+class Shape5 extends i0.VersionedTable {
+  Shape5({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get reminderId =>
+      columnsByName['reminder_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get kind =>
+      columnsByName['kind']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get dueOn =>
+      columnsByName['due_on']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get at =>
+      columnsByName['at']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get note =>
+      columnsByName['note']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_25(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'reminder_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL REFERENCES reminders(id)ON DELETE CASCADE',
+    );
+i1.GeneratedColumn<String> _column_26(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'kind',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_27(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'at',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_28(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'note',
       aliasedName,
       true,
       type: i1.DriftSqlType.string,
