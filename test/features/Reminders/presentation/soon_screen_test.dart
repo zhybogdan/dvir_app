@@ -96,6 +96,20 @@ void main() {
     expect(find.text('Будинок · ${dueOn.asShortDate}'), findsOneWidget);
   });
 
+  testWidgets('an object inside another is named with it', (tester) async {
+    final dueOn = _day(90);
+    await _pump(tester, [
+      _row('r1', 'Котел', 'Котельня', dueOn).copyWith(parentLabel: 'Будинок'),
+      _row('r2', 'Фільтр', 'Котельня', dueOn).copyWith(parentLabel: 'Дача'),
+    ]);
+
+    expect(
+      find.text('Будинок › Котельня · ${dueOn.asShortDate}'),
+      findsOneWidget,
+    );
+    expect(find.text('Дача › Котельня · ${dueOn.asShortDate}'), findsOneWidget);
+  });
+
   testWidgets('the menu leads to the object', (tester) async {
     await _pump(tester, [_row('r2', 'Ворота', 'Гараж', _day(5))]);
 

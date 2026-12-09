@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ObjectReminder {
 
- ScopeRef get scope; String get objectLabel; Reminder get reminder;
+ ScopeRef get scope; String get objectLabel; Reminder get reminder; String? get parentLabel;
 /// Create a copy of ObjectReminder
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ObjectReminderCopyWith<ObjectReminder> get copyWith => _$ObjectReminderCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as ObjectReminder;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObjectReminder&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&(identical(other.objectLabel, _this.objectLabel) || other.objectLabel == _this.objectLabel)&&(identical(other.reminder, _this.reminder) || other.reminder == _this.reminder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ObjectReminder&&(identical(other.scope, _this.scope) || other.scope == _this.scope)&&(identical(other.objectLabel, _this.objectLabel) || other.objectLabel == _this.objectLabel)&&(identical(other.reminder, _this.reminder) || other.reminder == _this.reminder)&&(identical(other.parentLabel, _this.parentLabel) || other.parentLabel == _this.parentLabel));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ObjectReminder;
-  return Object.hash(runtimeType,_this.scope,_this.objectLabel,_this.reminder);
+  return Object.hash(runtimeType,_this.scope,_this.objectLabel,_this.reminder,_this.parentLabel);
 }
 
 @override
 String toString() {
   final _this = this as ObjectReminder;
-  return 'ObjectReminder(scope: ${_this.scope}, objectLabel: ${_this.objectLabel}, reminder: ${_this.reminder})';
+  return 'ObjectReminder(scope: ${_this.scope}, objectLabel: ${_this.objectLabel}, reminder: ${_this.reminder}, parentLabel: ${_this.parentLabel})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ObjectReminderCopyWith<$Res>  {
   factory $ObjectReminderCopyWith(ObjectReminder value, $Res Function(ObjectReminder) _then) = _$ObjectReminderCopyWithImpl;
 @useResult
 $Res call({
- ScopeRef scope, String objectLabel, Reminder reminder
+ ScopeRef scope, String objectLabel, Reminder reminder, String? parentLabel
 });
 
 
@@ -68,12 +68,13 @@ class _$ObjectReminderCopyWithImpl<$Res>
 
 /// Create a copy of ObjectReminder
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? scope = null,Object? objectLabel = null,Object? reminder = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? scope = null,Object? objectLabel = null,Object? reminder = null,Object? parentLabel = freezed,}) {
   return _then(ObjectReminder(
 scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
 as ScopeRef,objectLabel: null == objectLabel ? _self.objectLabel : objectLabel // ignore: cast_nullable_to_non_nullable
 as String,reminder: null == reminder ? _self.reminder : reminder // ignore: cast_nullable_to_non_nullable
-as Reminder,
+as Reminder,parentLabel: freezed == parentLabel ? _self.parentLabel : parentLabel // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of ObjectReminder
@@ -176,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScopeRef scope,  String objectLabel,  Reminder reminder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScopeRef scope,  String objectLabel,  Reminder reminder,  String? parentLabel)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ObjectReminder() when $default != null:
-return $default(_that.scope,_that.objectLabel,_that.reminder);case _:
+return $default(_that.scope,_that.objectLabel,_that.reminder,_that.parentLabel);case _:
   return orElse();
 
 }
@@ -197,10 +198,10 @@ return $default(_that.scope,_that.objectLabel,_that.reminder);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScopeRef scope,  String objectLabel,  Reminder reminder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScopeRef scope,  String objectLabel,  Reminder reminder,  String? parentLabel)  $default,) {final _that = this;
 switch (_that) {
 case _ObjectReminder():
-return $default(_that.scope,_that.objectLabel,_that.reminder);case _:
+return $default(_that.scope,_that.objectLabel,_that.reminder,_that.parentLabel);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,10 +218,10 @@ return $default(_that.scope,_that.objectLabel,_that.reminder);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScopeRef scope,  String objectLabel,  Reminder reminder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScopeRef scope,  String objectLabel,  Reminder reminder,  String? parentLabel)?  $default,) {final _that = this;
 switch (_that) {
 case _ObjectReminder() when $default != null:
-return $default(_that.scope,_that.objectLabel,_that.reminder);case _:
+return $default(_that.scope,_that.objectLabel,_that.reminder,_that.parentLabel);case _:
   return null;
 
 }
@@ -232,12 +233,13 @@ return $default(_that.scope,_that.objectLabel,_that.reminder);case _:
 
 
 class _ObjectReminder implements ObjectReminder {
-  const _ObjectReminder({required this.scope, required this.objectLabel, required this.reminder});
+  const _ObjectReminder({required this.scope, required this.objectLabel, required this.reminder, this.parentLabel});
   
 
 @override final  ScopeRef scope;
 @override final  String objectLabel;
 @override final  Reminder reminder;
+@override final  String? parentLabel;
 
 /// Create a copy of ObjectReminder
 /// with the given fields replaced by the non-null parameter values.
@@ -249,18 +251,18 @@ _$ObjectReminderCopyWith<_ObjectReminder> get copyWith => __$ObjectReminderCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObjectReminder&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.objectLabel, objectLabel) || other.objectLabel == objectLabel)&&(identical(other.reminder, reminder) || other.reminder == reminder));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ObjectReminder&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.objectLabel, objectLabel) || other.objectLabel == objectLabel)&&(identical(other.reminder, reminder) || other.reminder == reminder)&&(identical(other.parentLabel, parentLabel) || other.parentLabel == parentLabel));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,scope,objectLabel,reminder);
+    return Object.hash(runtimeType,scope,objectLabel,reminder,parentLabel);
 }
 
 @override
 String toString() {
-    return 'ObjectReminder(scope: $scope, objectLabel: $objectLabel, reminder: $reminder)';
+    return 'ObjectReminder(scope: $scope, objectLabel: $objectLabel, reminder: $reminder, parentLabel: $parentLabel)';
 }
 
 
@@ -271,7 +273,7 @@ abstract mixin class _$ObjectReminderCopyWith<$Res> implements $ObjectReminderCo
   factory _$ObjectReminderCopyWith(_ObjectReminder value, $Res Function(_ObjectReminder) _then) = __$ObjectReminderCopyWithImpl;
 @override @useResult
 $Res call({
- ScopeRef scope, String objectLabel, Reminder reminder
+ ScopeRef scope, String objectLabel, Reminder reminder, String? parentLabel
 });
 
 
@@ -288,12 +290,13 @@ class __$ObjectReminderCopyWithImpl<$Res>
 
 /// Create a copy of ObjectReminder
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? scope = null,Object? objectLabel = null,Object? reminder = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? scope = null,Object? objectLabel = null,Object? reminder = null,Object? parentLabel = freezed,}) {
   return _then(_ObjectReminder(
 scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
 as ScopeRef,objectLabel: null == objectLabel ? _self.objectLabel : objectLabel // ignore: cast_nullable_to_non_nullable
 as String,reminder: null == reminder ? _self.reminder : reminder // ignore: cast_nullable_to_non_nullable
-as Reminder,
+as Reminder,parentLabel: freezed == parentLabel ? _self.parentLabel : parentLabel // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

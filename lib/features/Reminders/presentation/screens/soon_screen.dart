@@ -131,12 +131,17 @@ class _Row extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = this.item;
+    final parentLabel = item.parentLabel;
 
     return ReminderTile(
       scope: item.scope,
       reminder: item.reminder,
       canEdit: ref.watch(isUnitKeeperProvider(item.scope.id)),
-      objectLabel: item.objectLabel,
+      // A path, not another «·»: the row already joins object, date and
+      // repeat with those.
+      objectLabel: parentLabel == null
+          ? item.objectLabel
+          : '$parentLabel › ${item.objectLabel}',
     );
   }
 }

@@ -365,6 +365,10 @@ void main() {
         [('Котельня', 'Котел'), ('Гараж', 'Ворота'), ('Будинок', 'Страховка')],
       );
       expect(open.first.scope, boilerRoom);
+      expect(
+        [for (final one in open) one.parentLabel],
+        ['Будинок', null, null],
+      );
     });
 
     test('leaves out a closed one-off and a paused one', () async {

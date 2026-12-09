@@ -28,10 +28,14 @@ class LocalRemindersRepository implements RemindersRepository {
   );
 
   /// Every object on the device is the owner's, so nothing narrows this to a
-  /// scope: the join is only there to name the object.
+  /// scope: the joins are only there to name the object and what it is in.
+  /// Only the object directly above: a room in a house on a plot reads as
+  /// «Будинок › Котельня», which tells two houses apart; the plot would make
+  /// every row longer to tell apart two plots that hold the same names.
   @override
   Future<List<ObjectReminder>> openReminders() async {
     final units = _database.units;
+    final parents = _database.alias(_database.units, 'parent');
     final (query, lastDoneAt) = _select(
       (row) => row.doneAt.isNull() & row.pausedAt.isNull(),
       orderBy: [
@@ -41,6 +45,7 @@ class LocalRemindersRepository implements RemindersRepository {
     );
     query.join([
       innerJoin(units, units.id.equalsExp(_database.reminders.unitId)),
+      leftOuterJoin(parents, parents.id.equalsExp(units.parentId)),
     ]);
 
     final rows = await query.get();
@@ -50,6 +55,7 @@ class LocalRemindersRepository implements RemindersRepository {
         ObjectReminder(
           scope: ScopeRef.unit(row.readTable(units).id),
           objectLabel: row.readTable(units).label,
+          parentLabel: row.readTableOrNull(parents)?.label,
           reminder: _fromRow(row, lastDoneAt),
         ),
     ];
