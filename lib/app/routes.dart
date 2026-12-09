@@ -47,6 +47,8 @@ abstract final class AppRoutes {
   /// Every date it keeps, the closed ones too.
   static const String unitReminders = '/unit/:unitId/reminders';
 
+  static const String soon = '/soon';
+
   static String unitPath(String unitId) => '/unit/$unitId';
   static String unitEditPath(String unitId) => '/unit/$unitId/edit';
   static String unitAddPath(String unitId) => '/unit/$unitId/add';

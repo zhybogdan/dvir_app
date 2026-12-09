@@ -1193,6 +1193,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get reminderPaused => 'На паузі';
 
   @override
+  String get reminderOpenObject => 'Відкрити об’єкт';
+
+  @override
+  String get remindersOverdue => 'Прострочено';
+
+  @override
+  String get remindersSoon => 'Скоро';
+
+  @override
+  String get remindersLater => 'Пізніше';
+
+  @override
+  String get remindersAheadEmpty =>
+      'Попереду жодної дати. Нагадування додають на сторінці об’єкта.';
+
+  @override
   String reminderLastDone(String date) {
     return 'Востаннє $date';
   }

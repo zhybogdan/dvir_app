@@ -703,6 +703,11 @@
   "reminderPause": "Призупинити",
   "reminderResume": "Відновити",
   "reminderPaused": "На паузі",
+  "reminderOpenObject": "Відкрити об’єкт",
+  "remindersOverdue": "Прострочено",
+  "remindersSoon": "Скоро",
+  "remindersLater": "Пізніше",
+  "remindersAheadEmpty": "Попереду жодної дати. Нагадування додають на сторінці об’єкта.",
   "reminderLastDone": "Востаннє {date}",
   "@reminderLastDone": {
     "placeholders": {
