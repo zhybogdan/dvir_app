@@ -705,6 +705,7 @@
   "reminderPaused": "На паузі",
   "reminderOpenObject": "Відкрити об’єкт",
   "remindAboutDocument": "Нагадати про термін",
+  "reminderOpenDocument": "Відкрити документ",
   "reminderSetOn": "Нагадування на {date} збережено",
   "@reminderSetOn": {
     "placeholders": {

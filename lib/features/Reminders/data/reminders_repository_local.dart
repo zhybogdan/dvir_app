@@ -220,7 +220,8 @@ class LocalRemindersRepository implements RemindersRepository {
   }
 
   /// Reminders with [Reminder.lastDoneAt] beside them — the latest «Виконано»
-  /// of each, found by `max` over the same sortable ISO text.
+  /// of each, found by `max` over the same sortable ISO text — and with
+  /// [Reminder.documentTitle], by a left join: most reminders have no paper.
   ///
   /// The column is handed back with the query because a row is read by that
   /// very expression, not by an equal one built again.
@@ -242,15 +243,22 @@ class LocalRemindersRepository implements RemindersRepository {
         (_database.select(reminders)
               ..where(where)
               ..orderBy(orderBy))
-            .addColumns([lastDoneAt]);
+            .addColumns([lastDoneAt])
+          ..join([
+            leftOuterJoin(
+              _database.documents,
+              _database.documents.id.equalsExp(reminders.documentId),
+            ),
+          ]);
 
     return (query, lastDoneAt);
   }
 
   Reminder _fromRow(TypedResult row, Expression<DateTime> lastDoneAt) =>
-      _toReminder(
-        row.readTable(_database.reminders),
-      ).copyWith(lastDoneAt: row.read(lastDoneAt));
+      _toReminder(row.readTable(_database.reminders)).copyWith(
+        lastDoneAt: row.read(lastDoneAt),
+        documentTitle: row.readTableOrNull(_database.documents)?.title,
+      );
 
   Future<ReminderLogEntry?> _lastLogOf(String reminderId) async {
     final row =

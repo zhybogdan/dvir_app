@@ -332,6 +332,58 @@ void main() {
     expect(await repository.remindersOf(scope), isEmpty);
   });
 
+  group('the paper a reminder was set from', () {
+    Future<void> addPaper(String id, String title) => database
+        .into(database.documents)
+        .insert(
+          DocumentsCompanion.insert(
+            id: id,
+            unitId: scope.unitId,
+            title: title,
+            storagePath: '${scope.unitId}/$id.pdf',
+            createdAt: DateTime.utc(2026, 11, 2),
+          ),
+        );
+
+    test('is named with the reminder', () async {
+      await addPaper('d1', 'Поліс КАСКО');
+      await repository.addReminder(
+        scope: scope,
+        title: 'Страховка',
+        dueOn: DateTime(2027, 3, 15),
+        documentId: 'd1',
+      );
+      await add('Котел', DateTime(2027, 5, 1));
+
+      final [insurance, boiler] = await repository.remindersOf(scope);
+
+      expect(insurance.documentTitle, 'Поліс КАСКО');
+      expect(boiler.documentTitle, isNull);
+      expect(
+        (await repository.openReminders()).first.reminder.documentTitle,
+        'Поліс КАСКО',
+      );
+    });
+
+    test('goes from the reminder when the paper is deleted', () async {
+      await addPaper('d1', 'Поліс КАСКО');
+      await repository.addReminder(
+        scope: scope,
+        title: 'Страховка',
+        dueOn: DateTime(2027, 3, 15),
+        documentId: 'd1',
+      );
+
+      await (database.delete(
+        database.documents,
+      )..where((row) => row.id.equals('d1'))).go();
+
+      final insurance = (await repository.remindersOf(scope)).single;
+      expect(insurance.documentId, isNull);
+      expect(insurance.documentTitle, isNull);
+    });
+  });
+
   group('openReminders', () {
     late ScopeRef garage;
     late ScopeRef boilerRoom;

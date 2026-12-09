@@ -1,8 +1,8 @@
 import 'package:dvir/app/icons.dart';
 import 'package:dvir/app/routes.dart';
-import 'package:dvir/core/error/failure_l10n.dart';
 import 'package:dvir/core/extensions/async_value_x.dart';
 import 'package:dvir/core/extensions/date_time_x.dart';
+import 'package:dvir/core/extensions/widget_ref_x.dart';
 import 'package:dvir/core/notifications/toast_controller.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
@@ -59,27 +59,22 @@ class RemindersSection extends ConsumerWidget {
   /// «Нагадати про термін» on a document: the sheet starts from its name, and
   /// the reminder keeps a link to it.
   ///
-  /// Nothing on a papers screen listens to the reminder actions, and without
-  /// a listener they are disposed while the sheet is still open — the date
-  /// lost without a word. So this keeps them for itself until it is done, and
-  /// says what happened: the list the reminder went to is not on screen.
+  /// Nothing on a papers screen listens to the reminder actions, so they are
+  /// held for the length of it; and the list the reminder went to is not on
+  /// screen, so a toast says where it went.
   static Future<void> addFromDocument(
     BuildContext context,
     WidgetRef ref, {
     required ScopeRef scope,
     required String documentId,
     required String title,
-  }) async {
+  }) {
     final l10n = AppLocalizations.of(context);
     final provider = reminderActionsProvider(scope);
     final toasts = ref.read(toastControllerProvider.notifier);
-    final subscription = ref.listenManual(provider, (previous, next) {
-      if (next case AsyncError(:final error)) {
-        toasts.error(errorMessage(error, l10n));
-      }
-    });
 
-    try {
+    return ref.holding(context, provider, () async {
+      // Read once the hold is in place, and before the first await.
       final actions = ref.read(provider.notifier);
       final draft = await ReminderSheet.open(context, title: title);
       if (draft == null) return;
@@ -92,9 +87,7 @@ class RemindersSection extends ConsumerWidget {
         documentId: documentId,
       );
       if (added) toasts.success(l10n.reminderSetOn(draft.dueOn.asShortDate));
-    } finally {
-      subscription.close();
-    }
+    });
   }
 
   @override

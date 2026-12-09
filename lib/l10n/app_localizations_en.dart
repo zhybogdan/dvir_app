@@ -1186,6 +1186,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindAboutDocument => 'Remind me of a date';
 
   @override
+  String get reminderOpenDocument => 'Open document';
+
+  @override
   String reminderSetOn(String date) {
     return 'Reminder for $date saved';
   }

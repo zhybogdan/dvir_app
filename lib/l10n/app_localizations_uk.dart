@@ -1199,6 +1199,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get remindAboutDocument => 'Нагадати про термін';
 
   @override
+  String get reminderOpenDocument => 'Відкрити документ';
+
+  @override
   String reminderSetOn(String date) {
     return 'Нагадування на $date збережено';
   }

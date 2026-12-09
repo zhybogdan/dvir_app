@@ -3,7 +3,9 @@ import 'package:dvir/app/routes.dart';
 import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/build_context_x.dart';
 import 'package:dvir/core/extensions/date_time_x.dart';
+import 'package:dvir/core/extensions/widget_ref_x.dart';
 import 'package:dvir/core/notifications/toast_controller.dart';
+import 'package:dvir/features/Documents/application/documents_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
 import 'package:dvir/features/Reminders/application/today_controller.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
@@ -57,6 +59,7 @@ class ReminderTile extends ConsumerWidget {
     final scheme = context.colorScheme;
     final repeat = reminder.repeatMonths;
     final lastDoneAt = reminder.lastDoneAt;
+    final documentTitle = reminder.documentTitle;
     final when = [
       ?objectLabel,
       reminder.dueOn.asShortDate,
@@ -110,6 +113,27 @@ class ReminderTile extends ConsumerWidget {
                       style: context.textTheme.labelSmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
+                    ),
+                  if (documentTitle != null)
+                    Row(
+                      spacing: AppSpacing.xs,
+                      children: [
+                        Icon(
+                          AppIcons.documentGeneric,
+                          size: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        Flexible(
+                          child: Text(
+                            documentTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),
@@ -305,6 +329,12 @@ class ReminderTile extends ConsumerWidget {
           reminder: reminder,
         ),
       ),
+      if (reminder.documentId case final documentId?)
+        DvMenuItem(
+          label: l10n.reminderOpenDocument,
+          icon: AppIcons.documentGeneric,
+          onSelected: () => _openDocument(context, ref, scope, documentId),
+        ),
       if (scope case UnitScope(:final id) when leadsToObject)
         DvMenuItem(
           label: l10n.reminderOpenObject,
@@ -318,6 +348,30 @@ class ReminderTile extends ConsumerWidget {
         isDestructive: true,
       ),
     ];
+  }
+
+  /// Opens the paper a reminder was set from, as its own row would.
+  ///
+  /// The row knows only the paper's id, so the paper is found in its
+  /// object's list — the same scope, since a reminder is set on the object
+  /// that holds the paper. The papers' actions are borrowed: nothing on a
+  /// list of dates listens to them.
+  static Future<void> _openDocument(
+    BuildContext context,
+    WidgetRef ref,
+    ScopeRef scope,
+    String documentId,
+  ) {
+    final provider = documentActionsProvider(scope);
+
+    return ref.holding(context, provider, () async {
+      final actions = ref.read(provider.notifier);
+      final documents = await ref.read(documentsProvider(scope).future);
+      final document = documents.where((one) => one.id == documentId);
+      if (document.isEmpty) return;
+
+      await actions.open(document.first);
+    });
   }
 }
 

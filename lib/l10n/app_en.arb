@@ -352,6 +352,7 @@
   "reminderPaused": "Paused",
   "reminderOpenObject": "Open place",
   "remindAboutDocument": "Remind me of a date",
+  "reminderOpenDocument": "Open document",
   "reminderSetOn": "Reminder for {date} saved",
   "@reminderSetOn": {
     "placeholders": {
