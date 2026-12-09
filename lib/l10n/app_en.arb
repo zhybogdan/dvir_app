@@ -351,6 +351,13 @@
   "reminderResume": "Resume",
   "reminderPaused": "Paused",
   "reminderOpenObject": "Open place",
+  "remindAboutDocument": "Remind me of a date",
+  "reminderSetOn": "Reminder for {date} saved",
+  "@reminderSetOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "dueOverdueCount": "{count} overdue",
   "@dueOverdueCount": {
     "placeholders": {

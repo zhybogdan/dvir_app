@@ -2113,6 +2113,18 @@ abstract class AppLocalizations {
   /// **'Відкрити об’єкт'**
   String get reminderOpenObject;
 
+  /// No description provided for @remindAboutDocument.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадати про термін'**
+  String get remindAboutDocument;
+
+  /// No description provided for @reminderSetOn.
+  ///
+  /// In uk, this message translates to:
+  /// **'Нагадування на {date} збережено'**
+  String reminderSetOn(String date);
+
   /// No description provided for @dueOverdueCount.
   ///
   /// In uk, this message translates to:

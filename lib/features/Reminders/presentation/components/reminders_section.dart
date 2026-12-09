@@ -1,6 +1,9 @@
 import 'package:dvir/app/icons.dart';
 import 'package:dvir/app/routes.dart';
+import 'package:dvir/core/error/failure_l10n.dart';
 import 'package:dvir/core/extensions/async_value_x.dart';
+import 'package:dvir/core/extensions/date_time_x.dart';
+import 'package:dvir/core/notifications/toast_controller.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
@@ -51,6 +54,47 @@ class RemindersSection extends ConsumerWidget {
       repeatMonths: draft.repeatMonths,
       leadDays: draft.leadDays,
     );
+  }
+
+  /// «Нагадати про термін» on a document: the sheet starts from its name, and
+  /// the reminder keeps a link to it.
+  ///
+  /// Nothing on a papers screen listens to the reminder actions, and without
+  /// a listener they are disposed while the sheet is still open — the date
+  /// lost without a word. So this keeps them for itself until it is done, and
+  /// says what happened: the list the reminder went to is not on screen.
+  static Future<void> addFromDocument(
+    BuildContext context,
+    WidgetRef ref, {
+    required ScopeRef scope,
+    required String documentId,
+    required String title,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final provider = reminderActionsProvider(scope);
+    final toasts = ref.read(toastControllerProvider.notifier);
+    final subscription = ref.listenManual(provider, (previous, next) {
+      if (next case AsyncError(:final error)) {
+        toasts.error(errorMessage(error, l10n));
+      }
+    });
+
+    try {
+      final actions = ref.read(provider.notifier);
+      final draft = await ReminderSheet.open(context, title: title);
+      if (draft == null) return;
+
+      final added = await actions.add(
+        title: draft.title,
+        dueOn: draft.dueOn,
+        repeatMonths: draft.repeatMonths,
+        leadDays: draft.leadDays,
+        documentId: documentId,
+      );
+      if (added) toasts.success(l10n.reminderSetOn(draft.dueOn.asShortDate));
+    } finally {
+      subscription.close();
+    }
   }
 
   @override

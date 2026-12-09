@@ -5,6 +5,7 @@ import 'package:dvir/features/Documents/domain/models/document.dart';
 import 'package:dvir/features/Documents/presentation/components/document_thumbnail.dart';
 import 'package:dvir/features/Documents/presentation/components/document_title_sheet.dart';
 import 'package:dvir/features/Documents/presentation/document_l10n.dart';
+import 'package:dvir/features/Reminders/presentation/components/reminders_section.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Shared/presentation/dv_confirm_dialog.dart';
 import 'package:dvir/features/Shared/presentation/dv_icon_badge.dart';
@@ -70,7 +71,8 @@ class DocumentTile extends ConsumerWidget {
     );
   }
 
-  /// Sending the file, renaming it, or dropping it and the object behind it —
+  /// Sending the file, setting a reminder of its date, renaming it, or
+  /// dropping it and the object behind it —
   /// the items of its menu.
   ///
   /// Static so a paper drawn as a tile in the hub's row, which has no room for
@@ -117,6 +119,19 @@ class DocumentTile extends ConsumerWidget {
         label: l10n.shareDocument,
         icon: AppIcons.share,
         onSelected: () => actions.share(document),
+      ),
+      // A policy or a warranty is where the date is written, so this is where
+      // the reminder of it is asked for.
+      DvMenuItem(
+        label: l10n.remindAboutDocument,
+        icon: AppIcons.due,
+        onSelected: () => RemindersSection.addFromDocument(
+          context,
+          ref,
+          scope: scope,
+          documentId: document.id,
+          title: document.title,
+        ),
       ),
       DvMenuItem(
         label: l10n.editDocument,
