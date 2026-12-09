@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:dvir/core/database/app_database.dart';
 import 'package:dvir/core/database/local_scope.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
+import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
@@ -25,6 +26,34 @@ class LocalRemindersRepository implements RemindersRepository {
       (row) => OrderingTerm.asc(row.createdAt),
     ],
   );
+
+  /// Every object on the device is the owner's, so nothing narrows this to a
+  /// scope: the join is only there to name the object.
+  @override
+  Future<List<ObjectReminder>> openReminders() async {
+    final units = _database.units;
+    final (query, lastDoneAt) = _select(
+      (row) => row.doneAt.isNull() & row.pausedAt.isNull(),
+      orderBy: [
+        (row) => OrderingTerm.asc(row.dueOn),
+        (row) => OrderingTerm.asc(row.createdAt),
+      ],
+    );
+    query.join([
+      innerJoin(units, units.id.equalsExp(_database.reminders.unitId)),
+    ]);
+
+    final rows = await query.get();
+
+    return [
+      for (final row in rows)
+        ObjectReminder(
+          scope: ScopeRef.unit(row.readTable(units).id),
+          objectLabel: row.readTable(units).label,
+          reminder: _fromRow(row, lastDoneAt),
+        ),
+    ];
+  }
 
   @override
   Future<void> addReminder({
@@ -174,12 +203,25 @@ class LocalRemindersRepository implements RemindersRepository {
   Future<Reminder> _reminderById(String id) async =>
       (await _read((row) => row.id.equals(id))).single;
 
-  /// Reminders with [Reminder.lastDoneAt] beside them — the latest «Виконано»
-  /// of each, found by `max` over the same sortable ISO text.
   Future<List<Reminder>> _read(
     Expression<bool> Function($RemindersTable row) where, {
     List<OrderingTerm Function($RemindersTable row)> orderBy = const [],
   }) async {
+    final (query, lastDoneAt) = _select(where, orderBy: orderBy);
+    final rows = await query.get();
+
+    return [for (final row in rows) _fromRow(row, lastDoneAt)];
+  }
+
+  /// Reminders with [Reminder.lastDoneAt] beside them — the latest «Виконано»
+  /// of each, found by `max` over the same sortable ISO text.
+  ///
+  /// The column is handed back with the query because a row is read by that
+  /// very expression, not by an equal one built again.
+  (JoinedSelectStatement<HasResultSet, dynamic>, Expression<DateTime>) _select(
+    Expression<bool> Function($RemindersTable row) where, {
+    List<OrderingTerm Function($RemindersTable row)> orderBy = const [],
+  }) {
     final reminders = _database.reminders;
     final log = _database.reminderLog;
     final lastDoneAt = subqueryExpression<DateTime>(
@@ -190,21 +232,19 @@ class LocalRemindersRepository implements RemindersRepository {
               log.kind.equals(ReminderLogKind.done.name),
         ),
     );
-
-    final rows =
-        await (_database.select(reminders)
+    final query =
+        (_database.select(reminders)
               ..where(where)
               ..orderBy(orderBy))
-            .addColumns([lastDoneAt])
-            .get();
+            .addColumns([lastDoneAt]);
 
-    return [
-      for (final row in rows)
-        _toReminder(
-          row.readTable(reminders),
-        ).copyWith(lastDoneAt: row.read(lastDoneAt)),
-    ];
+    return (query, lastDoneAt);
   }
+
+  Reminder _fromRow(TypedResult row, Expression<DateTime> lastDoneAt) =>
+      _toReminder(
+        row.readTable(_database.reminders),
+      ).copyWith(lastDoneAt: row.read(lastDoneAt));
 
   Future<ReminderLogEntry?> _lastLogOf(String reminderId) async {
     final row =

@@ -112,6 +112,67 @@ final class RemindersFamily extends $Family
   String toString() => r'remindersProvider';
 }
 
+/// What is ahead in every object at once, for «Скоро» and the line on the
+/// home screen.
+///
+/// Kept alive because the home screen will watch it the whole session, and
+/// an action in any one object must reach it: [ReminderActions] does not yet
+/// invalidate it.
+
+@ProviderFor(openReminders)
+final openRemindersProvider = OpenRemindersProvider._();
+
+/// What is ahead in every object at once, for «Скоро» and the line on the
+/// home screen.
+///
+/// Kept alive because the home screen will watch it the whole session, and
+/// an action in any one object must reach it: [ReminderActions] does not yet
+/// invalidate it.
+
+final class OpenRemindersProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ObjectReminder>>,
+          List<ObjectReminder>,
+          FutureOr<List<ObjectReminder>>
+        >
+    with
+        $FutureModifier<List<ObjectReminder>>,
+        $FutureProvider<List<ObjectReminder>> {
+  /// What is ahead in every object at once, for «Скоро» and the line on the
+  /// home screen.
+  ///
+  /// Kept alive because the home screen will watch it the whole session, and
+  /// an action in any one object must reach it: [ReminderActions] does not yet
+  /// invalidate it.
+  OpenRemindersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'openRemindersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$openRemindersHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ObjectReminder>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ObjectReminder>> create(Ref ref) {
+    return openReminders(ref);
+  }
+}
+
+String _$openRemindersHash() => r'cd7c3a75be4dedb350ac822089c8b81dee8f6ecf';
+
 /// One reminder's history, latest first — read when its sheet opens and let
 /// go when it closes.
 

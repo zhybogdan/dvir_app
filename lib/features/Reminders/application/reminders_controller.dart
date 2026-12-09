@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dvir/core/riverpod/guarded_actions.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
+import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
@@ -18,6 +19,16 @@ part 'reminders_controller.g.dart';
 @Riverpod(keepAlive: true)
 Future<List<Reminder>> reminders(Ref ref, ScopeRef scope) =>
     ref.watch(remindersRepositoryProvider).remindersOf(scope);
+
+/// What is ahead in every object at once, for «Скоро» and the line on the
+/// home screen.
+///
+/// Kept alive because the home screen will watch it the whole session, and
+/// an action in any one object must reach it: [ReminderActions] does not yet
+/// invalidate it.
+@Riverpod(keepAlive: true)
+Future<List<ObjectReminder>> openReminders(Ref ref) =>
+    ref.watch(remindersRepositoryProvider).openReminders();
 
 /// One reminder's history, latest first — read when its sheet opens and let
 /// go when it closes.

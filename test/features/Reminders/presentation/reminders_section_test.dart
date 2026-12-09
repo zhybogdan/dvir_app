@@ -3,6 +3,7 @@ import 'package:dvir/core/config/app_locales.dart';
 import 'package:dvir/core/notifications/toast_controller.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
+import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
@@ -50,6 +51,9 @@ class _FakeRepository implements RemindersRepository {
   Future<void> deleteReminder(String id) async {}
 
   // Nothing on the hub reaches these yet.
+  @override
+  Future<List<ObjectReminder>> openReminders() => throw UnimplementedError();
+
   @override
   Future<Reminder> skipReminder(String id, DateTime now) =>
       throw UnimplementedError();
