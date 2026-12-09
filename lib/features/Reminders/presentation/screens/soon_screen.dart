@@ -3,6 +3,7 @@ import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/async_value_x.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/application/today_controller.dart';
 import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
 import 'package:dvir/features/Reminders/domain/types/reminder_status.dart';
@@ -83,15 +84,15 @@ class _SoonScreenState extends ConsumerState<SoonScreen> {
   }
 }
 
-class _Groups extends StatelessWidget {
+class _Groups extends ConsumerWidget {
   const _Groups({required this.reminders});
 
   final List<ObjectReminder> reminders;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
+    final now = ref.watch(todayProvider);
 
     // Read nearest first, so each group is already in order.
     List<ObjectReminder> withStatus(ReminderStatus status) => [
@@ -130,12 +131,17 @@ class _Row extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = this.item;
+    final parentLabel = item.parentLabel;
 
     return ReminderTile(
       scope: item.scope,
       reminder: item.reminder,
       canEdit: ref.watch(isUnitKeeperProvider(item.scope.id)),
-      objectLabel: item.objectLabel,
+      // A path, not another «·»: the row already joins object, date and
+      // repeat with those.
+      objectLabel: parentLabel == null
+          ? item.objectLabel
+          : '$parentLabel › ${item.objectLabel}',
     );
   }
 }

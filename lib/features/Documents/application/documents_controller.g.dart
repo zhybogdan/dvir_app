@@ -183,7 +183,7 @@ final class DocumentActionsProvider
   }
 }
 
-String _$documentActionsHash() => r'450abfcbb5635ba55e5a0b8e811b7d75822c33a2';
+String _$documentActionsHash() => r'de5b2b9363710103362b326795cd893de21fee87';
 
 /// Adding, renaming, removing and opening the files of one scope.
 ///

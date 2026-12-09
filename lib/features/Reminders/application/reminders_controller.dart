@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dvir/core/riverpod/guarded_actions.dart';
+import 'package:dvir/features/Reminders/application/today_controller.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
 import 'package:dvir/features/Reminders/domain/due_summary.dart';
 import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
@@ -39,7 +40,7 @@ Future<List<ObjectReminder>> openReminders(Ref ref) =>
 /// the connected build, which has no reminders at all, draws no line.
 @riverpod
 DueSummary? dueSummary(Ref ref) => switch (ref.watch(openRemindersProvider)) {
-  AsyncData(:final value) => DueSummary.of(value, DateTime.now()),
+  AsyncData(:final value) => DueSummary.of(value, ref.watch(todayProvider)),
   _ => null,
 };
 

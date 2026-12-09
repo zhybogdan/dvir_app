@@ -704,6 +704,14 @@
   "reminderResume": "Відновити",
   "reminderPaused": "На паузі",
   "reminderOpenObject": "Відкрити об’єкт",
+  "remindAboutDocument": "Нагадати про термін",
+  "reminderOpenDocument": "Відкрити документ",
+  "reminderSetOn": "Нагадування на {date} збережено",
+  "@reminderSetOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "dueOverdueCount": "{count, plural, one{{count} прострочене} few{{count} прострочені} many{{count} прострочених} other{{count} прострочених}}",
   "@dueOverdueCount": {
     "placeholders": {

@@ -28,10 +28,14 @@ class LocalRemindersRepository implements RemindersRepository {
   );
 
   /// Every object on the device is the owner's, so nothing narrows this to a
-  /// scope: the join is only there to name the object.
+  /// scope: the joins are only there to name the object and what it is in.
+  /// Only the object directly above: a room in a house on a plot reads as
+  /// «Будинок › Котельня», which tells two houses apart; the plot would make
+  /// every row longer to tell apart two plots that hold the same names.
   @override
   Future<List<ObjectReminder>> openReminders() async {
     final units = _database.units;
+    final parents = _database.alias(_database.units, 'parent');
     final (query, lastDoneAt) = _select(
       (row) => row.doneAt.isNull() & row.pausedAt.isNull(),
       orderBy: [
@@ -41,6 +45,7 @@ class LocalRemindersRepository implements RemindersRepository {
     );
     query.join([
       innerJoin(units, units.id.equalsExp(_database.reminders.unitId)),
+      leftOuterJoin(parents, parents.id.equalsExp(units.parentId)),
     ]);
 
     final rows = await query.get();
@@ -50,6 +55,7 @@ class LocalRemindersRepository implements RemindersRepository {
         ObjectReminder(
           scope: ScopeRef.unit(row.readTable(units).id),
           objectLabel: row.readTable(units).label,
+          parentLabel: row.readTableOrNull(parents)?.label,
           reminder: _fromRow(row, lastDoneAt),
         ),
     ];
@@ -214,7 +220,8 @@ class LocalRemindersRepository implements RemindersRepository {
   }
 
   /// Reminders with [Reminder.lastDoneAt] beside them — the latest «Виконано»
-  /// of each, found by `max` over the same sortable ISO text.
+  /// of each, found by `max` over the same sortable ISO text — and with
+  /// [Reminder.documentTitle], by a left join: most reminders have no paper.
   ///
   /// The column is handed back with the query because a row is read by that
   /// very expression, not by an equal one built again.
@@ -236,15 +243,22 @@ class LocalRemindersRepository implements RemindersRepository {
         (_database.select(reminders)
               ..where(where)
               ..orderBy(orderBy))
-            .addColumns([lastDoneAt]);
+            .addColumns([lastDoneAt])
+          ..join([
+            leftOuterJoin(
+              _database.documents,
+              _database.documents.id.equalsExp(reminders.documentId),
+            ),
+          ]);
 
     return (query, lastDoneAt);
   }
 
   Reminder _fromRow(TypedResult row, Expression<DateTime> lastDoneAt) =>
-      _toReminder(
-        row.readTable(_database.reminders),
-      ).copyWith(lastDoneAt: row.read(lastDoneAt));
+      _toReminder(row.readTable(_database.reminders)).copyWith(
+        lastDoneAt: row.read(lastDoneAt),
+        documentTitle: row.readTableOrNull(_database.documents)?.title,
+      );
 
   Future<ReminderLogEntry?> _lastLogOf(String reminderId) async {
     final row =

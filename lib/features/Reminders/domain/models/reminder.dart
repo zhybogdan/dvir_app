@@ -16,7 +16,8 @@ part 'reminder.freezed.dart';
 ///
 /// [lastDoneAt] is not a column: it is the latest «Виконано» in the history,
 /// read with the list so a row can say "Востаннє …" without a query of its
-/// own. Writing a reminder back never writes it.
+/// own. Writing a reminder back never writes it. [documentTitle] is read the
+/// same way: the name of the paper [documentId] points at, for the row to show.
 @freezed
 abstract class Reminder with _$Reminder {
   const factory Reminder({
@@ -29,6 +30,7 @@ abstract class Reminder with _$Reminder {
     DateTime? doneAt,
     DateTime? pausedAt,
     DateTime? lastDoneAt,
+    String? documentTitle,
   }) = _Reminder;
 
   /// A month ahead: enough to book a boiler service or compare insurance

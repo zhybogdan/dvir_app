@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Reminder {
 
- String get id; String get title; DateTime get dueOn; int get leadDays; int? get repeatMonths; String? get documentId; DateTime? get doneAt; DateTime? get pausedAt; DateTime? get lastDoneAt;
+ String get id; String get title; DateTime get dueOn; int get leadDays; int? get repeatMonths; String? get documentId; DateTime? get doneAt; DateTime? get pausedAt; DateTime? get lastDoneAt; String? get documentTitle;
 /// Create a copy of Reminder
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ReminderCopyWith<Reminder> get copyWith => _$ReminderCopyWithImpl<Reminder>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Reminder;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Reminder&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.dueOn, _this.dueOn) || other.dueOn == _this.dueOn)&&(identical(other.leadDays, _this.leadDays) || other.leadDays == _this.leadDays)&&(identical(other.repeatMonths, _this.repeatMonths) || other.repeatMonths == _this.repeatMonths)&&(identical(other.documentId, _this.documentId) || other.documentId == _this.documentId)&&(identical(other.doneAt, _this.doneAt) || other.doneAt == _this.doneAt)&&(identical(other.pausedAt, _this.pausedAt) || other.pausedAt == _this.pausedAt)&&(identical(other.lastDoneAt, _this.lastDoneAt) || other.lastDoneAt == _this.lastDoneAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Reminder&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.dueOn, _this.dueOn) || other.dueOn == _this.dueOn)&&(identical(other.leadDays, _this.leadDays) || other.leadDays == _this.leadDays)&&(identical(other.repeatMonths, _this.repeatMonths) || other.repeatMonths == _this.repeatMonths)&&(identical(other.documentId, _this.documentId) || other.documentId == _this.documentId)&&(identical(other.doneAt, _this.doneAt) || other.doneAt == _this.doneAt)&&(identical(other.pausedAt, _this.pausedAt) || other.pausedAt == _this.pausedAt)&&(identical(other.lastDoneAt, _this.lastDoneAt) || other.lastDoneAt == _this.lastDoneAt)&&(identical(other.documentTitle, _this.documentTitle) || other.documentTitle == _this.documentTitle));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Reminder;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.dueOn,_this.leadDays,_this.repeatMonths,_this.documentId,_this.doneAt,_this.pausedAt,_this.lastDoneAt);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.dueOn,_this.leadDays,_this.repeatMonths,_this.documentId,_this.doneAt,_this.pausedAt,_this.lastDoneAt,_this.documentTitle);
 }
 
 @override
 String toString() {
   final _this = this as Reminder;
-  return 'Reminder(id: ${_this.id}, title: ${_this.title}, dueOn: ${_this.dueOn}, leadDays: ${_this.leadDays}, repeatMonths: ${_this.repeatMonths}, documentId: ${_this.documentId}, doneAt: ${_this.doneAt}, pausedAt: ${_this.pausedAt}, lastDoneAt: ${_this.lastDoneAt})';
+  return 'Reminder(id: ${_this.id}, title: ${_this.title}, dueOn: ${_this.dueOn}, leadDays: ${_this.leadDays}, repeatMonths: ${_this.repeatMonths}, documentId: ${_this.documentId}, doneAt: ${_this.doneAt}, pausedAt: ${_this.pausedAt}, lastDoneAt: ${_this.lastDoneAt}, documentTitle: ${_this.documentTitle})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ReminderCopyWith<$Res>  {
   factory $ReminderCopyWith(Reminder value, $Res Function(Reminder) _then) = _$ReminderCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, DateTime dueOn, int leadDays, int? repeatMonths, String? documentId, DateTime? doneAt, DateTime? pausedAt, DateTime? lastDoneAt
+ String id, String title, DateTime dueOn, int leadDays, int? repeatMonths, String? documentId, DateTime? doneAt, DateTime? pausedAt, DateTime? lastDoneAt, String? documentTitle
 });
 
 
@@ -68,7 +68,7 @@ class _$ReminderCopyWithImpl<$Res>
 
 /// Create a copy of Reminder
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? dueOn = null,Object? leadDays = null,Object? repeatMonths = freezed,Object? documentId = freezed,Object? doneAt = freezed,Object? pausedAt = freezed,Object? lastDoneAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? dueOn = null,Object? leadDays = null,Object? repeatMonths = freezed,Object? documentId = freezed,Object? doneAt = freezed,Object? pausedAt = freezed,Object? lastDoneAt = freezed,Object? documentTitle = freezed,}) {
   return _then(Reminder(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -79,7 +79,8 @@ as int?,documentId: freezed == documentId ? _self.documentId : documentId // ign
 as String?,doneAt: freezed == doneAt ? _self.doneAt : doneAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,pausedAt: freezed == pausedAt ? _self.pausedAt : pausedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastDoneAt: freezed == lastDoneAt ? _self.lastDoneAt : lastDoneAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,documentTitle: freezed == documentTitle ? _self.documentTitle : documentTitle // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  DateTime dueOn,  int leadDays,  int? repeatMonths,  String? documentId,  DateTime? doneAt,  DateTime? pausedAt,  DateTime? lastDoneAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  DateTime dueOn,  int leadDays,  int? repeatMonths,  String? documentId,  DateTime? doneAt,  DateTime? pausedAt,  DateTime? lastDoneAt,  String? documentTitle)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Reminder() when $default != null:
-return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMonths,_that.documentId,_that.doneAt,_that.pausedAt,_that.lastDoneAt);case _:
+return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMonths,_that.documentId,_that.doneAt,_that.pausedAt,_that.lastDoneAt,_that.documentTitle);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMont
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  DateTime dueOn,  int leadDays,  int? repeatMonths,  String? documentId,  DateTime? doneAt,  DateTime? pausedAt,  DateTime? lastDoneAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  DateTime dueOn,  int leadDays,  int? repeatMonths,  String? documentId,  DateTime? doneAt,  DateTime? pausedAt,  DateTime? lastDoneAt,  String? documentTitle)  $default,) {final _that = this;
 switch (_that) {
 case _Reminder():
-return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMonths,_that.documentId,_that.doneAt,_that.pausedAt,_that.lastDoneAt);case _:
+return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMonths,_that.documentId,_that.doneAt,_that.pausedAt,_that.lastDoneAt,_that.documentTitle);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMont
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  DateTime dueOn,  int leadDays,  int? repeatMonths,  String? documentId,  DateTime? doneAt,  DateTime? pausedAt,  DateTime? lastDoneAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  DateTime dueOn,  int leadDays,  int? repeatMonths,  String? documentId,  DateTime? doneAt,  DateTime? pausedAt,  DateTime? lastDoneAt,  String? documentTitle)?  $default,) {final _that = this;
 switch (_that) {
 case _Reminder() when $default != null:
-return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMonths,_that.documentId,_that.doneAt,_that.pausedAt,_that.lastDoneAt);case _:
+return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMonths,_that.documentId,_that.doneAt,_that.pausedAt,_that.lastDoneAt,_that.documentTitle);case _:
   return null;
 
 }
@@ -220,7 +221,7 @@ return $default(_that.id,_that.title,_that.dueOn,_that.leadDays,_that.repeatMont
 
 
 class _Reminder implements Reminder {
-  const _Reminder({required this.id, required this.title, required this.dueOn, this.leadDays = Reminder.defaultLeadDays, this.repeatMonths, this.documentId, this.doneAt, this.pausedAt, this.lastDoneAt});
+  const _Reminder({required this.id, required this.title, required this.dueOn, this.leadDays = Reminder.defaultLeadDays, this.repeatMonths, this.documentId, this.doneAt, this.pausedAt, this.lastDoneAt, this.documentTitle});
   
 
 @override final  String id;
@@ -232,6 +233,7 @@ class _Reminder implements Reminder {
 @override final  DateTime? doneAt;
 @override final  DateTime? pausedAt;
 @override final  DateTime? lastDoneAt;
+@override final  String? documentTitle;
 
 /// Create a copy of Reminder
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +245,18 @@ _$ReminderCopyWith<_Reminder> get copyWith => __$ReminderCopyWithImpl<_Reminder>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Reminder&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.dueOn, dueOn) || other.dueOn == dueOn)&&(identical(other.leadDays, leadDays) || other.leadDays == leadDays)&&(identical(other.repeatMonths, repeatMonths) || other.repeatMonths == repeatMonths)&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.doneAt, doneAt) || other.doneAt == doneAt)&&(identical(other.pausedAt, pausedAt) || other.pausedAt == pausedAt)&&(identical(other.lastDoneAt, lastDoneAt) || other.lastDoneAt == lastDoneAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Reminder&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.dueOn, dueOn) || other.dueOn == dueOn)&&(identical(other.leadDays, leadDays) || other.leadDays == leadDays)&&(identical(other.repeatMonths, repeatMonths) || other.repeatMonths == repeatMonths)&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.doneAt, doneAt) || other.doneAt == doneAt)&&(identical(other.pausedAt, pausedAt) || other.pausedAt == pausedAt)&&(identical(other.lastDoneAt, lastDoneAt) || other.lastDoneAt == lastDoneAt)&&(identical(other.documentTitle, documentTitle) || other.documentTitle == documentTitle));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,dueOn,leadDays,repeatMonths,documentId,doneAt,pausedAt,lastDoneAt);
+    return Object.hash(runtimeType,id,title,dueOn,leadDays,repeatMonths,documentId,doneAt,pausedAt,lastDoneAt,documentTitle);
 }
 
 @override
 String toString() {
-    return 'Reminder(id: $id, title: $title, dueOn: $dueOn, leadDays: $leadDays, repeatMonths: $repeatMonths, documentId: $documentId, doneAt: $doneAt, pausedAt: $pausedAt, lastDoneAt: $lastDoneAt)';
+    return 'Reminder(id: $id, title: $title, dueOn: $dueOn, leadDays: $leadDays, repeatMonths: $repeatMonths, documentId: $documentId, doneAt: $doneAt, pausedAt: $pausedAt, lastDoneAt: $lastDoneAt, documentTitle: $documentTitle)';
 }
 
 
@@ -265,7 +267,7 @@ abstract mixin class _$ReminderCopyWith<$Res> implements $ReminderCopyWith<$Res>
   factory _$ReminderCopyWith(_Reminder value, $Res Function(_Reminder) _then) = __$ReminderCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, DateTime dueOn, int leadDays, int? repeatMonths, String? documentId, DateTime? doneAt, DateTime? pausedAt, DateTime? lastDoneAt
+ String id, String title, DateTime dueOn, int leadDays, int? repeatMonths, String? documentId, DateTime? doneAt, DateTime? pausedAt, DateTime? lastDoneAt, String? documentTitle
 });
 
 
@@ -282,7 +284,7 @@ class __$ReminderCopyWithImpl<$Res>
 
 /// Create a copy of Reminder
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? dueOn = null,Object? leadDays = null,Object? repeatMonths = freezed,Object? documentId = freezed,Object? doneAt = freezed,Object? pausedAt = freezed,Object? lastDoneAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? dueOn = null,Object? leadDays = null,Object? repeatMonths = freezed,Object? documentId = freezed,Object? doneAt = freezed,Object? pausedAt = freezed,Object? lastDoneAt = freezed,Object? documentTitle = freezed,}) {
   return _then(_Reminder(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -293,7 +295,8 @@ as int?,documentId: freezed == documentId ? _self.documentId : documentId // ign
 as String?,doneAt: freezed == doneAt ? _self.doneAt : doneAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,pausedAt: freezed == pausedAt ? _self.pausedAt : pausedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastDoneAt: freezed == lastDoneAt ? _self.lastDoneAt : lastDoneAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,documentTitle: freezed == documentTitle ? _self.documentTitle : documentTitle // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

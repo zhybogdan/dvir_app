@@ -232,7 +232,7 @@ final class DueSummaryProvider
   }
 }
 
-String _$dueSummaryHash() => r'2400dc9dbeb9dafa55a0f4a3b38f6c76515b5b05';
+String _$dueSummaryHash() => r'a82eed5c8627c4adbb359b7f924e24e23fbe7ef1';
 
 /// One reminder's history, latest first — read when its sheet opens and let
 /// go when it closes.

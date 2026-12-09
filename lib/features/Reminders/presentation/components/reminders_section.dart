@@ -1,6 +1,9 @@
 import 'package:dvir/app/icons.dart';
 import 'package:dvir/app/routes.dart';
 import 'package:dvir/core/extensions/async_value_x.dart';
+import 'package:dvir/core/extensions/date_time_x.dart';
+import 'package:dvir/core/extensions/widget_ref_x.dart';
+import 'package:dvir/core/notifications/toast_controller.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
@@ -51,6 +54,40 @@ class RemindersSection extends ConsumerWidget {
       repeatMonths: draft.repeatMonths,
       leadDays: draft.leadDays,
     );
+  }
+
+  /// «Нагадати про термін» on a document: the sheet starts from its name, and
+  /// the reminder keeps a link to it.
+  ///
+  /// Nothing on a papers screen listens to the reminder actions, so they are
+  /// held for the length of it; and the list the reminder went to is not on
+  /// screen, so a toast says where it went.
+  static Future<void> addFromDocument(
+    BuildContext context,
+    WidgetRef ref, {
+    required ScopeRef scope,
+    required String documentId,
+    required String title,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final provider = reminderActionsProvider(scope);
+    final toasts = ref.read(toastControllerProvider.notifier);
+
+    return ref.holding(context, provider, () async {
+      // Read once the hold is in place, and before the first await.
+      final actions = ref.read(provider.notifier);
+      final draft = await ReminderSheet.open(context, title: title);
+      if (draft == null) return;
+
+      final added = await actions.add(
+        title: draft.title,
+        dueOn: draft.dueOn,
+        repeatMonths: draft.repeatMonths,
+        leadDays: draft.leadDays,
+        documentId: documentId,
+      );
+      if (added) toasts.success(l10n.reminderSetOn(draft.dueOn.asShortDate));
+    });
   }
 
   @override

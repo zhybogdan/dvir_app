@@ -28,10 +28,14 @@ typedef ReminderDraft = ({
 /// Hands the draft back instead of saving it, like `ContactSheet`: the list
 /// that opened it owns the notifier and the reload.
 class ReminderSheet extends StatefulWidget {
-  const ReminderSheet({super.key, this.reminder});
+  const ReminderSheet({super.key, this.reminder, this.title});
 
   /// Null when writing a new reminder; the existing one when changing it.
   final Reminder? reminder;
+
+  /// What a new reminder's title starts as — a document's name, when the
+  /// date is set from it. Ignored when changing one.
+  final String? title;
 
   /// How far ahead a date can be set: a passport or a long policy, not more.
   static const int yearsAhead = 30;
@@ -40,12 +44,13 @@ class ReminderSheet extends StatefulWidget {
   static Future<ReminderDraft?> open(
     BuildContext context, {
     Reminder? reminder,
+    String? title,
   }) => showModalBottomSheet<ReminderDraft>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     routeSettings: const RouteSettings(name: 'ReminderSheet'),
-    builder: (context) => ReminderSheet(reminder: reminder),
+    builder: (context) => ReminderSheet(reminder: reminder, title: title),
   );
 
   @override
@@ -56,7 +61,9 @@ class _ReminderSheetState extends State<ReminderSheet> {
   final _formKey = GlobalKey<FormState>();
   late final Reminder? _reminder = widget.reminder;
 
-  late final _titleCtrl = TextEditingController(text: _reminder?.title);
+  late final _titleCtrl = TextEditingController(
+    text: _reminder?.title ?? widget.title,
+  );
   late DateTime? _dueOn = _reminder?.dueOn;
   late int _repeatMonths = _reminder?.repeatMonths ?? 0;
   late int _leadDays = _reminder?.leadDays ?? Reminder.defaultLeadDays;

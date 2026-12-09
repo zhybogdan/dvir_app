@@ -8,6 +8,7 @@ import 'package:dvir/features/Documents/domain/models/document.dart';
 import 'package:dvir/features/Documents/domain/models/document_upload.dart';
 import 'package:dvir/features/Home/application/my_scopes_controller.dart';
 import 'package:dvir/features/Home/application/object_groups.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -82,6 +83,11 @@ class DocumentActions extends _$DocumentActions with GuardedActions {
         // nothing navigates after an upload, and making the caller wait on a
         // second round trip would only slow the screen it is already on.
         ref.invalidate(myScopesProvider);
+        // A reminder shows the name of the paper it was set from, and loses
+        // the link when the paper goes.
+        ref
+          ..invalidate(remindersProvider(scope))
+          ..invalidate(openRemindersProvider);
       },
     );
   }
