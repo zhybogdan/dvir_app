@@ -56,6 +56,9 @@ abstract final class AppIcons {
   static const IconData pause = Icons.pause_circle_outline_rounded;
   static const IconData resume = Icons.play_circle_outline_rounded;
 
+  /// Something is due — the line on «Мої об'єкти».
+  static const IconData due = Icons.notifications_none_rounded;
+
   // Navigation and disclosure.
 
   /// Not `chevron_left_rounded`, whose glyph fills only about half its box and

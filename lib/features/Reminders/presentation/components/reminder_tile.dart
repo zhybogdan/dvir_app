@@ -1,4 +1,5 @@
 import 'package:dvir/app/icons.dart';
+import 'package:dvir/app/routes.dart';
 import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/build_context_x.dart';
 import 'package:dvir/core/extensions/date_time_x.dart';
@@ -16,11 +17,12 @@ import 'package:dvir/features/Shared/presentation/dv_date_field.dart';
 import 'package:dvir/features/Shared/presentation/dv_menu.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One reminder as a line of a list: what, when, and how far away.
 ///
-/// Shared by the hub's section, the object's own list and the «Скоро» block,
+/// Shared by the hub's section, the object's own list and «Скоро»,
 /// so the three cannot drift into different rows for the same date.
 ///
 /// No card around it, as with the phones. Tapping the line opens its menu for
@@ -31,6 +33,7 @@ class ReminderTile extends ConsumerWidget {
     required this.scope,
     required this.reminder,
     required this.canEdit,
+    this.objectLabel,
     super.key,
   });
 
@@ -40,17 +43,24 @@ class ReminderTile extends ConsumerWidget {
   /// Whether the person looking keeps this scope's list.
   final bool canEdit;
 
+  /// Set on a list that crosses objects: the row then says whose date it is,
+  /// and its menu leads to that object.
+  final String? objectLabel;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final scope = this.scope;
     final reminder = this.reminder;
+    final objectLabel = this.objectLabel;
     final scheme = context.colorScheme;
     final repeat = reminder.repeatMonths;
     final lastDoneAt = reminder.lastDoneAt;
-    final when = repeat == null
-        ? reminder.dueOn.asShortDate
-        : '${reminder.dueOn.asShortDate} · ${reminderRepeatLabel(repeat, l10n)}';
+    final when = [
+      ?objectLabel,
+      reminder.dueOn.asShortDate,
+      if (repeat != null) reminderRepeatLabel(repeat, l10n),
+    ].join(' · ');
 
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -62,6 +72,7 @@ class ReminderTile extends ConsumerWidget {
                 ref,
                 scope: scope,
                 reminder: reminder,
+                leadsToObject: objectLabel != null,
               ),
             )
           : null,
@@ -114,6 +125,7 @@ class ReminderTile extends ConsumerWidget {
     WidgetRef ref, {
     required ScopeRef scope,
     required Reminder reminder,
+    required bool leadsToObject,
   }) {
     final l10n = AppLocalizations.of(context);
 
@@ -292,6 +304,12 @@ class ReminderTile extends ConsumerWidget {
           reminder: reminder,
         ),
       ),
+      if (scope case UnitScope(:final id) when leadsToObject)
+        DvMenuItem(
+          label: l10n.reminderOpenObject,
+          icon: AppIcons.forward,
+          onSelected: () => context.push(AppRoutes.unitPath(id)),
+        ),
       DvMenuItem(
         label: l10n.deleteReminder,
         icon: AppIcons.delete,

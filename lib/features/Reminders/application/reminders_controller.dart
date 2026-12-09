@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dvir/core/riverpod/guarded_actions.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
+import 'package:dvir/features/Reminders/domain/due_summary.dart';
+import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
@@ -18,6 +20,28 @@ part 'reminders_controller.g.dart';
 @Riverpod(keepAlive: true)
 Future<List<Reminder>> reminders(Ref ref, ScopeRef scope) =>
     ref.watch(remindersRepositoryProvider).remindersOf(scope);
+
+/// What is ahead in every object at once, for «Скоро» and the line on the
+/// home screen.
+///
+/// Kept alive because the home screen will watch it the whole session. Every
+/// [ReminderActions], whatever its scope, invalidates it along with its own
+/// list.
+@Riverpod(keepAlive: true)
+Future<List<ObjectReminder>> openReminders(Ref ref) =>
+    ref.watch(remindersRepositoryProvider).openReminders();
+
+/// What the line on «Мої об'єкти» says, or null while there is nothing to
+/// say.
+///
+/// Null too while the list loads or when it failed: the line is a nudge, not
+/// the list itself, and «Скоро» is where a failure is shown. It is also how
+/// the connected build, which has no reminders at all, draws no line.
+@riverpod
+DueSummary? dueSummary(Ref ref) => switch (ref.watch(openRemindersProvider)) {
+  AsyncData(:final value) => DueSummary.of(value, DateTime.now()),
+  _ => null,
+};
 
 /// One reminder's history, latest first — read when its sheet opens and let
 /// go when it closes.
@@ -128,10 +152,7 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
     if (!ref.mounted) return false;
     final repository = ref.read(remindersRepositoryProvider);
 
-    return guardedVoid(
-      () => call(repository),
-      onSuccess: onSuccess ?? () => ref.invalidate(remindersProvider(scope)),
-    );
+    return guardedVoid(() => call(repository), onSuccess: onSuccess ?? _reload);
   }
 
   Future<Reminder?> _save(
@@ -140,11 +161,12 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
     if (!ref.mounted) return null;
     final repository = ref.read(remindersRepositoryProvider);
 
-    return guarded(
-      () => call(repository),
-      onSuccess: () => ref.invalidate(remindersProvider(scope)),
-    );
+    return guarded(() => call(repository), onSuccess: _reload);
   }
+
+  void _reload() => ref
+    ..invalidate(remindersProvider(scope))
+    ..invalidate(openRemindersProvider);
 
   Future<Reminder?> _move(Reminder moved) => _save((repository) async {
     await repository.updateReminder(moved);

@@ -8,6 +8,8 @@ import 'package:dvir/features/Home/domain/models/scope_summary.dart';
 import 'package:dvir/features/Home/domain/scope_arrangement.dart';
 import 'package:dvir/features/Home/presentation/components/scopes_start_block.dart';
 import 'package:dvir/features/Home/presentation/scope_counts_l10n.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/presentation/components/due_signal.dart';
 import 'package:dvir/features/Shared/presentation/dv_app_bar.dart';
 import 'package:dvir/features/Shared/presentation/dv_async_view.dart';
 import 'package:dvir/features/Shared/presentation/dv_icon_badge.dart';
@@ -99,6 +101,7 @@ class _ScopeList extends ConsumerWidget {
     // Groups are named only when there are two of them: one group under a
     // page that already says what it holds is a heading for nothing.
     final named = communities.isNotEmpty && units.isNotEmpty;
+    final due = ref.watch(dueSummaryProvider);
 
     return RefreshIndicator(
       onRefresh: () => ref.refresh(myScopesProvider.future),
@@ -110,13 +113,19 @@ class _ScopeList extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           if (rows.isEmpty) const ScopesStartBlock(),
+          if (due != null) ...[
+            DueSignal(summary: due),
+            const SizedBox(height: AppSpacing.lg),
+          ],
           if (communities.isNotEmpty) ...[
             if (named) DvSectionTitle(l10n.scopesCommunities),
             for (final row in communities) _ScopeCard(row: row),
           ],
           if (named) const SizedBox(height: AppSpacing.lg),
           if (units.isNotEmpty) ...[
-            if (named) DvSectionTitle(l10n.scopesUnits),
+            // Named under the line too, or the line reads as the first of
+            // the objects.
+            if (named || due != null) DvSectionTitle(l10n.scopesUnits),
             for (final row in units) _ScopeCard(row: row),
           ],
         ],

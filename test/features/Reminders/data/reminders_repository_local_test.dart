@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:dvir/core/database/app_database.dart';
+import 'package:dvir/core/database/local_scope.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository_local.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/types/reminder_log_kind.dart';
@@ -329,5 +330,81 @@ void main() {
     );
 
     expect(await repository.remindersOf(scope), isEmpty);
+  });
+
+  group('openReminders', () {
+    late ScopeRef garage;
+    late ScopeRef boilerRoom;
+
+    setUp(() async {
+      final units = LocalUnitsRepository(database);
+      garage = ScopeRef.unit(
+        (await units.createUnit(label: 'Гараж', type: UnitType.garage)).id,
+      );
+      boilerRoom = ScopeRef.unit(
+        (await units.createUnit(
+          label: 'Котельня',
+          type: UnitType.room,
+          parentId: scope.unitId,
+        )).id,
+      );
+    });
+
+    Future<void> addTo(ScopeRef where, String title, DateTime dueOn) =>
+        repository.addReminder(scope: where, title: title, dueOn: dueOn);
+
+    test('reads every object, nested ones included, nearest first', () async {
+      await addTo(scope, 'Страховка', DateTime(2027, 9, 1));
+      await addTo(garage, 'Ворота', DateTime(2027, 3, 15));
+      await addTo(boilerRoom, 'Котел', DateTime(2027, 1, 10));
+
+      final open = await repository.openReminders();
+
+      expect(
+        [for (final one in open) (one.objectLabel, one.reminder.title)],
+        [('Котельня', 'Котел'), ('Гараж', 'Ворота'), ('Будинок', 'Страховка')],
+      );
+      expect(open.first.scope, boilerRoom);
+    });
+
+    test('leaves out a closed one-off and a paused one', () async {
+      await addTo(scope, 'Гарантія', DateTime(2027, 1, 10));
+      await addTo(garage, 'Ворота', DateTime(2027, 3, 15));
+      await addTo(boilerRoom, 'Котел', DateTime(2027, 5, 1));
+      final warranty = (await repository.remindersOf(scope)).single;
+      final gate = (await repository.remindersOf(garage)).single;
+
+      await repository.completeReminder(warranty.id, DateTime(2027, 1, 10));
+      await repository.pauseReminder(gate.id, DateTime(2027, 1, 10));
+
+      expect(
+        (await repository.openReminders()).map((one) => one.reminder.title),
+        ['Котел'],
+      );
+    });
+
+    test('a repeating one stays open after «Виконано»', () async {
+      await repository.addReminder(
+        scope: garage,
+        title: 'Ворота',
+        dueOn: DateTime(2027, 3, 15),
+        repeatMonths: 12,
+      );
+      final gate = (await repository.remindersOf(garage)).single;
+
+      await repository.completeReminder(gate.id, DateTime(2027, 3, 15, 12));
+
+      final open = (await repository.openReminders()).single;
+      expect(open.reminder.dueOn, DateTime.utc(2028, 3, 15));
+      expect(open.reminder.lastDoneAt, isNotNull);
+    });
+
+    test('an object deleted takes its reminders with it', () async {
+      await addTo(boilerRoom, 'Котел', DateTime(2027, 1, 10));
+
+      await LocalUnitsRepository(database).deleteUnit(scope.unitId);
+
+      expect(await repository.openReminders(), isEmpty);
+    });
   });
 }

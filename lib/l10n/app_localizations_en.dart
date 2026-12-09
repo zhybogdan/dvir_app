@@ -1180,6 +1180,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderPaused => 'Paused';
 
   @override
+  String get reminderOpenObject => 'Open place';
+
+  @override
+  String dueOverdueCount(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String dueSoonCount(int count) {
+    return '$count soon';
+  }
+
+  @override
+  String get remindersOverdue => 'Overdue';
+
+  @override
+  String get remindersSoon => 'Soon';
+
+  @override
+  String get remindersLater => 'Later';
+
+  @override
+  String get remindersAheadEmpty =>
+      'Nothing ahead. Reminders are added on a place’s page.';
+
+  @override
   String reminderLastDone(String date) {
     return 'Last done $date';
   }

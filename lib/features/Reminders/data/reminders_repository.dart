@@ -1,3 +1,4 @@
+import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
@@ -12,6 +13,10 @@ part 'reminders_repository.g.dart';
 abstract interface class RemindersRepository {
   /// One scope's reminders, done ones included, nearest date first.
   Future<List<Reminder>> remindersOf(ScopeRef scope);
+
+  /// What is still ahead in every object, nested ones included, nearest date
+  /// first: neither a closed one-off nor a paused one.
+  Future<List<ObjectReminder>> openReminders();
 
   /// [dueOn] is stored as the calendar day the phone shows for it.
   Future<void> addReminder({

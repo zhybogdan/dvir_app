@@ -1193,6 +1193,40 @@ class AppLocalizationsUk extends AppLocalizations {
   String get reminderPaused => 'На паузі';
 
   @override
+  String get reminderOpenObject => 'Відкрити об’єкт';
+
+  @override
+  String dueOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count прострочених',
+      many: '$count прострочених',
+      few: '$count прострочені',
+      one: '$count прострочене',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dueSoonCount(int count) {
+    return '$count скоро';
+  }
+
+  @override
+  String get remindersOverdue => 'Прострочено';
+
+  @override
+  String get remindersSoon => 'Скоро';
+
+  @override
+  String get remindersLater => 'Пізніше';
+
+  @override
+  String get remindersAheadEmpty =>
+      'Попереду жодної дати. Нагадування додають на сторінці об’єкта.';
+
+  @override
   String reminderLastDone(String date) {
     return 'Востаннє $date';
   }

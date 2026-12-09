@@ -2107,6 +2107,48 @@ abstract class AppLocalizations {
   /// **'На паузі'**
   String get reminderPaused;
 
+  /// No description provided for @reminderOpenObject.
+  ///
+  /// In uk, this message translates to:
+  /// **'Відкрити об’єкт'**
+  String get reminderOpenObject;
+
+  /// No description provided for @dueOverdueCount.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{{count} прострочене} few{{count} прострочені} many{{count} прострочених} other{{count} прострочених}}'**
+  String dueOverdueCount(int count);
+
+  /// No description provided for @dueSoonCount.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count} скоро'**
+  String dueSoonCount(int count);
+
+  /// No description provided for @remindersOverdue.
+  ///
+  /// In uk, this message translates to:
+  /// **'Прострочено'**
+  String get remindersOverdue;
+
+  /// No description provided for @remindersSoon.
+  ///
+  /// In uk, this message translates to:
+  /// **'Скоро'**
+  String get remindersSoon;
+
+  /// No description provided for @remindersLater.
+  ///
+  /// In uk, this message translates to:
+  /// **'Пізніше'**
+  String get remindersLater;
+
+  /// No description provided for @remindersAheadEmpty.
+  ///
+  /// In uk, this message translates to:
+  /// **'Попереду жодної дати. Нагадування додають на сторінці об’єкта.'**
+  String get remindersAheadEmpty;
+
   /// No description provided for @reminderLastDone.
   ///
   /// In uk, this message translates to:

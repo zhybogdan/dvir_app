@@ -21,6 +21,7 @@ import 'package:dvir/features/Onboarding/presentation/screens/pending_approval_s
 import 'package:dvir/features/Onboarding/presentation/screens/scope_created_screen.dart';
 import 'package:dvir/features/Profile/presentation/screens/profile_screen.dart';
 import 'package:dvir/features/Reminders/presentation/screens/reminders_screen.dart';
+import 'package:dvir/features/Reminders/presentation/screens/soon_screen.dart';
 import 'package:dvir/features/Shared/presentation/splash_screen.dart';
 import 'package:dvir/features/Units/presentation/screens/unit_attributes_screen.dart';
 import 'package:dvir/features/Units/presentation/screens/unit_form_screen.dart';
@@ -202,6 +203,12 @@ GoRouter router(Ref ref) {
                       ? const SplashScreen()
                       : UnitRemindersScreen(unitId: unitId);
                 },
+              ),
+              // In the objects' branch: it is opened from their list, and a
+              // row of it leads into one of them.
+              GoRoute(
+                path: AppRoutes.soon,
+                builder: (context, state) => const SoonScreen(),
               ),
             ],
           ),

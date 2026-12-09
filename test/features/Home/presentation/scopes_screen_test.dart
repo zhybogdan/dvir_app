@@ -3,7 +3,12 @@ import 'package:dvir/core/config/app_locales.dart';
 import 'package:dvir/features/Home/application/my_scopes_controller.dart';
 import 'package:dvir/features/Home/domain/models/scope_summary.dart';
 import 'package:dvir/features/Home/presentation/screens/scopes_screen.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
+import 'package:dvir/features/Reminders/domain/models/reminder.dart';
+import 'package:dvir/features/Reminders/presentation/components/due_signal.dart';
 import 'package:dvir/features/Shared/domain/types/member_status.dart';
+import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Units/domain/models/unit.dart';
 import 'package:dvir/features/Units/domain/models/unit_membership.dart';
 import 'package:dvir/features/Units/domain/types/unit_role.dart';
@@ -52,11 +57,16 @@ Future<void> _pump(
   WidgetTester tester,
   List<ScopeSummary> scopes, {
   AppCapabilities capabilities = const AppCapabilities.connected(),
+  List<ObjectReminder>? reminders,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         appCapabilitiesProvider.overrideWithValue(capabilities),
+        // Left alone, the list fails as the connected build's does: it has no
+        // reminders to read.
+        if (reminders != null)
+          openRemindersProvider.overrideWith((ref) async => reminders),
         myScopesProvider.overrideWith(
           (ref) async => (userId: 'me', scopes: scopes),
         ),
@@ -164,6 +174,52 @@ void main() {
 
     expect(find.text('$house · вул. Садова, 14'), findsOneWidget);
     expect(find.text('$flat · Львів'), findsOneWidget);
+  });
+
+  group('the line of what is due', () {
+    final today = DateTime.now();
+    ObjectReminder due(String title, int daysFromToday) => ObjectReminder(
+      scope: const ScopeRef.unit('h'),
+      objectLabel: 'Дім',
+      reminder: Reminder(
+        id: title,
+        title: title,
+        dueOn: DateTime.utc(today.year, today.month, today.day + daysFromToday),
+      ),
+    );
+    final house = [_unit('h', 'Дім')];
+
+    testWidgets('stands over the objects, which are then named', (
+      tester,
+    ) async {
+      await _pump(tester, house, reminders: [due('Котел', -3)]);
+      await tester.pump();
+
+      expect(find.text(l10n.dueOverdueCount(1)), findsOneWidget);
+      expect(find.text(l10n.scopesUnits), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(l10n.dueOverdueCount(1))).dy,
+        lessThan(tester.getTopLeft(find.text('Дім')).dy),
+      );
+    });
+
+    testWidgets('is not there while nothing is within its lead', (
+      tester,
+    ) async {
+      await _pump(tester, house, reminders: [due('Страховка', 90)]);
+      await tester.pump();
+
+      expect(find.byType(DueSignal), findsNothing);
+      expect(find.text(l10n.scopesUnits), findsNothing);
+    });
+
+    testWidgets('is not there in a build without reminders', (tester) async {
+      await _pump(tester, house);
+      await tester.pump();
+
+      expect(find.byType(DueSignal), findsNothing);
+      expect(find.text('Дім'), findsOneWidget);
+    });
   });
 
   test('the counts take the Ukrainian plural forms', () {

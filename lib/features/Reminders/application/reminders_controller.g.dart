@@ -112,6 +112,128 @@ final class RemindersFamily extends $Family
   String toString() => r'remindersProvider';
 }
 
+/// What is ahead in every object at once, for «Скоро» and the line on the
+/// home screen.
+///
+/// Kept alive because the home screen will watch it the whole session. Every
+/// [ReminderActions], whatever its scope, invalidates it along with its own
+/// list.
+
+@ProviderFor(openReminders)
+final openRemindersProvider = OpenRemindersProvider._();
+
+/// What is ahead in every object at once, for «Скоро» and the line on the
+/// home screen.
+///
+/// Kept alive because the home screen will watch it the whole session. Every
+/// [ReminderActions], whatever its scope, invalidates it along with its own
+/// list.
+
+final class OpenRemindersProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ObjectReminder>>,
+          List<ObjectReminder>,
+          FutureOr<List<ObjectReminder>>
+        >
+    with
+        $FutureModifier<List<ObjectReminder>>,
+        $FutureProvider<List<ObjectReminder>> {
+  /// What is ahead in every object at once, for «Скоро» and the line on the
+  /// home screen.
+  ///
+  /// Kept alive because the home screen will watch it the whole session. Every
+  /// [ReminderActions], whatever its scope, invalidates it along with its own
+  /// list.
+  OpenRemindersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'openRemindersProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$openRemindersHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<ObjectReminder>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<ObjectReminder>> create(Ref ref) {
+    return openReminders(ref);
+  }
+}
+
+String _$openRemindersHash() => r'cd7c3a75be4dedb350ac822089c8b81dee8f6ecf';
+
+/// What the line on «Мої об'єкти» says, or null while there is nothing to
+/// say.
+///
+/// Null too while the list loads or when it failed: the line is a nudge, not
+/// the list itself, and «Скоро» is where a failure is shown. It is also how
+/// the connected build, which has no reminders at all, draws no line.
+
+@ProviderFor(dueSummary)
+final dueSummaryProvider = DueSummaryProvider._();
+
+/// What the line on «Мої об'єкти» says, or null while there is nothing to
+/// say.
+///
+/// Null too while the list loads or when it failed: the line is a nudge, not
+/// the list itself, and «Скоро» is where a failure is shown. It is also how
+/// the connected build, which has no reminders at all, draws no line.
+
+final class DueSummaryProvider
+    extends $FunctionalProvider<DueSummary?, DueSummary?, DueSummary?>
+    with $Provider<DueSummary?> {
+  /// What the line on «Мої об'єкти» says, or null while there is nothing to
+  /// say.
+  ///
+  /// Null too while the list loads or when it failed: the line is a nudge, not
+  /// the list itself, and «Скоро» is where a failure is shown. It is also how
+  /// the connected build, which has no reminders at all, draws no line.
+  DueSummaryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dueSummaryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$dueSummaryHash();
+
+  @$internal
+  @override
+  $ProviderElement<DueSummary?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DueSummary? create(Ref ref) {
+    return dueSummary(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DueSummary? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DueSummary?>(value),
+    );
+  }
+}
+
+String _$dueSummaryHash() => r'2400dc9dbeb9dafa55a0f4a3b38f6c76515b5b05';
+
 /// One reminder's history, latest first — read when its sheet opens and let
 /// go when it closes.
 
@@ -263,7 +385,7 @@ final class ReminderActionsProvider
   }
 }
 
-String _$reminderActionsHash() => r'73694a2654ac4d283f961aa796cf4832a31cc11e';
+String _$reminderActionsHash() => r'cd46be453a48f15d690afde89b2aadd7d6ce27c5';
 
 /// Adding, editing, completing, putting off, pausing and dropping the
 /// reminders of one scope.
