@@ -15,6 +15,7 @@ class DvIconBadge extends StatelessWidget {
     this.muted = false,
     this.dense = false,
     this.size,
+    this.alarm,
   });
 
   final IconData icon;
@@ -32,6 +33,10 @@ class DvIconBadge extends StatelessWidget {
   /// type chip, which has a pill around it rather than a row.
   final double? size;
 
+  /// A fill of its own and the glyph's colour on it, for the one row that is
+  /// an alarm rather than a thing — the exception to the single fill below.
+  final ({Color fill, Color glyph})? alarm;
+
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
@@ -45,7 +50,8 @@ class DvIconBadge extends StatelessWidget {
     // One fill for every kind of row: seven colours read as a garland, and the
     // glyph already says what the thing is. A muted row keeps the grey wash —
     // colour there would say the row is live.
-    final fill = muted ? null : AppTones.mark.of(brightness);
+    final alarm = this.alarm;
+    final fill = muted ? null : alarm?.fill ?? AppTones.mark.of(brightness);
     final color = scheme.onSurfaceVariant;
 
     return Container(
@@ -61,7 +67,7 @@ class DvIconBadge extends StatelessWidget {
       ),
       child: Icon(
         icon,
-        color: fill == null ? color : AppTones.on(brightness),
+        color: fill == null ? color : alarm?.glyph ?? AppTones.on(brightness),
         size: glyph,
       ),
     );

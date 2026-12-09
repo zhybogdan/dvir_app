@@ -2113,6 +2113,18 @@ abstract class AppLocalizations {
   /// **'Відкрити об’єкт'**
   String get reminderOpenObject;
 
+  /// No description provided for @dueOverdueCount.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count, plural, one{{count} прострочене} few{{count} прострочені} many{{count} прострочених} other{{count} прострочених}}'**
+  String dueOverdueCount(int count);
+
+  /// No description provided for @dueSoonCount.
+  ///
+  /// In uk, this message translates to:
+  /// **'{count} скоро'**
+  String dueSoonCount(int count);
+
   /// No description provided for @remindersOverdue.
   ///
   /// In uk, this message translates to:

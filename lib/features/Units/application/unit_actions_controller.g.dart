@@ -77,7 +77,7 @@ final class UnitActionsProvider
   }
 }
 
-String _$unitActionsHash() => r'ebc507e9a39917bef2036875e8f197df4b405033';
+String _$unitActionsHash() => r'41c01697abf2ff0e7b8c18b4dbc3d582547a1ae9';
 
 /// What an owner can do to the object itself, as opposed to its contents.
 ///

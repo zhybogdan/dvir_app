@@ -351,6 +351,18 @@
   "reminderResume": "Resume",
   "reminderPaused": "Paused",
   "reminderOpenObject": "Open place",
+  "dueOverdueCount": "{count} overdue",
+  "@dueOverdueCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "dueSoonCount": "{count} soon",
+  "@dueSoonCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "remindersOverdue": "Overdue",
   "remindersSoon": "Soon",
   "remindersLater": "Later",

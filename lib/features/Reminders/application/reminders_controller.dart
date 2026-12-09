@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dvir/core/riverpod/guarded_actions.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
+import 'package:dvir/features/Reminders/domain/due_summary.dart';
 import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
@@ -29,6 +30,18 @@ Future<List<Reminder>> reminders(Ref ref, ScopeRef scope) =>
 @Riverpod(keepAlive: true)
 Future<List<ObjectReminder>> openReminders(Ref ref) =>
     ref.watch(remindersRepositoryProvider).openReminders();
+
+/// What the line on «Мої об'єкти» says, or null while there is nothing to
+/// say.
+///
+/// Null too while the list loads or when it failed: the line is a nudge, not
+/// the list itself, and «Скоро» is where a failure is shown. It is also how
+/// the connected build, which has no reminders at all, draws no line.
+@riverpod
+DueSummary? dueSummary(Ref ref) => switch (ref.watch(openRemindersProvider)) {
+  AsyncData(:final value) => DueSummary.of(value, DateTime.now()),
+  _ => null,
+};
 
 /// One reminder's history, latest first — read when its sheet opens and let
 /// go when it closes.

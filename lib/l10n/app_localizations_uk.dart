@@ -1196,6 +1196,24 @@ class AppLocalizationsUk extends AppLocalizations {
   String get reminderOpenObject => 'Відкрити об’єкт';
 
   @override
+  String dueOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count прострочених',
+      many: '$count прострочених',
+      few: '$count прострочені',
+      one: '$count прострочене',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dueSoonCount(int count) {
+    return '$count скоро';
+  }
+
+  @override
   String get remindersOverdue => 'Прострочено';
 
   @override

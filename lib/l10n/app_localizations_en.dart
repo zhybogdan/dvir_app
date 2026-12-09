@@ -1183,6 +1183,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderOpenObject => 'Open place';
 
   @override
+  String dueOverdueCount(int count) {
+    return '$count overdue';
+  }
+
+  @override
+  String dueSoonCount(int count) {
+    return '$count soon';
+  }
+
+  @override
   String get remindersOverdue => 'Overdue';
 
   @override

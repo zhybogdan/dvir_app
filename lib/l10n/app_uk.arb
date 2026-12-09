@@ -704,6 +704,18 @@
   "reminderResume": "Відновити",
   "reminderPaused": "На паузі",
   "reminderOpenObject": "Відкрити об’єкт",
+  "dueOverdueCount": "{count, plural, one{{count} прострочене} few{{count} прострочені} many{{count} прострочених} other{{count} прострочених}}",
+  "@dueOverdueCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "dueSoonCount": "{count} скоро",
+  "@dueSoonCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "remindersOverdue": "Прострочено",
   "remindersSoon": "Скоро",
   "remindersLater": "Пізніше",

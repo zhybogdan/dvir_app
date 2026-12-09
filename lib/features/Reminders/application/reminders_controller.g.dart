@@ -173,6 +173,67 @@ final class OpenRemindersProvider
 
 String _$openRemindersHash() => r'cd7c3a75be4dedb350ac822089c8b81dee8f6ecf';
 
+/// What the line on «Мої об'єкти» says, or null while there is nothing to
+/// say.
+///
+/// Null too while the list loads or when it failed: the line is a nudge, not
+/// the list itself, and «Скоро» is where a failure is shown. It is also how
+/// the connected build, which has no reminders at all, draws no line.
+
+@ProviderFor(dueSummary)
+final dueSummaryProvider = DueSummaryProvider._();
+
+/// What the line on «Мої об'єкти» says, or null while there is nothing to
+/// say.
+///
+/// Null too while the list loads or when it failed: the line is a nudge, not
+/// the list itself, and «Скоро» is where a failure is shown. It is also how
+/// the connected build, which has no reminders at all, draws no line.
+
+final class DueSummaryProvider
+    extends $FunctionalProvider<DueSummary?, DueSummary?, DueSummary?>
+    with $Provider<DueSummary?> {
+  /// What the line on «Мої об'єкти» says, or null while there is nothing to
+  /// say.
+  ///
+  /// Null too while the list loads or when it failed: the line is a nudge, not
+  /// the list itself, and «Скоро» is where a failure is shown. It is also how
+  /// the connected build, which has no reminders at all, draws no line.
+  DueSummaryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dueSummaryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$dueSummaryHash();
+
+  @$internal
+  @override
+  $ProviderElement<DueSummary?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DueSummary? create(Ref ref) {
+    return dueSummary(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DueSummary? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DueSummary?>(value),
+    );
+  }
+}
+
+String _$dueSummaryHash() => r'2400dc9dbeb9dafa55a0f4a3b38f6c76515b5b05';
+
 /// One reminder's history, latest first — read when its sheet opens and let
 /// go when it closes.
 
