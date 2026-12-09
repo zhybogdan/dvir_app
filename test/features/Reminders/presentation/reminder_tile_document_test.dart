@@ -83,6 +83,24 @@ void main() {
     expect(files.opened, ['d1']);
   });
 
+  // The sheet starts from the paper's name; kept, the line would repeat the
+  // title. The paper is still one tap away in the menu.
+  testWidgets('a paper named like the reminder is not named twice', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _reminder(documentId: 'd1', documentTitle: 'Страховка'),
+    );
+
+    expect(find.text('Страховка'), findsOneWidget);
+
+    await tester.tap(find.text('Страховка'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.reminderOpenDocument), findsOneWidget);
+  });
+
   testWidgets('a reminder without a paper offers none', (tester) async {
     await _pump(tester, _reminder());
 

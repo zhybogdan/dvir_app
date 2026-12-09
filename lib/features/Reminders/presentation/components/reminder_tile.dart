@@ -59,7 +59,12 @@ class ReminderTile extends ConsumerWidget {
     final scheme = context.colorScheme;
     final repeat = reminder.repeatMonths;
     final lastDoneAt = reminder.lastDoneAt;
-    final documentTitle = reminder.documentTitle;
+    // Set from a paper, a reminder starts with the paper's name; left as it
+    // is, the line would only say the title again. The menu still opens it.
+    final documentTitle = switch (reminder.documentTitle) {
+      final title? when !_sameName(title, reminder.title) => title,
+      _ => null,
+    };
     final when = [
       ?objectLabel,
       reminder.dueOn.asShortDate,
@@ -349,6 +354,9 @@ class ReminderTile extends ConsumerWidget {
       ),
     ];
   }
+
+  static bool _sameName(String one, String other) =>
+      one.trim().toLowerCase() == other.trim().toLowerCase();
 
   /// Opens the paper a reminder was set from, as its own row would.
   ///
