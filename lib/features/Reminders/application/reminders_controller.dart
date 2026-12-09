@@ -23,9 +23,9 @@ Future<List<Reminder>> reminders(Ref ref, ScopeRef scope) =>
 /// What is ahead in every object at once, for «Скоро» and the line on the
 /// home screen.
 ///
-/// Kept alive because the home screen will watch it the whole session, and
-/// an action in any one object must reach it: [ReminderActions] does not yet
-/// invalidate it.
+/// Kept alive because the home screen will watch it the whole session. Every
+/// [ReminderActions], whatever its scope, invalidates it along with its own
+/// list.
 @Riverpod(keepAlive: true)
 Future<List<ObjectReminder>> openReminders(Ref ref) =>
     ref.watch(remindersRepositoryProvider).openReminders();
@@ -139,10 +139,7 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
     if (!ref.mounted) return false;
     final repository = ref.read(remindersRepositoryProvider);
 
-    return guardedVoid(
-      () => call(repository),
-      onSuccess: onSuccess ?? () => ref.invalidate(remindersProvider(scope)),
-    );
+    return guardedVoid(() => call(repository), onSuccess: onSuccess ?? _reload);
   }
 
   Future<Reminder?> _save(
@@ -151,11 +148,12 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
     if (!ref.mounted) return null;
     final repository = ref.read(remindersRepositoryProvider);
 
-    return guarded(
-      () => call(repository),
-      onSuccess: () => ref.invalidate(remindersProvider(scope)),
-    );
+    return guarded(() => call(repository), onSuccess: _reload);
   }
+
+  void _reload() => ref
+    ..invalidate(remindersProvider(scope))
+    ..invalidate(openRemindersProvider);
 
   Future<Reminder?> _move(Reminder moved) => _save((repository) async {
     await repository.updateReminder(moved);

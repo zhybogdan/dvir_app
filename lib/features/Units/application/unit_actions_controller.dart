@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dvir/core/riverpod/guarded_actions.dart';
 import 'package:dvir/features/Home/application/my_scopes_controller.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
 import 'package:dvir/features/Units/application/unit_children_controller.dart';
 import 'package:dvir/features/Units/application/unit_controller.dart';
 import 'package:dvir/features/Units/data/units_repository_impl.dart';
@@ -44,6 +45,8 @@ class UnitActions extends _$UnitActions with GuardedActions {
       () => repository.deleteUnit(unitId),
       onSuccess: () async {
         if (parentId != null) ref.invalidate(unitChildrenProvider(parentId));
+        // The object's reminders went with it, and those of everything inside.
+        ref.invalidate(openRemindersProvider);
 
         // Waited for, not merely invalidated: the caller goes home the moment
         // this returns, and the home screen is drawn from this list. Asked too

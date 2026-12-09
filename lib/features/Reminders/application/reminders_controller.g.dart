@@ -115,9 +115,9 @@ final class RemindersFamily extends $Family
 /// What is ahead in every object at once, for «Скоро» and the line on the
 /// home screen.
 ///
-/// Kept alive because the home screen will watch it the whole session, and
-/// an action in any one object must reach it: [ReminderActions] does not yet
-/// invalidate it.
+/// Kept alive because the home screen will watch it the whole session. Every
+/// [ReminderActions], whatever its scope, invalidates it along with its own
+/// list.
 
 @ProviderFor(openReminders)
 final openRemindersProvider = OpenRemindersProvider._();
@@ -125,9 +125,9 @@ final openRemindersProvider = OpenRemindersProvider._();
 /// What is ahead in every object at once, for «Скоро» and the line on the
 /// home screen.
 ///
-/// Kept alive because the home screen will watch it the whole session, and
-/// an action in any one object must reach it: [ReminderActions] does not yet
-/// invalidate it.
+/// Kept alive because the home screen will watch it the whole session. Every
+/// [ReminderActions], whatever its scope, invalidates it along with its own
+/// list.
 
 final class OpenRemindersProvider
     extends
@@ -142,9 +142,9 @@ final class OpenRemindersProvider
   /// What is ahead in every object at once, for «Скоро» and the line on the
   /// home screen.
   ///
-  /// Kept alive because the home screen will watch it the whole session, and
-  /// an action in any one object must reach it: [ReminderActions] does not yet
-  /// invalidate it.
+  /// Kept alive because the home screen will watch it the whole session. Every
+  /// [ReminderActions], whatever its scope, invalidates it along with its own
+  /// list.
   OpenRemindersProvider._()
     : super(
         from: null,
@@ -324,7 +324,7 @@ final class ReminderActionsProvider
   }
 }
 
-String _$reminderActionsHash() => r'73694a2654ac4d283f961aa796cf4832a31cc11e';
+String _$reminderActionsHash() => r'cd46be453a48f15d690afde89b2aadd7d6ce27c5';
 
 /// Adding, editing, completing, putting off, pausing and dropping the
 /// reminders of one scope.

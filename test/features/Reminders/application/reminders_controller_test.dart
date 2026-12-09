@@ -212,6 +212,51 @@ void main() {
     expect(await container.read(remindersProvider(scope).future), isEmpty);
   });
 
+  group('the list across objects', () {
+    Future<List<String>> openTitles() async => [
+      for (final one in await container.read(openRemindersProvider.future))
+        one.reminder.title,
+    ];
+
+    // Read first, as «Скоро» will: a list that was never read would be
+    // fresh anyway and prove nothing.
+    test('an added reminder shows up in it', () async {
+      expect(await openTitles(), isEmpty);
+
+      await actions().add(title: 'Страховка', dueOn: DateTime(2027, 3, 15));
+
+      expect(await openTitles(), ['Страховка']);
+    });
+
+    test('a closed one-off and a paused one leave it', () async {
+      await actions().add(title: 'Повірка', dueOn: DateTime(2027, 1, 10));
+      await actions().add(title: 'Котел', dueOn: DateTime(2027, 3, 15));
+      final [check, boiler] = await container.read(
+        remindersProvider(scope).future,
+      );
+      expect(await openTitles(), ['Повірка', 'Котел']);
+
+      await actions().complete(check);
+      expect(await openTitles(), ['Котел']);
+
+      await actions().pause(boiler);
+      expect(await openTitles(), isEmpty);
+    });
+
+    test('a moved date is seen in it', () async {
+      await actions().add(title: 'Котел', dueOn: DateTime(2027, 3, 15));
+      final reminder = (await container.read(
+        remindersProvider(scope).future,
+      )).single;
+      await openTitles();
+
+      await actions().moveTo(reminder, DateTime(2027, 4, 2));
+
+      final open = await container.read(openRemindersProvider.future);
+      expect(open.single.reminder.dueOn, DateTime.utc(2027, 4, 2));
+    });
+  });
+
   test('a refusal is carried by the actions, not thrown', () async {
     // An object that does not exist: the foreign key refuses the row.
     const nowhere = ScopeRef.unit('no-such-object');

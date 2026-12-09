@@ -8,6 +8,7 @@ import 'package:dvir/core/utils/validators.dart';
 import 'package:dvir/features/Home/application/my_scopes_controller.dart';
 import 'package:dvir/features/Onboarding/application/created_scope_controller.dart';
 import 'package:dvir/features/Onboarding/domain/models/created_scope.dart';
+import 'package:dvir/features/Reminders/application/reminders_controller.dart';
 import 'package:dvir/features/Shared/presentation/dv_app_bar.dart';
 import 'package:dvir/features/Shared/presentation/dv_async_view.dart';
 import 'package:dvir/features/Shared/presentation/dv_button.dart';
@@ -187,11 +188,12 @@ class _UnitFormScreenState extends ConsumerState<UnitFormScreen> {
 
     if (saved == null || !mounted) return;
 
-    // The hub reads the object and the home screen names it, so both hold a
-    // copy of what just changed.
+    // The hub reads the object, and the home screen and «Скоро» name it, so
+    // each holds a copy of what just changed.
     ref
       ..invalidate(unitProvider(unit.id))
-      ..invalidate(myScopesProvider);
+      ..invalidate(myScopesProvider)
+      ..invalidate(openRemindersProvider);
 
     context.pop();
   }
