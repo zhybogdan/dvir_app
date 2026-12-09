@@ -5,6 +5,7 @@ import 'package:dvir/core/extensions/build_context_x.dart';
 import 'package:dvir/core/extensions/date_time_x.dart';
 import 'package:dvir/core/notifications/toast_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/application/today_controller.dart';
 import 'package:dvir/features/Reminders/domain/models/reminder.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
 import 'package:dvir/features/Reminders/domain/types/reminder_status.dart';
@@ -323,16 +324,16 @@ class ReminderTile extends ConsumerWidget {
 /// How far the day is, in words — and nothing at all once it is further than
 /// the lead: the date under the title already says it, and "через 300 днів"
 /// is a number nobody reads. A closed one says when it was closed.
-class _Distance extends StatelessWidget {
+class _Distance extends ConsumerWidget {
   const _Distance({required this.reminder});
 
   final Reminder reminder;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final scheme = context.colorScheme;
-    final now = DateTime.now();
+    final now = ref.watch(todayProvider);
     final daysLeft = reminder.daysLeftOn(now);
 
     final (text, color) = switch (reminder.statusOn(now)) {

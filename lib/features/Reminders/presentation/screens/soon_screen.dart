@@ -3,6 +3,7 @@ import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/async_value_x.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
+import 'package:dvir/features/Reminders/application/today_controller.dart';
 import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
 import 'package:dvir/features/Reminders/domain/types/reminder_status.dart';
@@ -83,15 +84,15 @@ class _SoonScreenState extends ConsumerState<SoonScreen> {
   }
 }
 
-class _Groups extends StatelessWidget {
+class _Groups extends ConsumerWidget {
   const _Groups({required this.reminders});
 
   final List<ObjectReminder> reminders;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
+    final now = ref.watch(todayProvider);
 
     // Read nearest first, so each group is already in order.
     List<ObjectReminder> withStatus(ReminderStatus status) => [
