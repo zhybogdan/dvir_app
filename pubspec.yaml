@@ -69,6 +69,12 @@ dependencies:
   # Cupertino moved out the same way. Already here through material_ui; named
   # because the theme takes its page transition from it.
   cupertino_ui: ^1.1.7
+  # Held below 23: that major needs compileSdk 37, one ahead of what Flutter
+  # 3.50 gives. 22.x is Java with no Kotlin plugin, so built-in Kotlin is safe.
+  flutter_local_notifications: ^22.3.3
+  # zonedSchedule takes its TZDateTime. Only UTC is used, so the phone's zone
+  # never has to be looked up and no flutter_timezone is needed.
+  timezone: ^0.11.2
 
   vector_graphics: any
 dev_dependencies:

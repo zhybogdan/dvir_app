@@ -4,6 +4,9 @@
          out with no network permission at all and every Supabase call would
          fail. This is the app's own requirement. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- A reboot clears every alarm. The plugin's boot receiver below puts the
+         reminders back; without this permission it is never woken. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <!-- allowBackup is off because the session is encrypted with a key held in
          the Android Keystore, and that key is never part of a backup. Restoring
@@ -37,6 +40,22 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Reminder notifications. The plugin's own manifest declares neither:
+             the first fires a scheduled one, the second reschedules them after
+             a reboot and after an update, which clears alarms too. -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
