@@ -5,7 +5,7 @@ import 'package:dvir/core/extensions/async_value_x.dart';
 import 'package:dvir/core/extensions/build_context_x.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Shared/presentation/dv_async_view.dart';
-import 'package:dvir/features/Shared/presentation/dv_divider.dart';
+import 'package:dvir/features/Shared/presentation/dv_card_list.dart';
 import 'package:dvir/features/Shared/presentation/dv_empty_view.dart';
 import 'package:dvir/features/Shared/presentation/dv_section_title.dart';
 import 'package:dvir/features/Shared/presentation/dv_text_button.dart';
@@ -136,37 +136,19 @@ class _AttributesPreview extends ConsumerWidget {
         final shelf = shelveUnitFacts(attributes, limit: unitAttributesPreview);
         final hasFigures = shelf.figures.isNotEmpty;
 
-        return DecoratedBox(
-          decoration: AppSurfaces.card(context.colorScheme),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (hasFigures) _Figures(figures: shelf.figures),
-              for (final (index, attribute) in shelf.rows.indexed)
-                _FactPair(
-                  attribute: attribute,
-                  divided: hasFigures || index > 0,
-                ),
-              if (canEdit) ...[
-                const DvDivider(),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: AppSpacing.xs,
-                    ),
-                    child: DvTextButton(
-                      label: l10n.unitAttributeAdd,
-                      icon: AppIcons.add,
-                      onPressed: () =>
-                          UnitAttributesSection.add(context, ref, unitId),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+        return DvCardList(
+          footer: canEdit
+              ? DvTextButton(
+                  label: l10n.unitAttributeAdd,
+                  icon: AppIcons.add,
+                  onPressed: () =>
+                      UnitAttributesSection.add(context, ref, unitId),
+                )
+              : null,
+          children: [
+            if (hasFigures) _Figures(figures: shelf.figures),
+            for (final attribute in shelf.rows) _FactPair(attribute: attribute),
+          ],
         );
       },
     );
@@ -270,13 +252,11 @@ class _Figure extends StatelessWidget {
   }
 }
 
-/// One fact as a pair: its name on the left, its value on the right, and a
-/// hairline above it when something stands above it in the card.
+/// One fact as a pair: its name on the left, its value on the right.
 class _FactPair extends StatelessWidget {
-  const _FactPair({required this.attribute, required this.divided});
+  const _FactPair({required this.attribute});
 
   final UnitAttribute attribute;
-  final bool divided;
 
   @override
   Widget build(BuildContext context) {
@@ -284,45 +264,36 @@ class _FactPair extends StatelessWidget {
     final scheme = context.colorScheme;
     final text = context.textTheme;
 
-    return Column(
-      children: [
-        if (divided) const DvDivider(),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.md,
-            children: [
-              Expanded(
-                child: Text(
-                  attribute.name,
-                  style: text.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              // A value is free text and may run long — "газовий котел
-              // Vaillant, заміна 2021" — so it wraps under itself, right-aligned,
-              // rather than pushing the name off the line.
-              // Aligned inside its share of the line rather than sized to its
-              // text: a Flexible alone leaves the value standing in the middle
-              // of the row with the spare width after it.
-              Flexible(
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Text(
-                    attribute.value,
-                    textAlign: TextAlign.end,
-                    style: text.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.md,
+        children: [
+          Expanded(
+            child: Text(
+              attribute.name,
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ),
-        ),
-      ],
+          // A value is free text and may run long — "газовий котел
+          // Vaillant, заміна 2021" — so it wraps under itself, right-aligned,
+          // rather than pushing the name off the line.
+          // Aligned inside its share of the line rather than sized to its
+          // text: a Flexible alone leaves the value standing in the middle
+          // of the row with the spare width after it.
+          Flexible(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                attribute.value,
+                textAlign: TextAlign.end,
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
