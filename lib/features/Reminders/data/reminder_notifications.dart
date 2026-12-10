@@ -35,6 +35,12 @@ abstract interface class ReminderNotifications {
   /// True when notifications may be shown. Asks only where the phone has
   /// something to ask: Android 13 and later.
   Future<bool> requestPermission();
+
+  /// True when this run of the app was started by tapping one.
+  Future<bool> launchedFromNotice();
+
+  /// One event for each tap on one while the app is running.
+  Stream<void> get taps;
 }
 
 /// Sets nothing: the default for a build with no reminders.
@@ -53,6 +59,12 @@ class SilentReminderNotifications implements ReminderNotifications {
 
   @override
   Future<bool> requestPermission() async => false;
+
+  @override
+  Future<bool> launchedFromNotice() async => false;
+
+  @override
+  Stream<void> get taps => const Stream.empty();
 }
 
 /// `main_unit.dart` overrides it with the plugin.

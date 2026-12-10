@@ -8,6 +8,7 @@ import 'package:dvir/features/Home/domain/models/scope_summary.dart';
 import 'package:dvir/features/Home/domain/scope_arrangement.dart';
 import 'package:dvir/features/Home/presentation/components/scopes_start_block.dart';
 import 'package:dvir/features/Home/presentation/scope_counts_l10n.dart';
+import 'package:dvir/features/Reminders/application/notice_tap_controller.dart';
 import 'package:dvir/features/Reminders/application/reminders_controller.dart';
 import 'package:dvir/features/Reminders/presentation/components/due_signal.dart';
 import 'package:dvir/features/Shared/presentation/dv_app_bar.dart';
@@ -41,6 +42,13 @@ class ScopesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // Answered here, where the signal line leads to the same list: pushed
+    // over the objects, so back lands where the app opens anyway.
+    ref.listen(noticeTapProvider, (_, waiting) {
+      if (!waiting) return;
+      ref.read(noticeTapProvider.notifier).clear();
+      context.push(AppRoutes.soon);
+    });
 
     return DvScaffold(
       appBar: DvAppBar(

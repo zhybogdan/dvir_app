@@ -9,7 +9,8 @@ const _channel = MethodChannel('dexterous.com/flutter/local_notifications');
 
 // The plugin casts what `initialize` answers to a bool; the rest answer
 // nothing.
-Object? _platformDefault(MethodCall call) => call.method == 'initialize';
+Object? _platformDefault(MethodCall call) =>
+    call.method == 'initialize' ? true : null;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -130,5 +131,40 @@ void main() {
     answer = (call) => call.method == 'requestNotificationsPermission';
 
     expect(await LocalReminderNotifications().requestPermission(), isTrue);
+  });
+
+  test('tells a start by a tap from an ordinary one', () async {
+    Object? Function(MethodCall) launchedBy(bool tapped) =>
+        (call) => call.method == 'getNotificationAppLaunchDetails'
+        ? {'notificationLaunchedApp': tapped}
+        : _platformDefault(call);
+
+    answer = launchedBy(true);
+    expect(await LocalReminderNotifications().launchedFromNotice(), isTrue);
+
+    answer = launchedBy(false);
+    expect(await LocalReminderNotifications().launchedFromNotice(), isFalse);
+  });
+
+  test('a tap while the app runs comes out as an event', () async {
+    final notifications = LocalReminderNotifications();
+    final taps = <void>[];
+    notifications.taps.listen(taps.add);
+    // The callback is handed over when the plugin starts.
+    await notifications.launchedFromNotice();
+
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          _channel.name,
+          _channel.codec.encodeMethodCall(
+            const MethodCall('didReceiveNotificationResponse', {
+              'notificationId': 3,
+              'notificationResponseType': 0,
+            }),
+          ),
+          (_) {},
+        );
+
+    expect(taps, hasLength(1));
   });
 }

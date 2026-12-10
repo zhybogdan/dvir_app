@@ -22,6 +22,7 @@ class _Clock implements ReminderNotifications {
   List<ReminderNotice> notices = const [];
   String? channelName;
   int calls = 0;
+  int asked = 0;
 
   @override
   Future<void> replaceAll(
@@ -34,7 +35,17 @@ class _Clock implements ReminderNotifications {
   }
 
   @override
-  Future<bool> requestPermission() async => true;
+  Future<bool> requestPermission() async {
+    asked++;
+
+    return true;
+  }
+
+  @override
+  Future<bool> launchedFromNotice() async => false;
+
+  @override
+  Stream<void> get taps => const Stream.empty();
 }
 
 class _Settings implements SettingsRepository {
@@ -118,6 +129,17 @@ void main() {
       [for (final notice in clock.notices) notice.body],
       ['Через 30 днів · Будинок', 'Сьогодні · Будинок'],
     );
+  });
+
+  test('adding a reminder asks whether notifications may be shown', () async {
+    expect(clock.asked, 0);
+
+    await container
+        .read(reminderActionsProvider(scope).notifier)
+        .add(title: 'Страховка', dueOn: dueOn);
+    await pumpEventQueue();
+
+    expect(clock.asked, 1);
   });
 
   test('«Виконано» on a one-off takes its notifications away', () async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dvir/core/error/failures.dart';
 import 'package:dvir/core/logging/app_logger.dart';
 import 'package:dvir/features/Reminders/data/reminder_notifications.dart';
@@ -22,6 +24,10 @@ class LocalReminderNotifications implements ReminderNotifications {
   static const _channelId = 'reminders';
 
   final FlutterLocalNotificationsPlugin _plugin;
+
+  // Lives as long as the app: the plugin keeps the one callback it was
+  // started with, so there is nothing to close and nothing to restart.
+  final StreamController<void> _taps = StreamController.broadcast();
 
   // Started on first use rather than at start-up: a plugin that fails to
   // come up must cost the notifications, not the app.
@@ -85,11 +91,25 @@ class LocalReminderNotifications implements ReminderNotifications {
     return await android?.requestNotificationsPermission() ?? false;
   });
 
+  @override
+  Future<bool> launchedFromNotice() => _guard(() async {
+    await _ensureReady();
+    final details = await _plugin.getNotificationAppLaunchDetails();
+
+    return details?.didNotificationLaunchApp ?? false;
+  });
+
+  @override
+  Stream<void> get taps => _taps.stream;
+
   Future<void> _ensureReady() => _ready ??= _plugin
       .initialize(
         settings: const InitializationSettings(
           android: AndroidInitializationSettings(_icon),
         ),
+        // Which notification was tapped does not matter: every one of them
+        // opens the same list of what is due.
+        onDidReceiveNotificationResponse: (_) => _taps.add(null),
       )
       .then<void>(
         (_) {},
