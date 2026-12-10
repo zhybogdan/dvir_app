@@ -50,6 +50,7 @@ class UnitHeroCard extends ConsumerWidget {
                   Expanded(
                     child: DvButton.ink(
                       label: l10n.unitHeroAddDocument,
+                      singleLine: true,
                       icon: AppIcons.add,
                       onPressed: () => DocumentAddFlow.start(
                         context,
@@ -61,6 +62,7 @@ class UnitHeroCard extends ConsumerWidget {
                   Expanded(
                     child: DvButton.tonal(
                       label: l10n.unitHeroAddFact,
+                      singleLine: true,
                       icon: AppIcons.add,
                       onPressed: () =>
                           UnitAttributesSection.add(context, ref, unitId),

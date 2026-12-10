@@ -14,6 +14,7 @@ class DvButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.icon,
+    this.singleLine = false,
   }) : _variant = _DvButtonVariant.filled;
 
   /// The quieter half of a pair — the way back out, standing next to the
@@ -25,6 +26,7 @@ class DvButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.icon,
+    this.singleLine = false,
   }) : _variant = _DvButtonVariant.tonal;
 
   /// Ink on the page: the loudest button there is, kept for the one place a
@@ -36,6 +38,7 @@ class DvButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.icon,
+    this.singleLine = false,
   }) : _variant = _DvButtonVariant.ink;
 
   /// For the answer that cannot be taken back.
@@ -45,12 +48,18 @@ class DvButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.icon,
+    this.singleLine = false,
   }) : _variant = _DvButtonVariant.danger;
 
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
   final IconData? icon;
+
+  /// For a one-word label in a narrow button: shrunk a little rather than
+  /// wrapped, since a wrap there breaks inside the word ("Докуме / нт").
+  /// Off by default, where a longer label still wraps between its words.
+  final bool singleLine;
 
   final _DvButtonVariant _variant;
 
@@ -97,16 +106,23 @@ class DvButton extends StatelessWidget {
       );
     }
 
+    final text = singleLine
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1, softWrap: false),
+          )
+        : Text(label);
+
     if (icon != null) {
       return FilledButton.icon(
         onPressed: onPressed,
         style: style,
         icon: Icon(icon),
-        label: Text(label),
+        label: text,
       );
     }
 
-    return FilledButton(onPressed: onPressed, style: style, child: Text(label));
+    return FilledButton(onPressed: onPressed, style: style, child: text);
   }
 }
 
