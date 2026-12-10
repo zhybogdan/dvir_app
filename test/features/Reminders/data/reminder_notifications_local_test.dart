@@ -1,0 +1,112 @@
+import 'package:dvir/core/error/failures.dart';
+import 'package:dvir/features/Reminders/data/reminder_notifications.dart';
+import 'package:dvir/features/Reminders/data/reminder_notifications_local.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _channel = MethodChannel('dexterous.com/flutter/local_notifications');
+
+// The plugin casts what `initialize` answers to a bool; the rest answer
+// nothing.
+Object? _platformDefault(MethodCall call) => call.method == 'initialize';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late List<MethodCall> calls;
+  late Object? Function(MethodCall call) answer;
+
+  setUp(() {
+    calls = [];
+    answer = _platformDefault;
+    // What the app's plugin registrant does on a phone; a test has none.
+    FlutterLocalNotificationsPlatform.instance =
+        AndroidFlutterLocalNotificationsPlugin();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, (call) async {
+          calls.add(call);
+
+          return answer(call);
+        });
+  });
+
+  tearDown(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, null),
+  );
+
+  ReminderNotice notice(int id, DateTime at) =>
+      ReminderNotice(id: id, at: at, title: 'Страховка', body: 'Будинок');
+
+  Iterable<String> methods() => calls.map((call) => call.method);
+
+  test('starts the plugin once, then clears before it sets', () async {
+    final notifications = LocalReminderNotifications();
+    final later = DateTime.now().add(const Duration(days: 3));
+
+    await notifications.replaceAll([
+      notice(0, later),
+    ], channelName: 'Нагадування');
+    await notifications.replaceAll(const [], channelName: 'Нагадування');
+
+    expect(methods(), [
+      'initialize',
+      'cancelAll',
+      'zonedSchedule',
+      'cancelAll',
+    ]);
+  });
+
+  test('hands the moment over as the same instant in UTC', () async {
+    final at = DateTime.now().add(const Duration(days: 3));
+
+    await LocalReminderNotifications().replaceAll([
+      notice(7, at),
+    ], channelName: 'Нагадування');
+
+    final arguments = calls.last.arguments as Map<Object?, Object?>;
+    expect(arguments['id'], 7);
+    expect(arguments['title'], 'Страховка');
+    expect(arguments['timeZoneName'], 'Etc/UTC');
+    expect(
+      DateTime.parse('${arguments['scheduledDateTime']}Z'),
+      at.toUtc().copyWith(millisecond: 0, microsecond: 0),
+    );
+  });
+
+  test('a moment already gone is skipped, not thrown', () async {
+    await LocalReminderNotifications().replaceAll([
+      notice(0, DateTime.now().subtract(const Duration(minutes: 1))),
+      notice(1, DateTime.now().add(const Duration(days: 1))),
+    ], channelName: 'Нагадування');
+
+    final scheduled = calls.where((call) => call.method == 'zonedSchedule');
+    expect(scheduled, hasLength(1));
+    expect((scheduled.single.arguments as Map<Object?, Object?>)['id'], 1);
+  });
+
+  test(
+    'a platform error becomes a failure, and start-up is tried again',
+    () async {
+      final notifications = LocalReminderNotifications();
+      answer = (call) => throw PlatformException(code: 'boom');
+
+      await expectLater(
+        notifications.replaceAll(const [], channelName: 'Нагадування'),
+        throwsA(isA<UnknownFailure>()),
+      );
+
+      answer = _platformDefault;
+      await notifications.replaceAll(const [], channelName: 'Нагадування');
+
+      expect(methods(), ['initialize', 'initialize', 'cancelAll']);
+    },
+  );
+
+  test('asks for the permission and reports the answer', () async {
+    answer = (call) => call.method == 'requestNotificationsPermission';
+
+    expect(await LocalReminderNotifications().requestPermission(), isTrue);
+  });
+}
