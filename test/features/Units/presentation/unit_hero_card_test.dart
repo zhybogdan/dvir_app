@@ -7,6 +7,7 @@ import 'package:dvir/features/Units/domain/types/unit_type.dart';
 import 'package:dvir/features/Units/presentation/components/unit_hero_card.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:dvir/l10n/app_localizations_uk.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -136,6 +137,21 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text(l10n.unitHeroAddDocument), findsOneWidget);
+
+      // Found on the emulator: "Docume / nt". A one-word label that wraps
+      // breaks inside the word, so each must stay a single line.
+      for (final label in [l10n.unitHeroAddDocument, l10n.unitHeroAddFact]) {
+        expect(_lineCount(tester, label), 1, reason: label);
+      }
     });
   }
+}
+
+int _lineCount(WidgetTester tester, String text) {
+  final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: text.length),
+  );
+
+  return {for (final box in boxes) box.top}.length;
 }
