@@ -42,8 +42,9 @@ class ScopesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    // Answered here, where the signal line leads to the same list: pushed
-    // over the objects, so back lands where the app opens anyway.
+    // Answered here, where the signal line leads to the same list. Pushed,
+    // so back returns to whatever was open when the notification was
+    // tapped, and to this list when it started the app.
     ref.listen(noticeTapProvider, (_, waiting) {
       if (!waiting) return;
       ref.read(noticeTapProvider.notifier).clear();

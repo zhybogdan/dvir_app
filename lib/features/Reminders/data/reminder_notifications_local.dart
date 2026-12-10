@@ -52,6 +52,13 @@ class LocalReminderNotifications implements ReminderNotifications {
   Future<void> _replace(List<ReminderNotice> notices, String channelName) =>
       _guard(() async {
         await _ensureReady();
+        // Asked for by name every time: the plugin makes the channel only
+        // when it is missing, so its name would stay in the language of the
+        // first notification. Asked for again, Android renames it and keeps
+        // whatever the person changed about it.
+        await _android?.createNotificationChannel(
+          AndroidNotificationChannel(_channelId, channelName),
+        );
         await _plugin.cancelAll();
 
         final details = NotificationDetails(
@@ -83,12 +90,8 @@ class LocalReminderNotifications implements ReminderNotifications {
   @override
   Future<bool> requestPermission() => _guard(() async {
     await _ensureReady();
-    final android = _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
 
-    return await android?.requestNotificationsPermission() ?? false;
+    return await _android?.requestNotificationsPermission() ?? false;
   });
 
   @override
@@ -101,6 +104,11 @@ class LocalReminderNotifications implements ReminderNotifications {
 
   @override
   Stream<void> get taps => _taps.stream;
+
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   Future<void> _ensureReady() => _ready ??= _plugin
       .initialize(

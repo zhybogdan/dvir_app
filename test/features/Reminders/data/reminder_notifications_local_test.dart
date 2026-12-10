@@ -53,10 +53,30 @@ void main() {
 
     expect(methods(), [
       'initialize',
+      'createNotificationChannel',
       'cancelAll',
       'zonedSchedule',
+      'createNotificationChannel',
       'cancelAll',
     ]);
+  });
+
+  // Found on the emulator: the channel kept its Ukrainian name in settings
+  // after the app had switched to English.
+  test('names the channel again on every call', () async {
+    final notifications = LocalReminderNotifications();
+
+    await notifications.replaceAll(const [], channelName: 'Нагадування');
+    await notifications.replaceAll(const [], channelName: 'Reminders');
+
+    expect(
+      [
+        for (final call in calls)
+          if (call.method == 'createNotificationChannel')
+            (call.arguments as Map<Object?, Object?>)['name'],
+      ],
+      ['Нагадування', 'Reminders'],
+    );
   });
 
   test('two lists set at once go one after the other', () async {
@@ -73,9 +93,11 @@ void main() {
 
     expect(methods(), [
       'initialize',
+      'createNotificationChannel',
       'cancelAll',
       'zonedSchedule',
       'zonedSchedule',
+      'createNotificationChannel',
       'cancelAll',
       'zonedSchedule',
     ]);
@@ -123,7 +145,12 @@ void main() {
       answer = _platformDefault;
       await notifications.replaceAll(const [], channelName: 'Нагадування');
 
-      expect(methods(), ['initialize', 'initialize', 'cancelAll']);
+      expect(methods(), [
+        'initialize',
+        'initialize',
+        'createNotificationChannel',
+        'cancelAll',
+      ]);
     },
   );
 
