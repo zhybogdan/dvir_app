@@ -1993,6 +1993,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Прострочено на {count} день} few{Прострочено на {count} дні} many{Прострочено на {count} днів} other{Прострочено на {count} дня}}'**
   String reminderOverdueDays(int count);
 
+  /// Second line of a reminder notification: «Через 30 днів» or «Сьогодні», then the object it belongs to.
+  ///
+  /// In uk, this message translates to:
+  /// **'{when} · {object}'**
+  String reminderNoticeBody(String when, String object);
+
   /// No description provided for @reminderComplete.
   ///
   /// In uk, this message translates to:

@@ -27,35 +27,52 @@ class LocalReminderNotifications implements ReminderNotifications {
   // come up must cost the notifications, not the app.
   Future<void>? _ready;
 
+  // The tail of the calls still running. Two lists set at once would
+  // interleave, and ids the later one does not use would survive from the
+  // earlier; one after the other, the later one simply wins.
+  Future<void> _last = Future.value();
+
   @override
   Future<void> replaceAll(
     List<ReminderNotice> notices, {
     required String channelName,
-  }) => _guard(() async {
-    await _ensureReady();
-    await _plugin.cancelAll();
+  }) {
+    final run = _last.then((_) => _replace(notices, channelName));
+    _last = run.then<void>((_) {}, onError: (_) {});
 
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(_channelId, channelName, icon: _icon),
-    );
-    final now = DateTime.now();
-    for (final notice in notices) {
-      // The plugin throws on a moment already gone, and one that slipped
-      // past between planning and here would cost all the ones after it.
-      if (!notice.at.isAfter(now)) continue;
+    return run;
+  }
 
-      await _plugin.zonedSchedule(
-        id: notice.id,
-        scheduledDate: tz.TZDateTime.from(notice.at, tz.UTC),
-        notificationDetails: details,
-        // A day's precision needs no exact alarm, and an exact one needs a
-        // permission the person has to grant in settings.
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        title: notice.title,
-        body: notice.body,
-      );
-    }
-  });
+  Future<void> _replace(List<ReminderNotice> notices, String channelName) =>
+      _guard(() async {
+        await _ensureReady();
+        await _plugin.cancelAll();
+
+        final details = NotificationDetails(
+          android: AndroidNotificationDetails(
+            _channelId,
+            channelName,
+            icon: _icon,
+          ),
+        );
+        final now = DateTime.now();
+        for (final notice in notices) {
+          // The plugin throws on a moment already gone, and one that slipped
+          // past between planning and here would cost all the ones after it.
+          if (!notice.at.isAfter(now)) continue;
+
+          await _plugin.zonedSchedule(
+            id: notice.id,
+            scheduledDate: tz.TZDateTime.from(notice.at, tz.UTC),
+            notificationDetails: details,
+            // A day's precision needs no exact alarm, and an exact one needs a
+            // permission the person has to grant in settings.
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            title: notice.title,
+            body: notice.body,
+          );
+        }
+      });
 
   @override
   Future<bool> requestPermission() => _guard(() async {

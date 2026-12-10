@@ -1118,6 +1118,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reminderNoticeBody(String when, String object) {
+    return '$when · $object';
+  }
+
+  @override
   String get reminderComplete => 'Done';
 
   @override

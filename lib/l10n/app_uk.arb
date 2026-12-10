@@ -674,6 +674,14 @@
       "count": {"type": "int"}
     }
   },
+  "reminderNoticeBody": "{when} · {object}",
+  "@reminderNoticeBody": {
+    "description": "Second line of a reminder notification: «Через 30 днів» or «Сьогодні», then the object it belongs to.",
+    "placeholders": {
+      "when": {"type": "String"},
+      "object": {"type": "String"}
+    }
+  },
   "reminderComplete": "Виконано",
   "reminderNextOn": "Наступного разу {date}",
   "@reminderNextOn": {

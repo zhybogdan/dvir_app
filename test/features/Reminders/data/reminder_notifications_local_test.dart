@@ -58,6 +58,28 @@ void main() {
     ]);
   });
 
+  test('two lists set at once go one after the other', () async {
+    final notifications = LocalReminderNotifications();
+    final later = DateTime.now().add(const Duration(days: 3));
+
+    await Future.wait([
+      notifications.replaceAll([
+        notice(0, later),
+        notice(1, later),
+      ], channelName: 'Нагадування'),
+      notifications.replaceAll([notice(0, later)], channelName: 'Нагадування'),
+    ]);
+
+    expect(methods(), [
+      'initialize',
+      'cancelAll',
+      'zonedSchedule',
+      'zonedSchedule',
+      'cancelAll',
+      'zonedSchedule',
+    ]);
+  });
+
   test('hands the moment over as the same instant in UTC', () async {
     final at = DateTime.now().add(const Duration(days: 3));
 
