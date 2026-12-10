@@ -14,6 +14,8 @@ import 'package:dvir/features/Home/data/scopes_repository_impl.dart';
 import 'package:dvir/features/Home/data/scopes_repository_local.dart';
 import 'package:dvir/features/Members/data/members_repository_impl.dart';
 import 'package:dvir/features/Members/data/members_repository_local.dart';
+import 'package:dvir/features/Reminders/data/reminder_notifications.dart';
+import 'package:dvir/features/Reminders/data/reminder_notifications_local.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository_local.dart';
 import 'package:dvir/features/Units/data/unit_attributes_repository_impl.dart';
@@ -73,6 +75,9 @@ Future<void> main() => bootstrap(() async {
     ),
     remindersRepositoryProvider.overrideWith(
       (ref) => LocalRemindersRepository(ref.watch(appDatabaseProvider)),
+    ),
+    reminderNotificationsProvider.overrideWith(
+      (ref) => LocalReminderNotifications(),
     ),
     // The one place that can hand this over: it needs both the database and the
     // folder resolved above, and this build is the only one where a copy of the

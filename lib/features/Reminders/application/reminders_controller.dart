@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:dvir/core/error/failures.dart';
 import 'package:dvir/core/riverpod/guarded_actions.dart';
 import 'package:dvir/features/Reminders/application/today_controller.dart';
+import 'package:dvir/features/Reminders/data/reminder_notifications.dart';
 import 'package:dvir/features/Reminders/data/reminders_repository.dart';
 import 'package:dvir/features/Reminders/domain/due_summary.dart';
 import 'package:dvir/features/Reminders/domain/models/object_reminder.dart';
@@ -61,22 +63,44 @@ class ReminderActions extends _$ReminderActions with GuardedActions {
   @override
   FutureOr<void> build(ScopeRef scope) {}
 
+  /// Once it is saved, asks whether notifications may be shown — here and not
+  /// at start-up, because a date just written is the one moment the question
+  /// makes sense. Asked on every add: once it is answered, Android answers by
+  /// itself without a dialog.
   Future<bool> add({
     required String title,
     required DateTime dueOn,
     int leadDays = Reminder.defaultLeadDays,
     int? repeatMonths,
     String? documentId,
-  }) => _run(
-    (repository) => repository.addReminder(
-      scope: scope,
-      title: title,
-      dueOn: dueOn,
-      leadDays: leadDays,
-      repeatMonths: repeatMonths,
-      documentId: documentId,
-    ),
-  );
+  }) async {
+    if (!ref.mounted) return false;
+    final notifications = ref.read(reminderNotificationsProvider);
+
+    final added = await _run(
+      (repository) => repository.addReminder(
+        scope: scope,
+        title: title,
+        dueOn: dueOn,
+        leadDays: leadDays,
+        repeatMonths: repeatMonths,
+        documentId: documentId,
+      ),
+    );
+    // Not awaited: the sheet closes on the answer to the add, not to the
+    // dialog.
+    if (added) unawaited(_askToNotify(notifications));
+
+    return added;
+  }
+
+  static Future<void> _askToNotify(ReminderNotifications notifications) async {
+    try {
+      await notifications.requestPermission();
+    } on Failure {
+      // Logged by the data source. The reminder is saved and shown either way.
+    }
+  }
 
   Future<bool> edit(Reminder reminder) =>
       _run((repository) => repository.updateReminder(reminder));

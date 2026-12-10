@@ -385,7 +385,7 @@ final class ReminderActionsProvider
   }
 }
 
-String _$reminderActionsHash() => r'cd46be453a48f15d690afde89b2aadd7d6ce27c5';
+String _$reminderActionsHash() => r'0d1922e2e25c0743f7971c55bf0e80c2a767e95c';
 
 /// Adding, editing, completing, putting off, pausing and dropping the
 /// reminders of one scope.

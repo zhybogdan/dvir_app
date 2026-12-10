@@ -1,6 +1,7 @@
 import 'package:dvir/app/router.dart';
 import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/config/app_locales.dart';
+import 'package:dvir/features/Reminders/application/reminder_alerts_sync.dart';
 import 'package:dvir/features/Settings/application/locale_controller.dart';
 import 'package:dvir/features/Settings/application/theme_mode_controller.dart';
 import 'package:dvir/features/Shared/presentation/dv_toast_overlay.dart';
@@ -15,6 +16,9 @@ class DvirApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    // Listened to, not watched: it has no value to draw, and a rebuild of it
+    // must not rebuild the app.
+    ref.listen(reminderAlertsSyncProvider, (_, _) {});
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
