@@ -1,5 +1,4 @@
 import 'package:dvir/app/icons.dart';
-import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/build_context_x.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Members/domain/member_permissions.dart';
@@ -7,6 +6,8 @@ import 'package:dvir/features/Members/domain/models/unit_member_view.dart';
 import 'package:dvir/features/Shared/domain/types/member_status.dart';
 import 'package:dvir/features/Shared/presentation/dv_confirm_dialog.dart';
 import 'package:dvir/features/Shared/presentation/dv_menu.dart';
+import 'package:dvir/features/Shared/presentation/dv_sheet.dart';
+import 'package:dvir/features/Shared/presentation/dv_sheet_option.dart';
 import 'package:dvir/features/Shared/presentation/dv_text_button.dart';
 import 'package:dvir/features/Shared/presentation/dv_tile.dart';
 import 'package:dvir/features/Shared/presentation/member_status_l10n.dart';
@@ -235,23 +236,16 @@ class _MemberMenu extends ConsumerWidget {
       context: context,
       useRootNavigator: true,
       routeSettings: const RouteSettings(name: 'UnitRoleSheet'),
-      builder: (context) => SafeArea(
+      builder: (context) => DvSheet(
+        title: l10n.roleSheetTitle,
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Text(
-                l10n.roleSheetTitle,
-                style: context.textTheme.titleMedium,
-              ),
-            ),
             for (final role in UnitRole.values)
-              ListTile(
-                title: Text(role.label(l10n)),
-                trailing: role == current
-                    ? const Icon(AppIcons.selected)
-                    : null,
+              DvSheetOption(
+                label: role.label(l10n),
+                selected: role == current,
                 onTap: () => Navigator.of(context).pop(role),
               ),
           ],

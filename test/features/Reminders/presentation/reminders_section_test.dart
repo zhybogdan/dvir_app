@@ -9,6 +9,7 @@ import 'package:dvir/features/Reminders/domain/models/reminder_log_entry.dart';
 import 'package:dvir/features/Reminders/domain/reminder_schedule.dart';
 import 'package:dvir/features/Reminders/presentation/components/reminders_section.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
+import 'package:dvir/features/Shared/presentation/dv_card_list.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:dvir/l10n/app_localizations_uk.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -139,6 +140,37 @@ void main() {
     // Further than the lead: the date says it, and no distance is shown.
     expect(find.text('Котел'), findsOneWidget);
     expect(find.text(l10n.reminderInDays(200)), findsNothing);
+  });
+
+  // The way to the rest is the card's last line, not a link under it.
+  testWidgets('what is ahead lies in one card, the way on inside it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      reminders: [
+        _in(5, 'Страховка'),
+        _in(-1, 'Повірка', doneAt: DateTime.now()),
+      ],
+    );
+
+    Finder inCard(String text) =>
+        find.descendant(of: find.byType(DvCardList), matching: find.text(text));
+
+    expect(inCard('Страховка'), findsOneWidget);
+    expect(inCard(l10n.remindersAllLink(2)), findsOneWidget);
+  });
+
+  testWidgets('with nothing ahead, no card holds the way to closed ones', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      reminders: [_in(-1, 'Повірка', doneAt: DateTime.now())],
+    );
+
+    expect(find.byType(DvCardList), findsNothing);
+    expect(find.text(l10n.remindersAllLink(1)), findsOneWidget);
   });
 
   testWidgets('a repeat is named under the date', (tester) async {

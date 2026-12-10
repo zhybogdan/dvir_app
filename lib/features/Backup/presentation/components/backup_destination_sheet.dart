@@ -1,8 +1,6 @@
 import 'package:dvir/app/icons.dart';
-import 'package:dvir/app/theme.dart';
-import 'package:dvir/core/extensions/build_context_x.dart';
-import 'package:dvir/features/Shared/presentation/dv_icon_badge.dart';
 import 'package:dvir/features/Shared/presentation/dv_sheet.dart';
+import 'package:dvir/features/Shared/presentation/dv_sheet_option.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,18 +75,11 @@ class _Destination extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final destination = this.destination;
-    final scheme = context.colorScheme;
-    final styles = context.textTheme;
 
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: DvIconBadge(icon: icon),
-      title: Text(label, style: styles.titleSmall),
-      subtitle: Text(
-        hint,
-        style: styles.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-      ),
-      trailing: Icon(AppIcons.forward, color: scheme.onSurfaceVariant),
+    return DvSheetOption(
+      icon: icon,
+      label: label,
+      hint: hint,
       onTap: () => Navigator.of(context).pop(destination),
     );
   }
