@@ -5,6 +5,7 @@ import 'package:dvir/features/Contacts/domain/models/contact.dart';
 import 'package:dvir/features/Contacts/presentation/components/contacts_section.dart';
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
+import 'package:dvir/features/Shared/presentation/dv_card_list.dart';
 import 'package:dvir/features/Shared/presentation/dv_menu.dart';
 import 'package:dvir/l10n/app_localizations.dart';
 import 'package:dvir/l10n/app_localizations_uk.dart';
@@ -113,5 +114,17 @@ void main() {
     expect(find.text('Контакт 4'), findsOneWidget);
     expect(find.text('Контакт 5'), findsNothing);
     expect(find.text(l10n.contactsShowAll(8)), findsOneWidget);
+  });
+
+  // The phones are lines of one card, and the way to the rest is its last
+  // line rather than a link under it.
+  testWidgets('the numbers and the way on share one card', (tester) async {
+    await _pump(tester, canEdit: true, contacts: _many(8));
+
+    Finder inCard(String text) =>
+        find.descendant(of: find.byType(DvCardList), matching: find.text(text));
+
+    expect(inCard('Контакт 0'), findsOneWidget);
+    expect(inCard(l10n.contactsShowAll(8)), findsOneWidget);
   });
 }

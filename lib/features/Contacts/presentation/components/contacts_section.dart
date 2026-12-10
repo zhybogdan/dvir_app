@@ -11,6 +11,7 @@ import 'package:dvir/features/Contacts/presentation/components/contact_tile.dart
 import 'package:dvir/features/Members/application/unit_members_controller.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Shared/presentation/dv_async_view.dart';
+import 'package:dvir/features/Shared/presentation/dv_card_list.dart';
 import 'package:dvir/features/Shared/presentation/dv_empty_view.dart';
 import 'package:dvir/features/Shared/presentation/dv_menu.dart';
 import 'package:dvir/features/Shared/presentation/dv_section_title.dart';
@@ -113,19 +114,20 @@ class _ContactsPreview extends ConsumerWidget {
 
         final total = contacts.length;
 
-        return Column(
+        return DvCardList(
+          // The count is the whole list, not what is left over: "all 8" says
+          // something, "3 more" only looks like an oversight.
+          footer: total > contactsPreview
+              ? DvTextButton(
+                  label: l10n.contactsShowAll(total),
+                  icon: AppIcons.expand,
+                  onPressed: () =>
+                      context.push(AppRoutes.unitContactsPath(scope.id)),
+                )
+              : null,
           children: [
             for (final contact in contacts.take(contactsPreview))
               _PhoneRow(scope: scope, contact: contact, canEdit: canEdit),
-            // The count is the whole list, not what is left over: "all 8" says
-            // something, "3 more" only looks like an oversight.
-            if (total > contactsPreview)
-              DvTextButton(
-                label: l10n.contactsShowAll(total),
-                icon: AppIcons.expand,
-                onPressed: () =>
-                    context.push(AppRoutes.unitContactsPath(scope.id)),
-              ),
           ],
         );
       },
@@ -133,11 +135,12 @@ class _ContactsPreview extends ConsumerWidget {
   }
 }
 
-/// One number as a line on the page: who it is, what they do, and the one
-/// control that matters.
+/// One number as a line of the section's card: who it is, what they do, and
+/// the one control that matters.
 ///
-/// No card around it — a phone is a name and a call, and five framed rows read
-/// as five settings. The whole line dials, as the contacts screen's row does;
+/// No frame of its own — a phone is a name and a call, and five framed rows
+/// read as five settings. The whole line dials, as the contacts screen's row
+/// does;
 /// changing or dropping it sits behind a long press for whoever keeps the
 /// list.
 class _PhoneRow extends ConsumerWidget {
@@ -175,7 +178,7 @@ class _PhoneRow extends ConsumerWidget {
             )
           : null,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Row(
           spacing: AppSpacing.md,
           children: [
