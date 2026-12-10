@@ -1,5 +1,6 @@
 import 'package:dvir/app/icons.dart';
 import 'package:dvir/app/routes.dart';
+import 'package:dvir/app/theme.dart';
 import 'package:dvir/core/extensions/async_value_x.dart';
 import 'package:dvir/core/extensions/date_time_x.dart';
 import 'package:dvir/core/extensions/widget_ref_x.dart';
@@ -11,6 +12,7 @@ import 'package:dvir/features/Reminders/presentation/components/reminder_sheet.d
 import 'package:dvir/features/Reminders/presentation/components/reminder_tile.dart';
 import 'package:dvir/features/Shared/domain/types/scope_ref.dart';
 import 'package:dvir/features/Shared/presentation/dv_async_view.dart';
+import 'package:dvir/features/Shared/presentation/dv_card_list.dart';
 import 'package:dvir/features/Shared/presentation/dv_empty_view.dart';
 import 'package:dvir/features/Shared/presentation/dv_section_title.dart';
 import 'package:dvir/features/Shared/presentation/dv_text_button.dart';
@@ -137,24 +139,37 @@ class RemindersSection extends ConsumerWidget {
                 ? l10n.remindersAllLink(reminders.length)
                 : null;
 
-            // Overdue ones come first without sorting here: the list is read
-            // nearest date first, and a passed date is the nearest of all.
-            return Column(
-              children: [
-                if (open.isEmpty)
-                  DvEmptyView(message: l10n.remindersEmpty)
-                else
-                  for (final reminder in open.take(remindersPreview))
-                    ReminderTile(
-                      scope: scope,
-                      reminder: reminder,
-                      canEdit: canEdit,
-                    ),
-                if (way != null)
-                  DvTextButton(
+            final wayButton = way == null
+                ? null
+                : DvTextButton(
                     label: way,
                     icon: AppIcons.expand,
                     onPressed: openList,
+                  );
+
+            // With nothing ahead, the empty state is the card and the way to
+            // the closed ones stays under it: a card holding only a link would
+            // read as a list of one.
+            if (open.isEmpty) {
+              return Column(
+                children: [
+                  DvEmptyView(message: l10n.remindersEmpty),
+                  ?wayButton,
+                ],
+              );
+            }
+
+            // Overdue ones come first without sorting here: the list is read
+            // nearest date first, and a passed date is the nearest of all.
+            return DvCardList(
+              footer: wayButton,
+              children: [
+                for (final reminder in open.take(remindersPreview))
+                  ReminderTile(
+                    scope: scope,
+                    reminder: reminder,
+                    canEdit: canEdit,
+                    padding: const EdgeInsets.all(AppSpacing.md),
                   ),
               ],
             );

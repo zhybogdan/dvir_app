@@ -28,15 +28,18 @@ import 'package:material_ui/material_ui.dart';
 /// Shared by the hub's section, the object's own list and «Скоро»,
 /// so the three cannot drift into different rows for the same date.
 ///
-/// No card around it, as with the phones. Tapping the line opens its menu for
-/// whoever keeps the list — unlike a phone, a reminder has no one obvious
-/// thing to do when touched, and «Виконано» is the one that is done most.
+/// No card of its own, as with the phones: on an object it is one line of the
+/// section's card, on the full lists one line of the page. Tapping the line
+/// opens its menu for whoever keeps the list — unlike a phone, a reminder has
+/// no one obvious thing to do when touched, and «Виконано» is the one that is
+/// done most.
 class ReminderTile extends ConsumerWidget {
   const ReminderTile({
     required this.scope,
     required this.reminder,
     required this.canEdit,
     this.objectLabel,
+    this.padding = const EdgeInsets.symmetric(vertical: AppSpacing.sm),
     super.key,
   });
 
@@ -50,12 +53,17 @@ class ReminderTile extends ConsumerWidget {
   /// and its menu leads to that object.
   final String? objectLabel;
 
+  /// Inside the line, so the ink of a tap covers all of it. A line on the page
+  /// takes the page's gutter; a line in a card needs the card's own.
+  final EdgeInsetsGeometry padding;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final scope = this.scope;
     final reminder = this.reminder;
     final objectLabel = this.objectLabel;
+    final padding = this.padding;
     final scheme = context.colorScheme;
     final repeat = reminder.repeatMonths;
     final lastDoneAt = reminder.lastDoneAt;
@@ -86,7 +94,7 @@ class ReminderTile extends ConsumerWidget {
             )
           : null,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: padding,
         child: Row(
           spacing: AppSpacing.md,
           children: [
